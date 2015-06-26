@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+  <modelName>Simple Wing</modelName>
+  <parameters>
+    <param name="cref">
+      <value>0.5</value>
+      <unit>Meters</unit>
+    </param>
+    <param name="twist">
+      <value>0.0</value>
+      <unit>Degrees</unit>
+    </param>
+    <param name="Zrle">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Xmrc">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Spanwise Panels">
+      <value>2.0</value>
+    </param>
+    <param name="Ymrc">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="ir">
+      <value>0.0</value>
+      <unit>Degrees</unit>
+    </param>
+    <param name="Cr">
+      <value>0.5</value>
+      <unit>Meters</unit>
+    </param>
+    <param name="Zmrc">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Chordwise Panels">
+      <value>2.0</value>
+    </param>
+    <param name="Sref">
+      <value>1.0</value>
+      <unit>SqMeters</unit>
+    </param>
+    <param name="C.P.">
+      <value>0.75</value>
+    </param>
+    <param name="Sweep LE">
+      <value>0.0</value>
+      <unit>Degrees</unit>
+    </param>
+    <param name="span">
+      <value>1.0</value>
+      <unit>Meters</unit>
+    </param>
+    <param name="Xrle">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="bref">
+      <value>2.0</value>
+      <unit>Meters</unit>
+    </param>
+    <param name="dihedral">
+      <value>5.0</value>
+      <unit>Degrees</unit>
+    </param>
+    <param name="Yrle">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="taper">
+      <value>1.0</value>
+    </param>
+  </parameters>
+  <geometry>
+    <vehicle name="Simple Wing">
+      <component name="c1">
+        <network name="w1" strings="3" points="3">
+          <array name="X">0.0,0.25,0.5,0.0,0.25,0.5,0.0,0.25,0.5,</array>
+          <array name="Y">0.0,0.0,0.0,0.49809736,0.49809736,0.49809736,0.9961947,0.9961947,0.9961947,</array>
+          <array name="Z">0.0,0.0,0.0,0.04357787,0.04357787,0.04357787,0.08715574,0.08715574,0.08715574,</array>
+        </network>
+      </component>
+    </vehicle>
+  </geometry>
+  <testConditions>
+    <table name="Mach" length="1">0.0,</table>
+    <table name="AOA" length="11">-4.0,-2.0,0.0,2.0,4.0,6.0,8.0,10.0,12.0,14.0,16.0,</table>
+    <table name="Beta" length="1">5.0</table>
+  </testConditions>
+</document>
+

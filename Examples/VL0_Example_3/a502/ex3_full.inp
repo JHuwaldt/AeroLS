@@ -1,0 +1,147 @@
+$TITLE
+=Title
+VL0 Example #3, full-model, thin wing only
+by: Joseph A. Huwaldt, July 26, 2002
+$DATACHECK OF ABUTMENTS 
+=ndtchk
+!(1.0 for full check, 2.0 for short checked, 2.0 is preferred)
+!(Set to 0.0 for a Solution)
+0.0
+!$SOLUTION
+!(Solve problem)
+!$RESTART 
+!=nckusp,  nckaic,   nckfam
+!0.0       1.0       1.0
+$SYMMETRY FLOW ABOUT XZ PLANE
+=xzpln    xypln 
+0.        0.
+$MACH NUMBER  (Default value is 0.0)
+! Mach number (0 to 0.99 and 1.01 to 4.0)
+=amach
+0.60
+$CASES, NUMBER OF SOLUTIONS (Default value is 1.0)
+! Number of solutions(1. to 4.)
+=nacase
+4.
+$ANGLE OF ATTACK IN DEGREES (Default value is 0.0)
+! Direction of compressibility effects (-90.to 90.)
+=alpc
+0.
+! Angle of attack for each solution
+=Alpha(1) Alpha(2)  Alpha(3)  Alpha(4)
+4.        0.        0.        4.
+$SIDESLIP ANGLE IN DEGREES (Default value is 0.0)
+! Direction of compressibility effects (-90.to 90.)
+=betc
+0.
+! Sideslip angle for each solution
+=Beta(1)  Beta(2)   Beta(3)   Beta(4)
+0.        0.        5.        5.    
+$REFERENCE DATA FOR CONFIGURATION FORCES AND MOMENTS
+! Moment reference coordinates
+=XRef     YRef      ZRef
+7.9       0.        1.32
+! Reference area and reference lengths for
+! rolling, pitching, and yawing moments
+=SRef     BRef      CRef      DRef
+212.52    24.       10.9393   24.
+! The forces etc. are summed over the upper surface of kt=1 networks.
+! If other specifications are required input the following block of data.
+$FORCE AND MOMENTS SUMMARY FOR NONWAKE NETWORKS                       Sec.5.6
+*network
+=numnet   idflt
+0.0       1.0
+=netdat(*)
+!*pressure
+=numscd
+=netdat(*)surfcd(*)
+$PRINT - GENERAL DESCRIPTION OF PRINTOUT OPTIONS 
+=ISINGS   IGEOMP    ISINGP    ICONTP    IBCONP    IEDGEP
+1.        0.        0.        2.        0.        0. 
+=IPRAIC   NEXDGN    IOUTPR    IFMCPR    ICOSTP  
+.0        0.        1.        .0 
+!$FLOW-FIELD PROPERTIES
+!1.        1.
+!$XYZ - OFF-BODY POINT DATA
+!2.
+!5.06      360.      -36.91    13.06     360.      -36.91
+$POINTS -- THIN SURFACE(S)
+  6.
+2. 
+        4.        4.                                                  ARR1
+    0.        0.        0.        6.        0.        0.    
+   10.8000    0.        0.       13.2       0.        0.    
+    4.4092    3.7        .6524    8.6453    3.7        .6524
+   12.0341    3.7        .6524   13.7286    3.7        .6524
+    7.2692    6.1       1.0756   10.3611    6.1       1.0756
+   12.8347    6.1       1.0756   14.0714    6.1       1.0756
+   10.01      8.4       1.4811   12.0055    8.4       1.4811
+   13.6018    8.4       1.4811   14.4       8.4       1.4811
+        3.        4.                                                  ARR2
+   13.2       0.        0.       14.4       0.        0.    
+   15.6       0.        0.    
+   13.7286    3.7        .6524   14.9286    3.7        .6524
+   16.1286    3.7        .6524
+   14.0714    6.1       1.0756   15.2714    6.1       1.0756
+   16.4714    6.1       1.0756
+   14.4       8.4       1.4811   15.6       8.4       1.4811
+   16.8       8.4       1.4811
+        6.        2.                                                  ARR3
+   10.01      8.4       1.4811   12.0055    8.4       1.4811
+   13.6018    8.4       1.4811   14.4       8.4       1.4811
+   15.6000    8.4       1.4811   16.8       8.4       1.4811
+   14.3      12.        -.5973   14.3      12.        -.5973
+   14.3      12.        -.5973   14.3      12.        -.5973
+   14.3      12.        -.5973   14.3      12.        -.5973
+        4.        4.                                                  ARR1L
+   10.01     -8.4       1.4811   12.0055   -8.4       1.4811
+   13.6018   -8.4       1.4811   14.4      -8.4       1.4811
+    7.2692   -6.1       1.0756   10.3611   -6.1       1.0756
+   12.8347   -6.1       1.0756   14.0714   -6.1       1.0756
+    4.4092   -3.7        .6524    8.6453   -3.7        .6524
+   12.0341   -3.7        .6524   13.7286   -3.7        .6524
+    0.        0.        0.        6.        0.        0.    
+   10.8000    0.        0.       13.2       0.        0.    
+        3.        4.                                                  ARR2L
+   14.4      -8.4       1.4811   15.6      -8.4       1.4811
+   16.8      -8.4       1.4811
+   14.0714   -6.1       1.0756   15.2714   -6.1       1.0756
+   16.4714   -6.1       1.0756
+   13.7286   -3.7        .6524   14.9286   -3.7        .6524
+   16.1286   -3.7        .6524
+   13.2       0.        0.       14.4       0.        0.    
+   15.6       0.        0.    
+        6.        2.                                                  ARR3L
+   14.3     -12.        -.5973   14.3     -12.        -.5973
+   14.3     -12.        -.5973   14.3     -12.        -.5973
+   14.3     -12.        -.5973   14.3     -12.        -.5973
+   10.01     -8.4       1.4811   12.0055   -8.4       1.4811
+   13.6018   -8.4       1.4811   14.4      -8.4       1.4811
+   15.6000   -8.4       1.4811   16.8      -8.4       1.4811
+$POINTS - WING TRAILING WAKE(S)
+  4.
+18. 
+        2.        4.
+   15.6       0.        0.       60.        0.        0.    
+   16.1286    3.7        .6524   60.        3.7        .6524
+   16.4714    6.1       1.0756   60.        6.1       1.0756
+   16.8       8.4       1.4811   60.        8.4       1.4811
+        2.        2.
+   16.8       8.4       1.4811   60.        8.4       1.4811
+   14.3      12.        -.5973   60.       12.        -.5973
+        2.        4.
+   16.8      -8.4       1.4811   60.       -8.4       1.4811
+   16.4714   -6.1       1.0756   60.       -6.1       1.0756
+   16.1286   -3.7        .6524   60.       -3.7        .6524
+   15.6       0.        0.       60.        0.        0.    
+        2.        2.
+   14.3     -12.        -.5973   60.      -12.        -.5973
+   16.8      -8.4       1.4811   60.       -8.4       1.4811
+!$PEA - PARTIAL OR FULL NETWORK EDGE ABUTMENTS                         S.5.10.1
+!=nfpa     iopfor    movusr
+!=nne      peatol
+!=nn       en        epinit    eplast
+$EAT - LIBERALIZED ABUTMENTS                                          S.5.10.3
+=epsgeo   igeois    igeout    nwxref    triint    iabsum
+-0.001    0.        0.        0.        0.        1.
+$END OF A502 INPUTS                                                   SEC.5.1

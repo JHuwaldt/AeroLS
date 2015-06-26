@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document>
+  <modelName>VL0 Example #3</modelName>
+  <parameters>
+    <param name="cref">
+      <value>10.9393</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Xmrc">
+      <value>7.899</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Spanwise Panels">
+      <value>4.0</value>
+    </param>
+    <param name="Ymrc">
+      <value>0.0</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Zmrc">
+      <value>1.32</value>
+      <unit>Feet</unit>
+    </param>
+    <param name="Chordwise Panels">
+      <value>4.0</value>
+    </param>
+    <param name="Sref">
+      <value>212.52</value>
+      <unit>SqFeet</unit>
+    </param>
+    <param name="C.P.">
+      <value>0.75</value>
+    </param>
+    <param name="bref">
+      <value>24.0</value>
+      <unit>Feet</unit>
+    </param>
+  </parameters>
+  <geometry>
+    <vehicle name="VL0 Example #3">
+      <component name="VL0 Component">
+        <network name="Network #1" strings="4" points="4">
+          <array name="X">0.0,1.828798,3.2918406,4.02336,1.3439113,2.6350713,3.6680021,4.184466,2.215637,3.158059,3.9119985,4.288967,3.051043,3.659257,4.145829,4.389115,</array>
+          <array name="Y">0.0,0.0,0.0,0.0,1.1277595,1.1277595,1.1277595,1.1277595,1.8592788,1.8592788,1.8592788,1.8592788,2.56032,2.56032,2.56032,2.56032,</array>
+          <array name="Z">0.0,0.0,0.0,0.0,0.19885442,0.19885442,0.19885442,0.19885442,0.327841,0.327841,0.327841,0.327841,0.45145348,0.45145348,0.45145348,0.45145348,</array>
+        </network>
+        <network name="Network #2" strings="4" points="3">
+          <array name="X">4.02336,4.3891196,4.75488,4.1844683,4.550228,4.9159884,4.288971,4.654731,5.020491,4.3891196,4.7548795,5.12064,</array>
+          <array name="Y">0.0,0.0,0.0,1.1277595,1.1277595,1.1277595,1.8592788,1.8592788,1.8592788,2.56032,2.56032,2.56032,</array>
+          <array name="Z">0.0,0.0,0.0,0.19885442,0.19885442,0.19885442,0.327841,0.327841,0.327841,0.45145348,0.45145348,0.45145348,</array>
+        </network>
+        <network name="Network #3" strings="2" points="6">
+          <array name="X">3.051048,3.6592617,4.1458354,4.38912,4.754881,5.12064,4.358638,4.358638,4.358638,4.358638,4.358638,4.358638,</array>
+          <array name="Y">2.56032,2.56032,2.56032,2.56032,2.56032,2.56032,3.6576,3.6576,3.6576,3.6576,3.6576,3.6576,</array>
+          <array name="Z">0.45143926,0.45143926,0.45143926,0.45143926,0.45143926,0.45143926,-0.18207568,-0.18207568,-0.18207568,-0.18207568,-0.18207568,-0.18207568,</array>
+        </network>
+      </component>
+    </vehicle>
+  </geometry>
+  <testConditions>
+    <table name="Mach" length="5">0.0,0.2,0.4,0.6,0.8,</table>
+    <table name="AOA" length="11">-4.0,-2.0,0.0,2.0,4.0,6.0,8.0,10.0,12.0,14.0,16.0,</table>
+  </testConditions>
+</document>
+

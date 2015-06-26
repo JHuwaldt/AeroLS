@@ -376,7 +376,7 @@ public class AppWindow extends JFrame implements ParamNames {
 			fd.setFile( data.modelName + EXTENSION );
 
 		fd.setFilenameFilter( app.getFileNameFilter() );
-		fd.show();
+		fd.setVisible(true);
 
 		// Get user input from the file dialog.
 		String fileName = fd.getFile();
@@ -476,7 +476,7 @@ public class AppWindow extends JFrame implements ParamNames {
 			fd.setDirectory( theFile.getPath() );
 
 		fd.setFilenameFilter( app.getFileNameFilter() );
-		fd.show();
+		fd.setVisible(true);
 
 		// Get user input from the file dialog.
 		String fileName = fd.getFile();
@@ -535,7 +535,7 @@ public class AppWindow extends JFrame implements ParamNames {
 
         //  Position the dialog.
         dialog.setLocation(AppUtilities.dialogPosition(dialog));
-        dialog.show();
+        dialog.setVisible(true);
 
 	}
 
@@ -659,7 +659,7 @@ public class AppWindow extends JFrame implements ParamNames {
 
                 //  Position the dialog.
                 dialog.setLocation(AppUtilities.dialogPosition(dialog));
-    	        dialog.show();
+    	        dialog.setVisible(true);
 
     	    } catch (MalformedURLException err) {
     		    JOptionPane.showMessageDialog( null, err.getMessage(), "Improper URL",

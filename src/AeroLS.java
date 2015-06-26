@@ -20,7 +20,7 @@
 */
 
 import com.centerkey.utils.BareBonesBrowserLaunch;
-import jahuwaldt.io.MacOSTypeFilter;
+import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.ParamTools.ParamException;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
@@ -51,7 +51,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt,    Date:  May 14, 2002
-*  @version   June 23, 2015
+*  @version   June 25, 2015
 */
 public class AeroLS extends MDIApplication {
 
@@ -85,7 +85,7 @@ public class AeroLS extends MDIApplication {
 	/**
 	*  A file filter that recognizes MacOS file types.
 	*/
-	private final MacOSTypeFilter fnFilter = new MacOSTypeFilter();
+	private final ExtFilenameFilter fnFilter = new ExtFilenameFilter();
 	
 	
     //-----------------------------------------------------------------------------------
@@ -145,9 +145,9 @@ public class AeroLS extends MDIApplication {
         super(aName);
 
 		// Set up the file name filter.
-		fnFilter.addSuffix( EXTENSION );
-		fnFilter.addSuffix( "VL0" );
-		fnFilter.addSuffix( "ggp" );
+		fnFilter.addExtension( EXTENSION );
+		fnFilter.addExtension( "VL0" );
+		fnFilter.addExtension( "ggp" );
 		
 		//  Create the menu bar.
 		JMenuBar menuBar = createMenuBar();

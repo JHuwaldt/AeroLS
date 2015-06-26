@@ -20,7 +20,7 @@
  *  Or visit:  http://www.gnu.org/licenses/lgpl.html
  */
 
-import jahuwaldt.io.MacOSTypeFilter;
+import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.CSVReader;
 import jahuwaldt.js.tables.FDAReader;
 import jahuwaldt.js.tables.FTableList;
@@ -62,7 +62,7 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: June 27, 2002
- * @version June 23, 2015
+ * @version June 25, 2015
  */
 public class TableWindow extends JFrame {
 
@@ -91,7 +91,7 @@ public class TableWindow extends JFrame {
     private static final FTableReader FDA_READER = new FDAReader();
 
     //  A file filter that recognizes MacOS file types.
-    private final MacOSTypeFilter fnFilter = new MacOSTypeFilter();
+    private final ExtFilenameFilter fnFilter = new ExtFilenameFilter();
 
     // The list of tables shown in the GUI.
     private JList tableList = null;
@@ -117,8 +117,8 @@ public class TableWindow extends JFrame {
         this.allTables = tdb;
 
         // Set up the file name filter.
-        fnFilter.addSuffix("fda");
-        fnFilter.addSuffix("csv");
+        fnFilter.addExtension("fda");
+        fnFilter.addExtension("csv");
 
         //  Have the window dispose of itself when it closes.
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);

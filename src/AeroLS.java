@@ -59,7 +59,7 @@ public class AeroLS extends MDIApplication {
 	private static final String aName = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
 	private static final String	aVersion = "1.1.0";						//	Version string.
 	private static final String aAuthor = "Joseph A. Huwaldt";			//	Author string.
-	private static final String aModDate = "June 23, 2015";				//	Modification date string.
+	private static final String aModDate = "June 26, 2015";				//	Modification date string.
 	private static final String cwYear = "2002-2015";					//	Copywrite year.
 
 	// Definition of this application's menus.
@@ -99,6 +99,19 @@ public class AeroLS extends MDIApplication {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
+                //	Display splash screen at applications startup.
+                URL resource = AeroLS.class.getResource("images/SplashScreen.jpg");
+                new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 6);
+            }
+        });
+        
+        try {
+            Thread.sleep(SplashScreen.ONE_SECOND);
+        } catch (Exception e) { }
+        
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
                 try {
                     // Set the system look and feel to hide that hideous Java LAF.
                     AppUtilities.setSystemLAF();
@@ -106,10 +119,6 @@ public class AeroLS extends MDIApplication {
                     // MacOS X users like the menu bar to be at the top of the screen.
                     // This does nothing on non-MacOS platforms.
                     System.setProperty("apple.laf.useScreenMenuBar", "true");
-
-                    //	Display splash screen at applications startup.
-                    URL resource = AeroLS.class.getResource("images/SplashScreen.jpg");
-                    new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 6);
 
                     // Create an instance of our application to get things rolling.
                     new AeroLS();

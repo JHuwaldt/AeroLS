@@ -51,7 +51,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt,    Date:  May 14, 2002
-*  @version   June 25, 2015
+*  @version   June 26, 2015
 */
 public class AeroLS extends MDIApplication {
 
@@ -101,12 +101,12 @@ public class AeroLS extends MDIApplication {
             public void run() {
                 //	Display splash screen at applications startup.
                 URL resource = AeroLS.class.getResource("images/SplashScreen.jpg");
-                new SplashScreen(resource, null, SplashScreen.ONE_SECOND * 6);
+                new SplashScreen(resource, null, SplashScreen.ONE_SECOND*6);
             }
         });
         
         try {
-            Thread.sleep(SplashScreen.ONE_SECOND);
+            Thread.sleep(SplashScreen.ONE_SECOND*3);
         } catch (Exception e) { }
         
         SwingUtilities.invokeLater(new Runnable() {

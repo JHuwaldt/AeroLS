@@ -43,6 +43,8 @@ DEST_FILE_PFX="AeroLS_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
 svn export file:///Users/jhuwaldt/Programming/Repositories/AeroLS/trunk $DEST_DIR
+rm $DEST_DIR/buildDistributions.sh
+rm -r $DEST_DIR/Examples/VL0_Example_3/a502
 mkdir $DEST_DIR/dist
 cp dist/AeroLS.jar $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party

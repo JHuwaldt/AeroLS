@@ -51,15 +51,15 @@ import net.roydesign.ui.StandardMacAboutFrame;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt,    Date:  May 14, 2002
-*  @version   June 26, 2015
+*  @version   June 27, 2015
 */
 public class AeroLS extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String aName = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
-	private static final String	aVersion = "1.1.0";						//	Version string.
+	private static final String	aVersion = "1.2.0";						//	Version string.
 	private static final String aAuthor = "Joseph A. Huwaldt";			//	Author string.
-	private static final String aModDate = "June 26, 2015";				//	Modification date string.
+	private static final String aModDate = "June 27, 2015";				//	Modification date string.
 	private static final String cwYear = "2002-2015";					//	Copywrite year.
 
 	// Definition of this application's menus.

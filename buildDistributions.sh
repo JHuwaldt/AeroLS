@@ -12,7 +12,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp -r Examples $DEST_DIR/.
-rm -r $DEST_DIR/Examples/a502
+rm -r $DEST_DIR/Examples/VL0_Example_3/a502
 cp -r docs $DEST_DIR/.
 cp dist/AeroLS.jar $DEST_DIR/.
 cp README.txt $DEST_DIR/.
@@ -32,7 +32,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp -r Examples $DEST_DIR/.
-rm -r $DEST_DIR/Examples/a502
+rm -r $DEST_DIR/Examples/VL0_Example_3/a502
 cp -r docs $DEST_DIR/.
 cp dist/AeroLS.jar $DEST_DIR/.
 cp README.txt $DEST_DIR/.
@@ -64,7 +64,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp -r Examples $DEST_DIR/.
-rm -r $DEST_DIR/Examples/a502
+rm -r $DEST_DIR/Examples/VL0_Example_3/a502
 cp -r docs $DEST_DIR/.
 cp -r dist/AeroLS.app $DEST_DIR/.
 cp README.txt $DEST_DIR/.

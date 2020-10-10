@@ -1,7 +1,7 @@
 README for:  AeroLS Lifting Surface Aerodynamics Analysis
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.0
-Date:  June 27, 2015
+Version:  1.2.1
+Date:  October 10, 2020
 Platforms:  MacOS X, Windows, UNIX
 Web site:  http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html
 
@@ -38,6 +38,9 @@ java -jar AeroLS.jar
 You may want to create a shell script to do this for you.
 
 Revision History:
+Version: 1.2.1 10-OCT-2020
+Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
+
 Version 1.2.0     27-JUN-2015
 This update resuscitates this venerable program and modernizes much of the code base just enough that it can run on modern operating systems.  This update changes the package used for units, and fixes a number of user interface bugs.  This is also the first release that does not require an installer on Windows and Linux/UNIX.  However, the core code is unchanged and there are no new features.
 
@@ -51,7 +54,7 @@ First public release of the AeroLS program.
 
 Legal notice:
 AeroLS is a lifting surface aerodynamic analysis program.
-Copyright (C) 2002-2015  Joseph A. Huwaldt
+Copyright (C) 2002-2020  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

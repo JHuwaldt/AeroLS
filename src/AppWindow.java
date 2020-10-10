@@ -1,7 +1,7 @@
 /*
  *  AppWindow  -- The main application document window for the AeroLS program.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2020 by Joseph A. Huwaldt
  *   All rights reserved.
  *
  *   This library is free software; you can redistribute it and/or
@@ -28,24 +28,9 @@ import jahuwaldt.js.ParamTools.ParamInput;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.DynamicListModel;
 import jahuwaldt.tools.math.MathTools;
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.FileDialog;
-import java.awt.Frame;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
-import java.awt.event.WindowEvent;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
 import java.net.MalformedURLException;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -61,7 +46,7 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 14, 2002
- * @version June 23, 2015
+ * @version October 10, 2020
  */
 public class AppWindow extends JFrame implements ParamNames {
 
@@ -69,8 +54,8 @@ public class AppWindow extends JFrame implements ParamNames {
 	private final AeroLS app;
 
     //	Initial application frame width & height.
-	private static final short	fWidth = 750;
-	private static final short	fHeight = 600;
+	private static final short	FRM_WIDTH = 750;
+	private static final short	FRM_HEIGHT = 600;
 
 	// Definition of this application's menus.
 	private static final
@@ -130,6 +115,7 @@ public class AppWindow extends JFrame implements ParamNames {
     /**
     *  Construct a new AeroLS application document window with the given title.
     */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public AppWindow(AeroLS app) throws ParamException, Exception {
         super( "Untitled" + (windowCount>0?" " + String.valueOf(windowCount):"") );
 
@@ -139,11 +125,11 @@ public class AppWindow extends JFrame implements ParamNames {
         data = new ProjectData();
 
 		//	Set up this frame.
-		this.setSize(fWidth, fHeight);
+		this.setSize(FRM_WIDTH, FRM_HEIGHT);
 		this.setResizable( true );
 
 		//  Position the window so that each new window can be seen.
-		AppUtilities.positionWindow( this, fWidth, fHeight );
+		AppUtilities.positionWindow(this, FRM_WIDTH, FRM_HEIGHT );
 
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -739,15 +725,20 @@ public class AppWindow extends JFrame implements ParamNames {
 	private void handleZoomIn( ActionEvent e ) {
         int denom = views[0].getScale();
 
-        int p10 = (int)(MathTools.log10(denom)+.1);
+        int p10 = (int)(Math.log10(denom)+.1);
         int value = (int)((double)denom/MathTools.pow10(p10));
-        if (value == 1) {
-            value = 5;
-            --p10;
-        } else if (value == 2)
-            value = 1;
-        else
-            value = 2;
+        switch (value) {
+            case 1:
+                value = 5;
+                --p10;
+                break;
+            case 2:
+                value = 1;
+                break;
+            default:
+                value = 2;
+                break;
+        }
 
         denom = (int)(value*MathTools.pow10(p10));
         for (int i=0; i < 3; ++i) {
@@ -766,15 +757,19 @@ public class AppWindow extends JFrame implements ParamNames {
 
         int denom = views[0].getScale();
 
-        int p10 = (int)(MathTools.log10(denom)+.1);
+        int p10 = (int)(Math.log10(denom)+.1);
         int value = (int)((double)denom/MathTools.pow10(p10));
-        if (value == 1)
-            value = 2;
-        else if (value == 2)
-            value = 5;
-        else {
-            value = 1;
-            ++p10;
+        switch (value) {
+            case 1:
+                value = 2;
+                break;
+            case 2:
+                value = 5;
+                break;
+            default:
+                value = 1;
+                ++p10;
+                break;
         }
 
         denom = (int)(value*MathTools.pow10(p10));
@@ -1032,6 +1027,7 @@ public class AppWindow extends JFrame implements ParamNames {
         /**
         *  Construct a new info panel object.
         */
+        @SuppressWarnings("OverridableMethodCallInConstructor")
 	    InfoPanel() {
 
             //  Get a reference to the parameter database.

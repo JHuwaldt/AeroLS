@@ -1,7 +1,7 @@
 /*
 *  AeroLS  -- An application that computes the aerodynamic characteristics of a thin lifting surface
 *
-*  Copyright (C) 2002-2015, Joseph A. Huwaldt
+*  Copyright (C) 2002-2020, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -30,13 +30,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.FilenameFilter;
 import java.net.URL;
-import javax.swing.Icon;
-import javax.swing.ImageIcon;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JOptionPane;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
 import net.roydesign.app.AboutJMenuItem;
@@ -51,16 +45,16 @@ import net.roydesign.ui.StandardMacAboutFrame;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt,    Date:  May 14, 2002
-*  @version   June 27, 2015
+*  @version   October 10, 2020
 */
 public class AeroLS extends MDIApplication {
 
 	// Some strings of information about this program.
-	private static final String aName = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
-	private static final String	aVersion = "1.2.0";						//	Version string.
-	private static final String aAuthor = "Joseph A. Huwaldt";			//	Author string.
-	private static final String aModDate = "June 27, 2015";				//	Modification date string.
-	private static final String cwYear = "2002-2015";					//	Copywrite year.
+	private static final String APP_NAME = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
+	private static final String	APP_VERSION = "1.2.1";						//	Version string.
+	private static final String AUTHOR = "Joseph A. Huwaldt";			//	Author string.
+	private static final String MOD_DATE = "October 10, 2020";			//	Modification date string.
+	private static final String CW_YEAR = "2002-2015";					//	Copywrite year.
 
 	// Definition of this application's menus.
 	private static final 
@@ -150,8 +144,9 @@ public class AeroLS extends MDIApplication {
     /**
     *  Construct a new AeroLS application and open an empty window.
     */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public AeroLS() throws ParamException, NoSuchMethodException, Exception {
-        super(aName);
+        super(APP_NAME);
 
 		// Set up the file name filter.
 		fnFilter.addExtension( EXTENSION );
@@ -205,7 +200,7 @@ public class AeroLS extends MDIApplication {
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
                 
 				//  Create a standard looking dialog box that displays the credits.
-				String credits = "<html><body><b>Author:</b><br>" + aAuthor + "<br>";
+				String credits = "<html><body><b>Author:</b><br>" + AUTHOR + "<br>";
 				credits += "<a href=\"mailto:jhuwaldt@mac.com\">jhuwaldt@mac.com</a><br>";
 				credits += "<br><b>Special thanks to:</b>";
 				credits += "<br><b>Bare Bones Browser Launch</b><br><a href=\"http://www.centerkey.com/java/browser/\">http://www.centerkey.com/java/browser/</a><br>";
@@ -214,16 +209,16 @@ public class AeroLS extends MDIApplication {
 				credits += "by Jean-Marie Dautelle: &nbsp;<a href=\"mailto:jean-marie@dautelle.com\">jean-marie@dautelle.com</a><br>";
 				credits += "<br><b>MRJ Adapter</b><br><a href=\"http://mrjadapter.dev.java.net/\">http://mrjadapter.dev.java.net/</a><br>";
 				credits += "by Steve Roy: &nbsp;<a href=\"mailto:steveroy@dev.java.net\">steveroy@dev.java.net</a><br>";
-				credits += "<P ALIGN=CENTER><BR>" + aName + " comes with ABSOLUTELY NO WARRANTY;";
+				credits += "<P ALIGN=CENTER><BR>" + APP_NAME + " comes with ABSOLUTELY NO WARRANTY;";
 				credits += "<BR>This is free software, and you are welcome to redistribute ";
 				credits += "it and it's source code under certain conditions.";
 				credits += "<BR>Source code is available at:";
 				credits += "<BR><a href=\"http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html\">";
 				credits += "http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html</a></P>";
 				credits += "</body></html>";
-				StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
+				StandardMacAboutFrame f = new StandardMacAboutFrame(APP_NAME, APP_VERSION + " - " + MOD_DATE);
 				f.setApplicationIcon(appIcon);
-				f.setCopyright("Copyright " + cwYear + ", " + aAuthor);
+				f.setCopyright("Copyright " + CW_YEAR + ", " + AUTHOR);
 				f.setCredits(credits, "text/html");
                 f.setHyperlinkListener(new HyperlinkListener() {
                     @Override

@@ -1,7 +1,7 @@
 /*
  *   GGPGeomReader  -- A class that can read a GGP formatted geometry file.
  *
- *   Copyright (C) 2002-2004, Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024, Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -22,11 +22,7 @@
 package jahuwaldt.aero.panelgeom;
 
 import jahuwaldt.util.ExponentialFormat;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.LineNumberReader;
+import java.io.*;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -46,7 +42,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: May 11, 2000
- * @version April 3, 2014
+ * @version January 21, 2024
  */
 public class GGPGeomReader implements GeomReader {
 
@@ -59,12 +55,12 @@ public class GGPGeomReader implements GeomReader {
     /**
      * A description of the format of the arrays in the GGP file.
      */
-    private ArrayList formatLst = new ArrayList();
+    private final ArrayList formatLst = new ArrayList();
     
     /**
      * A number format that can be used to parse and format exponential numbers.
      */
-    private NumberFormat nformat = new ExponentialFormat();
+    private final NumberFormat nformat = new ExponentialFormat();
     
 
     /**
@@ -97,7 +93,7 @@ public class GGPGeomReader implements GeomReader {
 
 
         // If something was read in, create a configuration object for it.
-        if (comp.size() != 0) {
+        if (!comp.isEmpty()) {
             // Create a vehicle with the filename for the vehicle name.
             GeomVehicle vehicle = new GeomVehicle(name);
             vehicle.add(comp);
@@ -180,7 +176,7 @@ public class GGPGeomReader implements GeomReader {
 
             // Create the default format list if one isn't provided.
             for (int i = 0; i < 3; ++i) {
-                formatLst.add(new Integer(15));
+                formatLst.add(15);
             }
         }
     }
@@ -201,7 +197,6 @@ public class GGPGeomReader implements GeomReader {
 
         // Convert string to a character array.
         char[] array = formatStr.toCharArray();
-        int length = array.length;
 
         // Extract the number of columns using this format.
         int pos1 = 0;
@@ -452,7 +447,7 @@ public class GGPGeomReader implements GeomReader {
                 while (pos < nParams) {
                     // Get the number of characters in this number from
                     // the parsed format data.
-                    int nChar = ((Integer) (formatLst.get(pos))).intValue();
+                    int nChar = ((Integer) (formatLst.get(pos)));
                     int off2 = off1 + nChar;
 
                     // Check if this parameter is one of the columns requested.
@@ -525,7 +520,7 @@ public class GGPGeomReader implements GeomReader {
                 int off1 = 0;
                 int pos = 0;
                 while (pos < nParams) {
-                    int nChar = ((Integer) (formatLst.get(pos))).intValue();
+                    int nChar = ((Integer) (formatLst.get(pos)));
                     int off2 = off1 + nChar;
 
                     // Check if this parameter is one of the columns requested.

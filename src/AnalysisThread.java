@@ -1,7 +1,7 @@
 /*
  *  AnalysisThread  -- Thread that carries out the analysis done by the AeroLS program.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@ import jahuwaldt.aero.AeroReference;
 import jahuwaldt.js.ParamTools.Param;
 import jahuwaldt.js.tables.FTableList;
 import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.ProgressBarHandler;
 import java.awt.Component;
 import javax.measure.quantity.Area;
@@ -39,15 +40,12 @@ import javax.swing.JOptionPane;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: June 13, 2002
- * @version June 20, 2015
+ * @version January 21, 2024
  */
 public class AnalysisThread extends Thread implements ParamNames {
 
     //  Debug flag.
     private static final boolean DEBUG = false;
-
-    //  A reference to this application's main class.
-    private final AeroLS app;
 
     //  Reference to this project's data container.
     private final ProjectData pdata;
@@ -62,10 +60,9 @@ public class AnalysisThread extends Thread implements ParamNames {
      * @param parent This is the parent component used for displaying error
      * dialogs.
      */
-    public AnalysisThread(AeroLS app, ProjectData data, Component parent) {
+    public AnalysisThread(ProjectData data, Component parent) {
         pdata = data;
         parentComp = parent;
-        this.app = app;
     }
 
     /**
@@ -141,14 +138,14 @@ public class AnalysisThread extends Thread implements ParamNames {
             progBar.setProgress(1);
 
             //  Display the results.
-            TableWindow resultsWindow = new TableWindow(app, pdata.modelName + " Results", tables);
+            TableWindow resultsWindow = new TableWindow(pdata.modelName + " Results", tables);
             resultsWindow.pack();
 
             //  Position the window so that each new window can be seen.
             AppUtilities.positionWindow(resultsWindow, resultsWindow.getWidth(), resultsWindow.getHeight());
             
             resultsWindow.setVisible(true);
-            app.addWindow(resultsWindow);
+            MDIApplication.addWindow(resultsWindow);
             
         } catch (InterruptedException e) {
 			//	If the user cancels, just return.

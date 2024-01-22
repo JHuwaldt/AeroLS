@@ -1,7 +1,7 @@
 /*
  *  ReferencesDialog  -- A dialog that allows the user to input references in AeroLS.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -29,18 +29,9 @@ import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
 import java.net.MalformedURLException;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
+import javax.swing.*;
 
 /**
  * A dialog the allows the user to enter/change the values of the various
@@ -49,7 +40,7 @@ import javax.swing.JTextField;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 16, 2002
- * @version June 20, 2015
+ * @version January 21, 2024
  */
 public class ReferencesDialog extends EscapeJDialog implements ParamNames, ActionListener {
 
@@ -69,6 +60,7 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
      * @param pdb The parameter database containing the aerodynamic reference
      * quantities.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public ReferencesDialog(AppWindow parent, String title, ParamDatabase pdb)
             throws MalformedURLException {
         super(parent, title);

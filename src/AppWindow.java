@@ -1,7 +1,7 @@
 /*
  *  AppWindow  -- The main application document window for the AeroLS program.
  *
- *   Copyright (C) 2002-2020 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *
  *   This library is free software; you can redistribute it and/or
@@ -22,11 +22,12 @@
 
 import jahuwaldt.aero.panelgeom.GeomComponent;
 import jahuwaldt.aero.panelgeom.GeomElement;
+import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.io.FileUtils;
 import jahuwaldt.js.ParamTools.ParamDatabase;
 import jahuwaldt.js.ParamTools.ParamException;
 import jahuwaldt.js.ParamTools.ParamInput;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.DynamicListModel;
+import jahuwaldt.swing.*;
 import jahuwaldt.tools.math.MathTools;
 import java.awt.*;
 import java.awt.event.*;
@@ -35,8 +36,6 @@ import java.net.MalformedURLException;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 
 /**
  * The main document window for the AeroLS lifting surface aerodynamic analysis
@@ -46,12 +45,9 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 14, 2002
- * @version October 10, 2020
+ * @version January 21, 2024
  */
 public class AppWindow extends JFrame implements ParamNames {
-
-	//  Reference to the main application class.
-	private final AeroLS app;
 
     //	Initial application frame width & height.
 	private static final short	FRM_WIDTH = 750;
@@ -80,7 +76,7 @@ public class AppWindow extends JFrame implements ParamNames {
 
 
 	//	The extension used for data files.
-	private static final String EXTENSION = ".xml";
+	private static final String EXTENSION = ".alsx";
 
 	//  The data used by this program.
 	private ProjectData data;
@@ -116,10 +112,8 @@ public class AppWindow extends JFrame implements ParamNames {
     *  Construct a new AeroLS application document window with the given title.
     */
     @SuppressWarnings("OverridableMethodCallInConstructor")
-    public AppWindow(AeroLS app) throws ParamException, Exception {
-        super( "Untitled" + (windowCount>0?" " + String.valueOf(windowCount):"") );
-
-		this.app = app;
+    public AppWindow() throws ParamException, Exception {
+        super( "Untitled" + (windowCount > 0 ? " " + String.valueOf(windowCount) : "") );
 
         //  Define the data storage and intial values used by this program.
         data = new ProjectData();
@@ -127,9 +121,6 @@ public class AppWindow extends JFrame implements ParamNames {
 		//	Set up this frame.
 		this.setSize(FRM_WIDTH, FRM_HEIGHT);
 		this.setResizable( true );
-
-		//  Position the window so that each new window can be seen.
-		AppUtilities.positionWindow(this, FRM_WIDTH, FRM_HEIGHT );
 
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -237,10 +228,26 @@ public class AppWindow extends JFrame implements ParamNames {
 		JMenuBar menuBar = createMenuBar();
 		this.setJMenuBar(menuBar);
 
+		//  Position the window so that each new window can be seen.
+		AppUtilities.positionWindow(this, FRM_WIDTH, FRM_HEIGHT );
+
 		//  Increment the window count.
 		++windowCount;
     }
 
+
+    /**
+     * Sets the title for this frame to the specified string. Also notifies the
+     * main application class so that the "Windows" menu gets updated too.
+     *
+     * @param title The title to be displayed in the frame's border. A null
+     * value is treated as an empty string, "".
+     */
+    @Override
+    public void setTitle(String title) {
+        super.setTitle(title);
+        MDIApplication.windowTitleChanged(this);
+    }
 
 	/**
 	*  Initializes the menus associated with this window.
@@ -253,18 +260,11 @@ public class AppWindow extends JFrame implements ParamNames {
 		JMenu menu = AppUtilities.buildMenu( this, "File", FILEM_STRINGS );
 		menuBar.add( menu );
 
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-            @Override
-			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
+        //  Add a Quit menu item (if it isn't automatically present).
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(MDIApplication.getInstance().getQuitJMenuItem());
+        }
 
 		// Set up the edit menu.
 		menu = AppUtilities.buildMenu( this, "Edit", EDITM_STRINGS );
@@ -275,22 +275,19 @@ public class AppWindow extends JFrame implements ParamNames {
 		menuBar.add( menu );
 
 		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
+		menu = MDIApplication.newWindowsMenu("Windows");
 		menuBar.add(menu);
-
-		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-
+        
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu("Help");
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(MDIApplication.getInstance().getAboutJMenuItem());
+        }
+        
 		return menuBar;
 	}
 
@@ -334,92 +331,113 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handle the user requesting a new document window.
 	*  Creates a new instance of this application's main document window.
 	*
-	*  @param  event  The event that caused this method to be called.  May be "null"
-	*                 if this method is called by MDIApplication or one of it's subclasses.
+	*  @param  event  The event that caused this method to be called.  Not used and may be "null".
 	*  @returns A reference to the window that was created or null if one was not created.
 	*/
 	public Frame handleNew( ActionEvent event) {
-		return app.handleNew(event);
+		return ((AeroLS)MDIApplication.getInstance()).handleNew(event);
 	}
 
+
+    /**
+     * Method that reads in the specified file and creates a new window for displaying
+     * it's contents.
+     *
+     * @param theFile The file to be loaded and displayed. If null is passed,
+     *                 this method will simply create an empty window.
+     * @return A reference to the new window that is created and displayed.
+     * @throws Exception if there is a problem creating the window
+     * instance.
+     */
+    public static AppWindow newWindowFromDataFiles(File theFile) throws Exception {
+
+        // Create an instance of this window.
+        AppWindow window = new AppWindow();
+
+        //  Read in the file.
+        window.openFile(theFile);
+        
+        //  Set the window name.
+        String windowName = FileUtils.getFileNameWithoutExtension(theFile);
+        MDIApplication.addWindow(window);
+        window.setName(windowName);
+        window.setVisible(true);
+
+        return window;
+    }
 
 	/**
 	*  Handles the user choosing "Open" from the File menu.
+    * 
+	*  @param  event  The event that caused this method to be called.  Not used and may be "null".
 	*/
-	public void handleOpen( ActionEvent event ) {
+    public void handleOpen(ActionEvent event) {
+        // Does this data already have a file name/path associated with it?
+        String dir = null;
+        if (fileRef != null)
+            dir = fileRef.getParent();
 
-		// Does this data already have a file name/path associated with it?
-		File theFile = fileRef;
+        File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, "Choose an input file", dir,
+                "", MDIApplication.getFilenameFilter());
 
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( this, "Choose a name for this analysis file",
-											FileDialog.LOAD );
-		// Prompt the user with the existing name/path.
-		if ( theFile != null ) {
-			fd.setDirectory( theFile.getPath() );
-			fd.setFile( theFile.getName() );
-		} else
-			fd.setFile( data.modelName + EXTENSION );
+        if (theFile != null)
+            // Go open the file and add its data to this window.
+            openFile(theFile);
 
-		fd.setFilenameFilter( app.getFileNameFilter() );
-		fd.setVisible(true);
+    }
 
-		// Get user input from the file dialog.
-		String fileName = fd.getFile();
-		if (fileName != null) {
-			// The user has supplied a file name/path.
-            theFile = new File(fd.getDirectory(), fileName);
+    /**
+     * Function that opens the specified data file and adds it to the current window.
+     *
+     * @param theFile The data file to read in.
+     */
+    private void openFile(File theFile) {
+        
+        // Read the file and add it to the current window.
+        // Create an input stream to the file.
+        try (InputStream input = new FileInputStream(theFile)) {
+            String extension = FileUtils.getExtension(theFile);
+            
+            //  Read in the data from the file.
+            if ("vl0".equals(extension))
+                //  Read geometry in from the specified VL0 file.
+                data = VL0Reader.read(input, data.pdb);
 
- 			try  {
-	        	// Create an input stream to the file.
-		        InputStream input = new FileInputStream(theFile);
+            else if ("ggp".equals(extension))
+                //  Read geometry in from the specified GGP file.
+                data = GGPReader.read(input, data.pdb);
 
-                try {
-                    //  Read in the data from the file.
-                    if (fileName.toUpperCase().endsWith(".VL0"))
-                        //  Read geometry in from the specified VL0 file.
-                        data = VL0Reader.read(input, data.pdb);
+            else
+                //  Read the project data in from the specified XML file stream.
+                data = XMLInterface.read(input, data.pdb);
+            
+            // Change the name of this window to match the new file name.
+            String fileName = FileUtils.getFileNameWithoutExtension(theFile);
+            this.setTitle(fileName);
+            data.modelName = fileName;
+            data.geometry.setName(fileName);
+            fileRef = theFile;
 
-                    else if (fileName.toUpperCase().endsWith(".GGP"))
-                        //  Read geometry in from the specified GGP file.
-                        data = GGPReader.read(input, data.pdb);
+            //  Change the geometry viewed by the view panels.
+            for (int i = 0; i < 3; ++i)
+                if (views[i] != null)
+                    views[i].setGeometry(data.geometry);
 
-                    else
-    		            //  Read the project data in from the specified XML file stream.
-    		            data = XMLInterface.read(input, data.pdb);
+            //  Update the main window display.
+            this.update();
 
+        } catch (InterruptedException e) {
+            //  If user cancels, just continue.
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "I/O Error", JOptionPane.ERROR_MESSAGE);
 
-    				// Change the name of this app's windows to match the new file name.
-    				fileName = fileName.substring(0, fileName.lastIndexOf("."));
-    				this.setTitle(fileName);
-					app.windowTitleChanged(this);
-    				fileRef = theFile;
+        } catch (Exception e) {
+            e.printStackTrace();
+            AppUtilities.showException(null, "Unexpected Error",
+                    "Copy the following message and e-mail it to the author:", e);
+        }
 
-    				//  Change the geometry viewed by the view panels.
-    				for (int i=0; i < 3; ++i)
-    				    if (views[i] != null)   views[i].setGeometry(data.geometry);
-
-    				//  Update the main window display.
-    				this.update();
-
-                } catch (InterruptedException e) {
-                    //  If user cancels, just continue.
-                }
-
-		        //	Close the output stream.
-		        input.close();
-
-			} catch( IOException e ) {
-				JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error", JOptionPane.ERROR_MESSAGE );
-
-			} catch( Exception e ) {
-				e.printStackTrace();
-				AppUtilities.showException(null, "Unexpected Error",
-								"Copy the following message and e-mail it to the author:", e);
-			}
-
-		}
-	}
+    }
 
 	/**
 	*  Handle the user choosing "Close" from the File menu.  This implementation
@@ -452,27 +470,34 @@ public class AppWindow extends JFrame implements ParamNames {
 	public void handleSaveAs( ActionEvent event ) {
 
 		// Does this data already have a file name/path associated with it?
-		File theFile = fileRef;
+        String fileName = "Untitled";
+        String dir = null;
+        if (fileRef != null) {
+            dir = fileRef.getParent();
+            fileName = fileRef.getName();
+        }
+        int idx = fileName.lastIndexOf(".");
+        if (idx > 0)
+            fileName = fileName.substring(0, idx);
+        fileName += "." + EXTENSION;
+        
+        //	Ask the user to select a file for saving.
+        ExtFilenameFilter filter = new ExtFilenameFilter(EXTENSION, "AeroLS Analysis File");
+        String fileExistsMsgFmt = "<html>A file with the name \"{0}\" already exists.<br>Do you want to replace it?</html>";
+        File chosenFile = AppUtilities.selectFile4Save(AppWindow.this,
+                "Choose a name for this AeroLS Analysis File", dir, fileName, filter,
+                EXTENSION, fileExistsMsgFmt, "Warning");
 
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( this, "Choose a name for this analysis file",
-											FileDialog.SAVE );
-		// Prompt the user with the existing path.
-		if ( theFile != null )
-			fd.setDirectory( theFile.getPath() );
+        if (chosenFile != null) {
+            if (chosenFile.exists() && !chosenFile.canWrite()) {
+                String canNotWrite2File = "<html>Can not write to the selected file.<br>Make sure it is not locked or in use by another program.</html>";
+                JOptionPane.showMessageDialog(AppWindow.this,
+                        canNotWrite2File, "I/O Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
 
-		fd.setFilenameFilter( app.getFileNameFilter() );
-		fd.setVisible(true);
-
-		// Get user input from the file dialog.
-		String fileName = fd.getFile();
-		if (fileName != null) {
-			// The user has supplied a file name/path, make sure it has an extension.
-			if (!fileName.toLowerCase().endsWith(EXTENSION))
-				fileName += EXTENSION;
-
-		    theFile = new File(fd.getDirectory(), fileName);
-		    writeOutData(theFile);
+		    writeOutData(chosenFile);
+            fileRef = chosenFile;
 		}
 
 	}
@@ -485,22 +510,17 @@ public class AppWindow extends JFrame implements ParamNames {
 
         if (theFile != null) {
 
-			try  {
-	        	// Create an output stream to the file.
-		        OutputStream out = new FileOutputStream(theFile);
+	        // Create an output stream to the file.
+			try (OutputStream out = new FileOutputStream(theFile)) {
 
 		        //	Convert the project data to XML and write it out to the output stream.
 		        XMLInterface.outputToXML(out, data);
 
-		        //	Close the output stream.
-		        out.close();
-
-				// Change the name of this app's windows to match the new file name.
+				// Change the name of this guiApp's windows to match the new file name.
 		        String fileName = theFile.getName();
 				fileName = fileName.substring(0, fileName.lastIndexOf("."));
 				this.setTitle(fileName);
-				app.windowTitleChanged(this);
-				fileRef = theFile;
+				MDIApplication.windowTitleChanged(this);
 
 			} catch( IOException e ) {
 				JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error", JOptionPane.ERROR_MESSAGE );
@@ -532,7 +552,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	public void handleAnalyze( ActionEvent event ) {
 
 		//	Create and launch our analysis thread.
-	    Thread analysisThread = new AnalysisThread(app, data, this);
+	    Thread analysisThread = new AnalysisThread(data, this);
 		analysisThread.start();
 
 	}
@@ -542,7 +562,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the Add Component button in
 	*  the toolbar.
 	*/
-	private void handleNewComponent( ActionEvent e ) {
+	private void handleNewComponent() {
 
 	    //  Ask the user to name this component.
 	    String name = JOptionPane.showInputDialog(this, "Please input the name for this component:");
@@ -562,7 +582,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the Del Component button in
 	*  the toolbar.
 	*/
-	private void handleDelComponent( ActionEvent e ) {
+	private void handleDelComponent() {
 
 	    int size = data.geometry.size();
 	    if (size > 0) {
@@ -592,11 +612,11 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the Add Wing Segment button in
 	*  the toolbar.
 	*/
-	private void handleNewWingSeg( ActionEvent e ) {
+	private void handleNewWingSeg() {
 
 	    //  First make sure there is at least one component available.
 	    if (data.geometry.size() < 1)
-	        handleNewComponent(null);
+	        handleNewComponent();
 
 	    //  Get a index of the selected component.
         int idx = compList.getSelectedIndex();
@@ -630,7 +650,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	        }
 	    }
 
-        if (idx > -1 && data.geometry.size() > 0) {
+        if (idx > -1 && !data.geometry.isEmpty()) {
             //  Get the component we are adding a segment to.
     	    GeomComponent comp = (GeomComponent)data.geometry.get(idx);
 
@@ -660,13 +680,13 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the Del Wing Segment button in
 	*  the toolbar.
 	*/
-	private void handleDelSegment( ActionEvent e ) {
+	private void handleDelSegment() {
 
-	    if (data.geometry.size() > 0) {
+	    if (!data.geometry.isEmpty()) {
             int idx = compList.getSelectedIndex();
             GeomComponent comp = (GeomComponent)data.geometry.get(idx);
 
-            if (comp.size() > 0) {
+            if (!comp.isEmpty()) {
                 idx = segList.getSelectedIndex();
 
                 if (idx > -1) {
@@ -677,7 +697,6 @@ public class AppWindow extends JFrame implements ParamNames {
                                 "Are you sure you want to delete the segment:  " + name,
                                 "Confirm Delete", JOptionPane.YES_NO_OPTION);
                     if (pick == JOptionPane.OK_OPTION) {
-
                         //  The user confirmed the delete operation.
 
                         //  Update the on-screen components list.
@@ -698,7 +717,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the references button in
 	*  the toolbar.
 	*/
-	private void handleReferences( ActionEvent e ) {
+	private void handleReferences() {
 
 	    try {
 
@@ -722,7 +741,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the zoom in button in
 	*  the toolbar.
 	*/
-	private void handleZoomIn( ActionEvent e ) {
+	private void handleZoomIn() {
         int denom = views[0].getScale();
 
         int p10 = (int)(Math.log10(denom)+.1);
@@ -753,7 +772,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  Handles the user clicking on the zoom out button in
 	*  the toolbar.
 	*/
-	private void handleZoomOut( ActionEvent e ) {
+	private void handleZoomOut() {
 
         int denom = views[0].getScale();
 
@@ -818,7 +837,7 @@ public class AppWindow extends JFrame implements ParamNames {
                     //  Tell the segment list to display all the segments
                     //  for the specified component.
                     int index = theList.getSelectedIndex();
-                    if (data.geometry.size() > 0)
+                    if (!data.geometry.isEmpty())
                         segListModel.setData((java.util.List)data.geometry.get(index));
                     else
                         segListModel.setData(null);
@@ -987,26 +1006,31 @@ public class AppWindow extends JFrame implements ParamNames {
 		public void actionPerformed( ActionEvent evt ) {
 			String cmd = evt.getActionCommand();
 			
-		    if ( cmd.equals( "References" ) )
-		        handleReferences( evt );
-
-		    else if ( cmd.equals( "Add Component" ) )
-		        handleNewComponent( evt );
-
-		    else if ( cmd.equals( "Del Component" ) )
-		        handleDelComponent( evt );
-
-		    else if ( cmd.equals( "Add Wing Segment" ) )
-				handleNewWingSeg( evt );
-
-		    else if ( cmd.equals( "Del Segment" ) )
-				handleDelSegment( evt );
-
-		    else if ( cmd.equals( "Zoom In" ) )
-				handleZoomIn( evt );
-
-		    else if ( cmd.equals( "Zoom Out" ) )
-				handleZoomOut( evt );
+            switch (cmd) {
+                case "References":
+                    handleReferences();
+                    break;
+                case "Add Component":
+                    handleNewComponent();
+                    break;
+                case "Del Component":
+                    handleDelComponent();
+                    break;
+                case "Add Wing Segment":
+                    handleNewWingSeg();
+                    break;
+                case "Del Segment":
+                    handleDelSegment();
+                    break;
+                case "Zoom In":
+                    handleZoomIn();
+                    break;
+                case "Zoom Out":
+                    handleZoomOut();
+                    break;
+                default:
+                    break;
+            }
 
 		}
 

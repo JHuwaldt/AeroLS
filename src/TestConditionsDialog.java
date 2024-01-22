@@ -1,7 +1,7 @@
 /*
  *  TestConditionsDialog  -- A dialog for defining test conditions in AeroLS.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -27,28 +27,14 @@ import jahuwaldt.swing.EscapeJDialog;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.event.*;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import javax.measure.quantity.Angle;
 import javax.measure.unit.NonSI;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.DefaultCellEditor;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.ListSelectionModel;
+import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableCellEditor;
 
@@ -59,7 +45,7 @@ import javax.swing.table.TableCellEditor;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: June 11, 2002
- * @version June 20, 2015
+ * @version January 21, 2024
  */
 public class TestConditionsDialog extends EscapeJDialog {
 
@@ -85,6 +71,7 @@ public class TestConditionsDialog extends EscapeJDialog {
      * @param title The title for the dialog window.
      * @param pdata The project data for this model.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public TestConditionsDialog(JFrame parent, String title, ProjectData pdata) {
         super(parent, title);
 
@@ -130,7 +117,7 @@ public class TestConditionsDialog extends EscapeJDialog {
             //to return a Double, not a String:
             @Override
             public Object getCellEditorValue() {
-                return new Double(decField.getValue());
+                return decField.getValue();
             }
         };
         table = new JTable(tableModel) {
@@ -241,7 +228,7 @@ public class TestConditionsDialog extends EscapeJDialog {
             int length = BPlists[j].size();
             double[] bp = new double[length];
             for (int i = 0; i < length; ++i)
-                bp[i] = ((Double) BPlists[j].get(i)).doubleValue();
+                bp[i] = ((Double) BPlists[j].get(i));
 
             //  Update the project data test conditions.
             pdata.testConditions.put(pdata.indepNames[j], bp);
@@ -325,10 +312,10 @@ public class TestConditionsDialog extends EscapeJDialog {
                 if (value instanceof Double)
                     data = (Double) value;
                 else
-                    data = new Double((String) value);
+                    data = Double.valueOf((String) value);
 
                 if (col == machColumn) {
-                    if (data.doubleValue() >= 1) {
+                    if (data >= 1) {
                         JOptionPane.showMessageDialog(TestConditionsDialog.this,
                                 "Mach number must be subsonic!", "Input Error",
                                 JOptionPane.ERROR_MESSAGE);
@@ -378,7 +365,7 @@ public class TestConditionsDialog extends EscapeJDialog {
             int col = table.getSelectedColumn();
 
             if (row > -1 && col > -1) {
-                BPlists[col].add(row, new Double(0));
+                BPlists[col].add(row, 0);
 
                 fireTableDataChanged();
 

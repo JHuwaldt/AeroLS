@@ -1,7 +1,7 @@
 /*
 *  AeroLS  -- An application that computes the aerodynamic characteristics of a thin lifting surface
 *
-*  Copyright (C) 2002-2020, Joseph A. Huwaldt
+*  Copyright (C) 2002-2024, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
 *  modify it under the terms of the GNU General Public License
@@ -19,23 +19,18 @@
 *  Or visit:  http://www.gnu.org/licenses/gpl.html
 */
 
-import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.ParamTools.ParamException;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.SplashScreen;
+import jahuwaldt.swing.*;
 import java.awt.Frame;
+import java.awt.desktop.*;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.FilenameFilter;
+import java.io.File;
 import java.net.URL;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.ui.StandardMacAboutFrame;
 
 
 /**
@@ -45,16 +40,16 @@ import net.roydesign.ui.StandardMacAboutFrame;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt,    Date:  May 14, 2002
-*  @version   October 10, 2020
+*  @version   January 21, 2024
 */
 public class AeroLS extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String APP_NAME = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
-	private static final String	APP_VERSION = "1.2.1";						//	Version string.
+	private static final String	APP_VERSION = "1.2.2";						//	Version string.
 	private static final String AUTHOR = "Joseph A. Huwaldt";			//	Author string.
-	private static final String MOD_DATE = "October 10, 2020";			//	Modification date string.
-	private static final String CW_YEAR = "2002-2015";					//	Copywrite year.
+	private static final String MOD_DATE = "January 21, 2024";			//	Modification date string.
+	private static final String CW_YEAR = "2002-2024";					//	Copywrite year.
 
 	// Definition of this application's menus.
 	private static final 
@@ -74,14 +69,8 @@ public class AeroLS extends MDIApplication {
 
 
 	//	The extension used for data files.
-	private static final String EXTENSION = ".xml";
+	private static final String EXTENSION = ".alsx";
 
-	/**
-	*  A file filter that recognizes MacOS file types.
-	*/
-	private final ExtFilenameFilter fnFilter = new ExtFilenameFilter();
-	
-	
     //-----------------------------------------------------------------------------------
     /**
      * Entry point for this application. This is where it starts up from.
@@ -149,10 +138,28 @@ public class AeroLS extends MDIApplication {
         super(APP_NAME);
 
 		// Set up the file name filter.
+        ExtFilenameFilter fnFilter = new ExtFilenameFilter();
+        setFilenameFilter(fnFilter);
 		fnFilter.addExtension( EXTENSION );
 		fnFilter.addExtension( "VL0" );
 		fnFilter.addExtension( "ggp" );
 		
+        // Add an open files handler for MacOS.
+        setOpenFileHandler(new OpenFilesHandler() {
+            @Override
+            public void openFiles(OpenFilesEvent e) {
+                try {
+                    //  Loop over the files to be opened and open each in turn.
+                    List<File> files = e.getFiles();
+                    for (File file : files) {
+                        AppWindow.newWindowFromDataFiles(file);
+                    }
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
+        });
+        
 		//  Create the menu bar.
 		JMenuBar menuBar = createMenuBar();
 	    
@@ -163,29 +170,21 @@ public class AeroLS extends MDIApplication {
 		setFramelessJMenuBar( menuBar );
 		
 		//  Create a main window frame for this application.
-		AppWindow window = new AppWindow(this);
-		this.addWindow(window);
+		AppWindow window = new AppWindow();
+		addWindow(window);
 		window.setVisible(true);
     }
     
 
 	/**
-	*  Method that returns a reference to the file name filter for this application.
+	*  Create an about handler for use in this application.
 	*/
-	public FilenameFilter getFileNameFilter() {
-		return fnFilter;
-	}
-	
-	/**
-	*  Create an about menu item for use in this application.
-	*/
-    @Override
-	public AboutJMenuItem createAboutMenuItem() {
-	
-		AboutJMenuItem about = this.getAboutJMenuItem();
-		about.addActionListener(new ActionListener() {
+    private AboutHandler createAboutHandler() {
+
+        AboutHandler about = new AboutHandler() {
             @Override
-			public void actionPerformed(ActionEvent e) {
+            public void handleAbout(AboutEvent e) {
+                
 				//  Load in the application's icon image.
 				Icon appIcon = null;
 				try {
@@ -203,12 +202,8 @@ public class AeroLS extends MDIApplication {
 				String credits = "<html><body><b>Author:</b><br>" + AUTHOR + "<br>";
 				credits += "<a href=\"mailto:jhuwaldt@mac.com\">jhuwaldt@mac.com</a><br>";
 				credits += "<br><b>Special thanks to:</b>";
-				credits += "<br><b>Bare Bones Browser Launch</b><br><a href=\"http://www.centerkey.com/java/browser/\">http://www.centerkey.com/java/browser/</a><br>";
-				credits += "by Dem Pilafian: &nbsp;<a href=\"mailto:dem@pilafian.com\">dem@pilafian.com</a><br>";
 				credits += "<br><b>JScience</b><br><a href=\"http://jscience.org/\">http://jscience.org/</a><br>";
 				credits += "by Jean-Marie Dautelle: &nbsp;<a href=\"mailto:jean-marie@dautelle.com\">jean-marie@dautelle.com</a><br>";
-				credits += "<br><b>MRJ Adapter</b><br><a href=\"http://mrjadapter.dev.java.net/\">http://mrjadapter.dev.java.net/</a><br>";
-				credits += "by Steve Roy: &nbsp;<a href=\"mailto:steveroy@dev.java.net\">steveroy@dev.java.net</a><br>";
 				credits += "<P ALIGN=CENTER><BR>" + APP_NAME + " comes with ABSOLUTELY NO WARRANTY;";
 				credits += "<BR>This is free software, and you are welcome to redistribute ";
 				credits += "it and it's source code under certain conditions.";
@@ -225,13 +220,17 @@ public class AeroLS extends MDIApplication {
                     public void hyperlinkUpdate(HyperlinkEvent e) {
                         if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
                             //  Display the selected URL in the default browser for this platform.
-                            BareBonesBrowserLaunch.openURL(e.getURL().toString());
+                            try {
+                                MDIApplication.browse(e.getURL().toURI());
+                            } catch (Exception err) {
+                                err.printStackTrace();
+                            }
                         }
                     }
                 });
                 f.setVisible(true);
 			}
-		});
+		};
 		
 		return about;
 	}
@@ -242,7 +241,11 @@ public class AeroLS extends MDIApplication {
 	*  Allows the user to choose an file to open.
 	*/
 	public void handleOpen( ActionEvent event ) {
-	
+        //  Create a new document window.
+        AppWindow window = (AppWindow) handleNew(null);
+
+        //  Have the new window handle opening the files.
+        window.handleOpen(null);
 	}
 	
 	/**
@@ -259,9 +262,9 @@ public class AeroLS extends MDIApplication {
 		
 		try {
 		
-			window = new AppWindow(this);
+			window = new AppWindow();
 			window.setVisible(true);
-			this.addWindow(window);
+			addWindow(window);
 			
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
@@ -293,36 +296,37 @@ public class AeroLS extends MDIApplication {
 		JMenu menu = AppUtilities.buildMenu( this, "File", FILEM_STRINGS );
 		menuBar.add( menu );
 
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = this.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
+        //  Add a Quit menu item (if it isn't automatically present).
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(this.getQuitJMenuItem());
+        }
+        
+        //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
+        setQuitHandler(new QuitHandler() {
             @Override
-			public void actionPerformed(ActionEvent e) {
-				handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
-
+            public void handleQuitRequestWith(QuitEvent e, QuitResponse response) {
+                handleQuit(e, response);
+            }
+        });
+        
 		// Set up the edit menu.
 		menu = AppUtilities.buildMenu( this, "Edit", EDITM_STRINGS );
 		menuBar.add( menu );
 
-		//	Create an about menu item.
-		AboutJMenuItem about = createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
+        //	Register an about menu item handler.
+        setAboutHandler(createAboutHandler());
+        
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu("Help");
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(this.getAboutJMenuItem());
+        }
+        
 		return menuBar;
 	}
 

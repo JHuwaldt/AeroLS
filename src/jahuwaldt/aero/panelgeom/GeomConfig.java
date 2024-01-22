@@ -1,7 +1,7 @@
 /*
  *   GeomConfig  -- A collection of vehicles used to define an entire configuration.
  *
- *   Copyright (C) 2002-2014, Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024, Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -21,8 +21,9 @@
  */
 package jahuwaldt.aero.panelgeom;
 
-import java.util.Iterator;
 import java.util.Collection;
+import java.util.Iterator;
+import static java.util.Objects.requireNonNull;
 
 
 /**
@@ -35,7 +36,7 @@ import java.util.Collection;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: May 3, 2000
- * @version April 3, 2014
+ * @version January 21, 2024
  */
 public class GeomConfig extends GeomElementList {
 
@@ -63,10 +64,11 @@ public class GeomConfig extends GeomElementList {
      */
     public GeomConfig(String name, Collection vehicles) {
         super(name);
+        requireNonNull(vehicles);
 
         if (vehicles instanceof GeomConfig) {
             subElements.addAll(vehicles);
-        } else {
+        } else if (vehicles != null) {
             for (Iterator i = vehicles.iterator(); i.hasNext();) {
                 Object obj = i.next();
                 if (obj instanceof GeomVehicle) {

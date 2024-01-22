@@ -1,7 +1,7 @@
 /*
 *  TableViewWindow  -- A window that displays the contents of an analysis table.
 *
-*   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+*   Copyright (C) 2002-2024 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -20,20 +20,16 @@
 *  Or visit:  http://www.gnu.org/licenses/lgpl.html
 */
 
+import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.CSVReader;
-import jahuwaldt.js.tables.FDAReader;
 import jahuwaldt.js.tables.FTableList;
 import jahuwaldt.js.tables.FTableReader;
 import jahuwaldt.js.tables.Float64Table;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.DecimalField;
-import jahuwaldt.swing.TableClipboardAdapter;
+import jahuwaldt.swing.*;
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Dimension;
-import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -43,17 +39,12 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.Date;
-import javax.swing.DefaultCellEditor;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JOptionPane;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
+import java.util.List;
+import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
+import javolution.util.FastTable;
+import org.jscience.mathematics.number.Integer64;
 
 
 /**
@@ -63,7 +54,7 @@ import net.roydesign.app.QuitJMenuItem;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt,   Date:  June 27, 2002
-*  @version June 23, 2015
+*  @version January 21, 2024
 */
 public class TableViewWindow extends JFrame {
 
@@ -77,12 +68,6 @@ public class TableViewWindow extends JFrame {
 										{ "Close", "W", "handleClose" },
 										{ "Save", "S", null },
 										{ "Save To CSV...", null, "handleSaveAs" } };
-	private static final int kNewItem = 0;
-	private static final int kOpenItem = 1;
-	private static final int kCloseItem = 3;
-	private static final int kSaveItem = 4;
-	private static final int kSaveAsItem = 5;
-	private static final int kQuitItem = 7;
 	
 
 	private static final 
@@ -91,12 +76,11 @@ public class TableViewWindow extends JFrame {
 										{ "Cut", "X", null },
 										{ "Copy", "C", "handleCopy" },
 										{ "Paste", "V", "handlePaste" } };
-	private static final int kUndoItem = 0;
-	private static final int kCutItem = 2;
-	private static final int kCopyItem = 3;
-	private static final int kPasteItem = 4;
 
     private static final FTableReader CSV_READER = new CSVReader();
+
+	//	The extension used for data files.
+	private static final String EXTENSION = ".csv";
 
 	//	The last file opened by the user.
 	private File lastFile;
@@ -116,19 +100,16 @@ public class TableViewWindow extends JFrame {
 	private String[] names;
 	
 	//	Array used to set position in a multi-dimensional table.
-	private int[] pos;
-	
-	//  A reference to the main application class.
-	private AeroLS app;
+	private List<Integer64> pos;
 	
 
 	/**
 	*  Constructs a table view window.
 	*/
-	public TableViewWindow(AeroLS app, Float64Table tbl, File lastFile) throws NoSuchMethodException {
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public TableViewWindow(Float64Table tbl, File lastFile) throws NoSuchMethodException {
 		super( tbl.toString() );
 		
-		this.app = app;
 		this.lastFile = lastFile;
 		this.setResizable( true );
 
@@ -141,7 +122,9 @@ public class TableViewWindow extends JFrame {
 		//  Allocate memory for some arrays.
 		int numDims = tbl.getDimensions();
 		names = new String[numDims+1];
-		pos = new int[numDims];
+        pos = FastTable.newInstance();
+        for (int i = 0; i < numDims; ++i)
+            pos.add(Integer64.ZERO);
 		
 		//	Create a column for each independent variable followed by the dependent.
 		for (int i=0; i < numDims; ++i)
@@ -187,39 +170,30 @@ public class TableViewWindow extends JFrame {
 		JMenu menu = AppUtilities.buildMenu( this, "File", FILEM_STRINGS );
 		menuBar.add( menu );
 
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-            @Override
-			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
+        //  Add a Quit menu item (if it isn't automatically present).
+        MDIApplication guiApp = MDIApplication.getInstance();
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(guiApp.getQuitJMenuItem());
+        }
 
 		// Set up the edit menu.
 		menu = AppUtilities.buildMenu( this, "Edit", EDITM_STRINGS );
 		menuBar.add( menu );
 
 		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
+		menu = MDIApplication.newWindowsMenu("Windows");
 		menuBar.add(menu);
 		
-		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu("Help");
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
+        }
 		
 		return menuBar;
 	}
@@ -249,24 +223,33 @@ public class TableViewWindow extends JFrame {
 	*/
 	public void handleSaveAs( ActionEvent event ) {
 	
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( this, "Save data table as: ", FileDialog.SAVE );
+		// Does this data already have a file name/path associated with it?
+        String fileName = "Untitled";
+        String dir = null;
         if (lastFile != null) {
-		    if (!AppUtilities.isMacOS())
-			    fd.setFile(lastFile.getPath());
-		} else
-		    fd.setFile("Untitled.csv");
-		fd.setVisible(true);
-		String fileName = fd.getFile();
+            dir = lastFile.getParent();
+            fileName = lastFile.getName();
+        }
+        int idx = fileName.lastIndexOf(".");
+        if (idx > 0)
+            fileName = fileName.substring(0, idx);
+        fileName += "." + EXTENSION;
+        
+        //	Ask the user to select a file for saving.
+        ExtFilenameFilter filter = new ExtFilenameFilter(EXTENSION, "Comma-Separated-Value table file");
+        String fileExistsMsgFmt = "<html>A file with the name \"{0}\" already exists.<br>Do you want to replace it?</html>";
+        File chosenFile = AppUtilities.selectFile4Save(TableViewWindow.this,
+                "Choose a name for this data table file", dir, fileName, filter,
+                EXTENSION, fileExistsMsgFmt, "Warning");
 
-		if ( fileName != null ) {
-
-			// The user has chosen a file, make sure it has a csv extension.
-			if (!fileName.toUpperCase().endsWith(".CSV")) {
-				fileName = fileName + ".csv";
-			}
-			File theFile = new File( fd.getDirectory(), fileName );
-			
+        if (chosenFile != null) {
+            if (chosenFile.exists() && !chosenFile.canWrite()) {
+                String canNotWrite2File = "<html>Can not write to the selected file.<br>Make sure it is not locked or in use by another program.</html>";
+                JOptionPane.showMessageDialog(TableViewWindow.this,
+                        canNotWrite2File, "I/O Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            
 			//	Get a CSV file reader/writer to write out the file.
 			FTableReader writer = CSV_READER;
 			
@@ -284,20 +267,13 @@ public class TableViewWindow extends JFrame {
 			db.addNote(buffer.toString());
 			
 			//	Write out the file.
-            FileOutputStream os = null;
-			try {
-                os = new FileOutputStream(theFile);
+			try (FileOutputStream os = new FileOutputStream(chosenFile)) {
 				writer.write(os, db );
                 
 			} catch (IOException e) {
 				JOptionPane.showMessageDialog( this, e.toString(), "I/O Error",
 						JOptionPane.ERROR_MESSAGE );
-			} finally {
-                if (os != null)
-                    try {
-                        os.close();
-                } catch (IOException ex) { }
-            }
+			}
 		}
 	}
 	
@@ -399,7 +375,7 @@ public class TableViewWindow extends JFrame {
         }
 
 
-        private int[] tablePosition(int row, int numDims, int[] pos) {
+        private List<Integer64> tablePosition(int row, int numDims, List<Integer64> pos) {
             
             int numElements = table.size();
     	    for (int i=0; i < numDims; ++i) {
@@ -415,7 +391,7 @@ public class TableViewWindow extends JFrame {
 
     	        } else
     	            idx = row;
-    		    pos[i] = idx;
+                pos.set(i, Integer64.valueOf(idx));
     		    row -= idx*numElements;
     	    }
 

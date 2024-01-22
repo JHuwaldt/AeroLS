@@ -1,7 +1,7 @@
 /*
  *  TablePlotWindow  -- An window that displays a plot of the specified analysis table.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -22,32 +22,21 @@
 
 import jahuwaldt.js.tables.Float64Table;
 import jahuwaldt.plot.*;
+import jahuwaldt.swing.AboutJMenuItem;
 import jahuwaldt.swing.AppUtilities;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.SystemColor;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.QuitJMenuItem;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
+import java.util.List;
+import javax.swing.*;
 import javax.swing.border.Border;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
+import javolution.util.FastTable;
+import org.jscience.mathematics.number.Integer64;
 import org.jscience.mathematics.vector.Float64Vector;
 
 /**
@@ -57,7 +46,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: December 21, 2000
- * @version June 23, 2015
+ * @version January 21, 2024
  */
 public class TablePlotWindow extends JFrame {
 
@@ -146,13 +135,10 @@ public class TablePlotWindow extends JFrame {
 	private JPanel bpPanel;
 	
 	// List of indexes into the n-dimensional table.
-	private final int[] indep;
+	private final List<Integer64> indep;
 	
 	// The number format used to format numbers.
 	private final DecimalFormat nf = (DecimalFormat)NumberFormat.getInstance();
-	
-	//  Reference to the main application class.
-	private final AeroLS app;
 	
 
 	/**
@@ -162,11 +148,10 @@ public class TablePlotWindow extends JFrame {
 	*  @param  app       Reference to the main application class.
 	*  @param  theTable  The table we want to do a plot of.
 	*/
-	public TablePlotWindow( AeroLS app, Float64Table theTable ) throws NoSuchMethodException {
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public TablePlotWindow( Float64Table theTable ) throws NoSuchMethodException {
 		super( "Plot of " + theTable.getName() );
 
-		this.app = app;
-		
 		setResizable( true );
 		setSize(600, 450);
 		
@@ -250,7 +235,10 @@ public class TablePlotWindow extends JFrame {
 		initPlotSymbols();
 		
 		//	Create some class variables that are used in redrawPlot().
-		indep = new int[table.getDimensions()];
+        int numDim = table.getDimensions();
+        indep = FastTable.newInstance();
+        for (int i = 0; i < numDim; ++i)
+            indep.add(Integer64.ZERO);
 		redrawPlot();
 		JPanel legendPanel = createLegendPanel();
 
@@ -282,40 +270,31 @@ public class TablePlotWindow extends JFrame {
 		JMenu menu = AppUtilities.buildMenu( this, "File", FILEM_STRINGS );
 		menuBar.add( menu );
 
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-            @Override
-			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
-
+        //  Add a Quit menu item (if it isn't automatically present).
+        AeroLS guiApp = (AeroLS)MDIApplication.getInstance();
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(guiApp.getQuitJMenuItem());
+        }
+        
 		// Set up the edit menu.
 		menu = AppUtilities.buildMenu( this, "Edit", EDITM_STRINGS );
 		menuBar.add( menu );
 
-		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
+		//  Create a Windows menu.
+		menu = MDIApplication.newWindowsMenu("Windows");
 		menuBar.add(menu);
 		
-		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu("Help");
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
+        }
+        
 		return menuBar;
 	}
 
@@ -362,7 +341,7 @@ public class TablePlotWindow extends JFrame {
 			for (int i=0; i < numElements; ++i) {
 				Float64Vector breakpoints = table.getBreakpoints(i);
 				String indepName = table.getIndepName(i).toString();
-				String message = indepName + " = " + nf.format(breakpoints.get(indep[i]));
+				String message = indepName + " = " + nf.format(breakpoints.get(indep.get(i).intValue()));
 				JLabel label = new JLabel(message, SwingConstants.CENTER);
 				thePanel.add(label);
 			}
@@ -392,7 +371,7 @@ public class TablePlotWindow extends JFrame {
 			Float64Vector d2Arr = table.getBreakpoints(dim - 2);
 			int length = d2Arr.getDimension();
 			for (int i=0; i < length; ++i) {
-				indep[dim - 2] = i;
+				indep.set(dim - 2, Integer64.valueOf(i));
 				runList.add(createRun(xArr, indep));
 			}
 		}
@@ -412,14 +391,14 @@ public class TablePlotWindow extends JFrame {
 	/**
 	*  Creates a single run from a table at the specified dimension.
 	*/
-	private PlotRun createRun(Float64Vector xArr, int[] indep) {
+	private PlotRun createRun(Float64Vector xArr, List<Integer64> indep) {
 	
 		int dim = table.getDimensions();
 		PlotSymbol symbol = nextSymbol();
 		PlotRun run = new PlotRun();
 		int length = xArr.getDimension();
 		for (int i=0; i < length; ++i) {
-			indep[dim - 1] = i;
+            indep.set(dim - 1, Integer64.valueOf(i)); // indep[dim - 1] = i;
 			double value = table.get(indep).doubleValue();
 			run.add(new PlotDatum(xArr.getValue(i), value, true, symbol));
 		}
@@ -508,7 +487,7 @@ public class TablePlotWindow extends JFrame {
 		
 		int dim = table.getDimensions() - 3;
 		for (int i=0; i <= dim; ++i) {
-			indep[i] = 0;
+			indep.set(i, Integer64.ZERO);
 		}
 
 		redrawPlot();
@@ -522,24 +501,24 @@ public class TablePlotWindow extends JFrame {
 		int dim = table.getDimensions() - 3;
 		int old_dim = dim;
 		
-		--indep[dim];
-		while (dim != 0 && indep[dim] < 0) {
-			indep[dim] = table.getNumBreakpoints(dim) - 1;
-			--dim;
-			--indep[dim];
-		}
+        indep.set(dim, indep.get(dim).minus(Integer64.ONE));        // --_index[dim];
+        while (dim != 0 && indep.get(dim).intValue() < 0) {
+            int bpIdx = table.getNumBreakpoints(dim) - 1;
+            indep.set(dim, Integer64.valueOf(bpIdx));               // _index[dimOrder[dim]] = bpIdx;
+            --dim;
+            indep.set(dim, indep.get(dim).minus(Integer64.ONE));    // --_index[dimOrder[dim]];
+        }
 		
-		//	Have we reached the end of all the breakpoints of
-		//	all the dimensions of the table?
-		dim = old_dim;
-		while (dim != 0 && indep[dim] == 0) {
-			--dim;
-		}
-		if (dim == 0 && indep[dim] == 0)
-			LEFT_BTN.setEnabled(false);
+        // Have we reached the end of all the breakpoints of
+        // all the dimensions of the table?
+        dim = old_dim;
+        while (dim != 0 && indep.get(dim).intValue() == 0) {
+            --dim;
+        }
+        if (dim == 0 && indep.get(dim).intValue() == 0)
+            LEFT_BTN.setEnabled(false);
 		
 		redrawPlot();
-
 	}
 	
 	/**
@@ -550,24 +529,23 @@ public class TablePlotWindow extends JFrame {
 		int dim = table.getDimensions() - 3;
 		int old_dim = dim;
 		
-		++indep[dim];
-		while ( dim != 0 && indep[dim] == table.getNumBreakpoints(dim) ) {
-			indep[dim] = 0;
-			--dim;
-			++indep[dim];
-		}
-		
-		//	Have we reached the end of all the breakpoints of
-		//	all the dimensions of the table?
-		dim = old_dim;
-		while (dim != 0 && indep[dim] == table.getNumBreakpoints(dim) - 1) {
-			--dim;
-		}
-		if (dim == 0 && indep[dim] == table.getNumBreakpoints(dim) - 1)
-			RIGHT_BTN.setEnabled(false);
+        indep.set(dim, indep.get(dim).plus(Integer64.ONE)); // ++_index[dimOrder[dim]];
+        while (dim != 0 && indep.get(dim).intValue() == table.getNumBreakpoints(dim)) {
+            indep.set(dim, Integer64.ZERO); // _index[dimOrder[dim]] = 0;
+            --dim;
+            indep.set(dim, indep.get(dim).plus(Integer64.ONE)); // ++_index[dimOrder[dim]];
+        }
+
+        // Have we reached the end of all the breakpoints of
+        // all the dimensions of the table?
+        dim = old_dim;
+        while (dim != 0 && indep.get(dim).intValue() == table.getNumBreakpoints(dim) - 1) {
+            --dim;
+        }
+        if (dim == 0 && indep.get(dim).intValue() == table.getNumBreakpoints(dim) - 1)
+            RIGHT_BTN.setEnabled(false);
 		
 		redrawPlot();
-
 	}
 	
 	/**
@@ -579,7 +557,8 @@ public class TablePlotWindow extends JFrame {
 		
 		int dim = table.getDimensions() - 3;
 		for (int i=0; i <= dim; ++i) {
-			indep[i] = table.getNumBreakpoints(i) - 1;
+            int bpIdx = table.getNumBreakpoints(i) - 1;
+            indep.set(i, Integer64.valueOf(bpIdx)); // _index[dimOrder[i]] = bpIdx;
 		}
 
 		redrawPlot();

@@ -1,7 +1,7 @@
 /*
  *  ViewPanel  -- A panel that draws a 2D view of the geometry in AeroLS.
  *
- *  Copyright (C) 2002-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2002-2024, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -22,14 +22,7 @@
 import jahuwaldt.aero.panelgeom.GeomComponent;
 import jahuwaldt.aero.panelgeom.GeomNetwork;
 import jahuwaldt.aero.panelgeom.GeomVehicle;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.RenderingHints;
-import java.awt.Stroke;
+import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Line2D;
 import javax.swing.JPanel;
@@ -40,7 +33,7 @@ import javax.swing.JPanel;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 29, 2002
- * @version June 23, 2015
+ * @version January 21, 2024
  */
 public abstract class ViewPanel extends JPanel {
 
@@ -65,6 +58,7 @@ public abstract class ViewPanel extends JPanel {
     /**
      * The constructor for this class.
      */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     protected ViewPanel(GeomVehicle geom) {
         vehicle = geom;
         this.setBackground(Color.white);
@@ -214,7 +208,7 @@ public abstract class ViewPanel extends JPanel {
     private void drawScaleFactor(Graphics2D g2, Dimension size) {
 
         int w = size.width;
-        int h = size.height;
+        //int h = size.height;
         String scl = "1/" + getScale();
 
         FontMetrics metrics = g2.getFontMetrics();

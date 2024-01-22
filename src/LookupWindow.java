@@ -1,7 +1,7 @@
 /*
 *  LookupWindow  -- A window that enables interactive table lookups on the specified analysis table.
 *
-*   Copyright (C) 2000-2015 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2024 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,33 +21,19 @@
 */
 
 import jahuwaldt.js.tables.Float64Table;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.DecimalField;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.FocusEvent;
-import java.awt.event.FocusListener;
-import java.awt.event.WindowEvent;
+import jahuwaldt.swing.*;
+import java.awt.*;
+import java.awt.event.*;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JPanel;
-import javax.swing.JSlider;
+import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javolution.text.Text;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 import org.jscience.mathematics.vector.Float64Vector;
 
 
@@ -58,7 +44,7 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 24, 2000
-*  @version   June 23, 2015
+*  @version   January 21, 2024
 */
 public class LookupWindow extends JFrame {
 
@@ -103,9 +89,6 @@ public class LookupWindow extends JFrame {
 	// The text field that holds the result of the lookup.
 	private final DecimalField result;
 
-	//  Reference to the main application class.
-	private final AeroLS app;
-	
 
 	/**
 	*  Creates a new instance of a table lookup window using the
@@ -114,11 +97,13 @@ public class LookupWindow extends JFrame {
 	*  @param  app       A reference to the main application class.
 	*  @param  theTable  The table we want to do a table lookup on.
 	*/
-	public LookupWindow( AeroLS app, Float64Table theTable ) throws NoSuchMethodException {
-		super( theTable.getName().toString() );
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+	public LookupWindow( Float64Table theTable ) throws NoSuchMethodException {
+		super( "Lookup for " + theTable.getName().toString() );
 
-		this.app = app;
-		
+        //  Have the window dispose of itself when it closes.
+        this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+
 		this.setResizable( true );
 			
 		// Set up some class variables.
@@ -158,17 +143,18 @@ public class LookupWindow extends JFrame {
 			slider.addChangeListener( sliderL );
 			slider.setMajorTickSpacing( TICK_SPACING );
 			slider.setPaintTicks( true );
-			Integer dimension = new Integer( i );
+			Integer dimension = i;
 			slider.putClientProperty( "dimension", dimension );
 			
 			// Create labels for the top and bottom of the slider.
 			Hashtable labelTable = new Hashtable();
-			labelTable.put( new Integer( 0 ), new JLabel( Double.toString( minBP[i] ) ) );
-			labelTable.put( new Integer( SLIDER_SCALE ),
-								new JLabel( Double.toString( maxBP[i] ) ) );
+			labelTable.put(0, new JLabel( Double.toString( minBP[i] ) ) );
+			labelTable.put(SLIDER_SCALE, new JLabel( Double.toString( maxBP[i] ) ) );
 			slider.setLabelTable( labelTable );
 			slider.setPaintLabels( true );
 			slider.setBorder( BorderFactory.createEmptyBorder( 0, 10, 5, 0 ) );
+            if (bpoints.getDimension() == 1)
+                slider.setEnabled(false);
 			sliders[i] = slider;
 			
 			// Create a text area for this slider.
@@ -176,6 +162,8 @@ public class LookupWindow extends JFrame {
 			textField.addActionListener( textL );
 			textField.addFocusListener( focusL );
 			textField.putClientProperty( "dimension", dimension );
+            if (bpoints.getDimension() == 1)
+                textField.setEnabled(false);
 			textFields[i] = textField;
 			
 			// Layout the independent panel.
@@ -184,17 +172,19 @@ public class LookupWindow extends JFrame {
 			tborder.setTitleJustification( TitledBorder.CENTER );
 			aPanel.setBorder( tborder );
 			aPanel.add( slider, BorderLayout.CENTER );
-			aPanel.add( textField, BorderLayout.CENTER );
+			aPanel.add( textField, BorderLayout.SOUTH );
 			
 			// Add the independent panel to the window's grid layout.
 			grid1.add( aPanel );
 		}
 		
-		// Make it so you can tab from on text field to another.
-		for ( int i = 0; i < numDims - 1; ++i )
-			textFields[i].setNextFocusableComponent( textFields[i + 1] );
-		textFields[numDims - 1].setNextFocusableComponent( textFields[0] );
-		
+        // Make it so you can tab from on text field to another.
+        List<Component> order = new ArrayList();
+        for (int i = 0; i < numDims; ++i) {
+            order.add(textFields[i]);
+        }
+        this.setFocusTraversalPolicy(new OrderedFocusTraversalPolicy(order));
+        
 		// Create a table label.
 		JLabel tableL = new JLabel( theTable.getName() + " = " );
 		
@@ -214,7 +204,56 @@ public class LookupWindow extends JFrame {
 		//  Create a menu bar for this window.
 		JMenuBar menuBar = createMenuBar();
 		this.setJMenuBar(menuBar);
-	}
+
+        //  Size the window.
+        this.pack();
+
+        //  Position the window so that each new window can be seen.
+        AppUtilities.positionWindow(this, getWidth(), getHeight());
+    }
+
+    /**
+     * A FocusTraversalPolicy that cycles through a supplied list of Component
+     * objects.
+     */
+    public static class OrderedFocusTraversalPolicy extends FocusTraversalPolicy {
+        private final List<Component> order;
+        
+        public OrderedFocusTraversalPolicy(List<Component> order) {
+            this.order = new ArrayList(order.size());
+            this.order.addAll(order);
+        }
+
+        @Override
+        public Component getComponentAfter(Container focusCycleRoot, Component aComponent) {
+            int idx = (order.indexOf(aComponent) + 1) % order.size();
+            return order.get(idx);
+        }
+        
+        @Override
+        public Component getComponentBefore(Container focusCycleRoot, Component aComponent) {
+            int idx = order.indexOf(aComponent) - 1;
+            if (idx < 0) {
+                idx = order.size() - 1;
+            }
+            return order.get(idx);
+        }
+        
+        @Override
+        public Component getDefaultComponent(Container focusCycleRoot) {
+            return order.get(0);
+        }
+        
+        @Override
+        public Component getLastComponent(Container focusCycleRoot) {
+            return order.get(order.size() - 1);
+        }
+        
+        @Override
+        public Component getFirstComponent(Container focusCycleRoot) {
+            return order.get(0);
+        }
+    }
 
 	/**
 	*  Initializes the menus associated with this window.
@@ -227,40 +266,31 @@ public class LookupWindow extends JFrame {
 		JMenu menu = AppUtilities.buildMenu( this, "File", FILEM_STRINGS );
 		menuBar.add( menu );
 
-		//  Add a Quit menu item.
-		QuitJMenuItem quit = app.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-            @Override
-			public void actionPerformed(ActionEvent e) {
-				app.handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
+        //  Add a Quit menu item (if it isn't automatically present).
+        AeroLS guiApp = (AeroLS)MDIApplication.getInstance();
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(guiApp.getQuitJMenuItem());
+        }
 
 		// Set up the edit menu.
 		menu = AppUtilities.buildMenu( this, "Edit", EDITM_STRINGS );
 		menuBar.add( menu );
 
 		//  Create a Window's menu.
-		menu = app.newWindowsMenu("Windows");
+		menu = MDIApplication.newWindowsMenu("Windows");
 		menuBar.add(menu);
 		
-		//	Create an about menu item.
-		AboutJMenuItem about = app.createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu("Help");
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu("Help");
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
+        }
+        
 		return menuBar;
 	}
 
@@ -282,8 +312,8 @@ public class LookupWindow extends JFrame {
 	private void doTextFieldChange( DecimalField input ) {
 		
 		// Find out what dimension this is and what value it has been set to.
-		int i = ((Integer) input.getClientProperty( "dimension" )).intValue();
-		double value = (double) input.getValue();
+		int i = ((Integer) input.getClientProperty("dimension"));
+        double value = (double) input.getValue();
 		
 		// Validate the user's input.
 		if ( value > maxBP[i] )
@@ -324,7 +354,7 @@ public class LookupWindow extends JFrame {
 			JSlider input = (JSlider) e.getSource();
 			
 			// Find out what dimension this is and what value it has been set to.
-			int i = ((Integer) input.getClientProperty( "dimension" )).intValue();
+			int i = ((Integer) input.getClientProperty( "dimension" ));
 			int val = input.getValue();
 			
 			// Update the text field to match the slider.

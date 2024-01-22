@@ -1,7 +1,7 @@
 /*
  *   GeomElementList  -- Interface and implementation in common to all panel geometry element lists.
  *
- *   Copyright (C) 2002-2014, Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024, Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -29,7 +29,7 @@ import java.util.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 31, 2000
- * @version April 3, 2014
+ * @version January 21, 2024
  */
 public abstract class GeomElementList extends AbstractList implements GeomElement {
 
@@ -189,7 +189,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             minX = Math.min(minX, obj.getMinX());
         }
 
-        if (size() == 0)
+        if (isEmpty())
             minX = 0;
 
         return minX;
@@ -210,7 +210,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             maxX = Math.max(maxX, obj.getMaxX());
         }
 
-        if (size() == 0)
+        if (isEmpty())
             maxX = 0;
 
         return maxX;
@@ -231,7 +231,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             minY = Math.min(minY, obj.getMinY());
         }
 
-        if (size() == 0)
+        if (isEmpty())
             minY = 0;
 
         return minY;
@@ -252,7 +252,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             maxY = Math.max(maxY, obj.getMaxY());
         }
 
-        if (size() == 0)
+        if (isEmpty())
             maxY = 0;
 
         return maxY;
@@ -273,7 +273,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             minZ = Math.min(minZ, obj.getMinZ());
         }
 
-        if (size() == 0)
+        if (isEmpty())
             minZ = 0;
 
         return minZ;
@@ -294,7 +294,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             maxZ = Math.max(maxZ, obj.getMaxZ());
         }
 
-        if (size() == 0)
+        if (isEmpty())
             maxZ = 0;
 
         return maxZ;
@@ -318,7 +318,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             minZ = Math.min(minZ, obj.getMinZ());
         }
 
-        if (size() == 0) {
+        if (isEmpty()) {
             minX = 0;
             minY = 0;
             minZ = 0;
@@ -345,7 +345,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
             maxZ = Math.max(maxZ, obj.getMaxZ());
         }
 
-        if (size() == 0) {
+        if (isEmpty()) {
             maxX = 0;
             maxY = 0;
             maxZ = 0;
@@ -361,6 +361,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
      * @param dy The amount to translate in the Y direction.
      * @param dz The amount to translate in the Z direction.
      */
+    @Override
     public void translate(double dx, double dy, double dz) {
 
         int size = size();
@@ -377,6 +378,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
      * @param sy The amount to scale the element in the Y direction.
      * @param sz The amount to scale the element in the Z direction.
      */
+    @Override
     public void scale(double sx, double sy, double sz) {
 
         int size = size();
@@ -479,9 +481,7 @@ public abstract class GeomElementList extends AbstractList implements GeomElemen
         final GeomElementList other = (GeomElementList) obj;
         if ((this.name == null) ? (other.name != null) : !this.name.equals(other.name))
             return false;
-        if (this.subElements != other.subElements && (this.subElements == null || !this.subElements.equals(other.subElements)))
-            return false;
-        return true;
+        return !(this.subElements != other.subElements && (this.subElements == null || !this.subElements.equals(other.subElements)));
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
 *   GeomComponent  -- A collection of networks used to define a portion of a vehicle.
 *
-*   Copyright (C) 2002-2014, Joseph A. Huwaldt
+*   Copyright (C) 2002-2024, Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,8 +22,9 @@
 package jahuwaldt.aero.panelgeom;
 
 
-import java.util.Iterator;
 import java.util.Collection;
+import java.util.Iterator;
+import static java.util.Objects.requireNonNull;
 
 
 /**
@@ -34,7 +35,7 @@ import java.util.Collection;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author Joseph A. Huwaldt    Date:  March 31, 2000
-*  @version April 3, 2014
+*  @version January 21, 2024
 */
 public class GeomComponent extends GeomElementList {
 
@@ -62,10 +63,11 @@ public class GeomComponent extends GeomElementList {
 	*/
 	public GeomComponent(String name, Collection networks) {
 		super(name);
+        requireNonNull(networks);
 		
 		if (networks instanceof GeomComponent) {
 			subElements.addAll(networks);
-		} else {
+		} else if (networks != null) {
 			for (Iterator i=networks.iterator(); i.hasNext();) {
 				Object obj = i.next();
 				if (obj instanceof GeomNetwork) {

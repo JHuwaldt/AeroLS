@@ -1,7 +1,7 @@
 /*
 *   POIGeomReader  -- A class that can read a POI formatted geometry file.
 *
-*   Copyright (C) 2002-2004, Joseph A. Huwaldt
+*   Copyright (C) 2002-2024, Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,11 +21,7 @@
 */
 package jahuwaldt.aero.panelgeom;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.LineNumberReader;
+import java.io.*;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -43,7 +39,7 @@ import javax.measure.unit.Unit;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author Joseph A. Huwaldt    Date:  April 14, 2000
-*  @version August 14, 2002
+*  @version January 21, 2024
 */
 public class POIGeomReader implements GeomReader {
 
@@ -107,7 +103,7 @@ public class POIGeomReader implements GeomReader {
 		}
 		
 		// If something was read in, create a configuration object for it.
-		if (vehicle.size() != 0) {
+		if (!vehicle.isEmpty()) {
 			// Create a configuration with the filename for the config name.
 			config = new GeomConfig(name);
 			config.add(vehicle);
@@ -184,7 +180,7 @@ public class POIGeomReader implements GeomReader {
 				throw new IOException(EOFMSG + in.getLineNumber() + ".");
 			
 			subStr = aLine.substring(0, FIELDSIZE-1).trim();
-			Integer typeCode = new Integer(subStr);
+			Integer typeCode = Integer.valueOf(subStr);
 			String typeStr = "Type " + typeCode;
 
 			// Loop over each array and read it in, adding it to a new component.
@@ -299,12 +295,9 @@ public class POIGeomReader implements GeomReader {
 			net = new GeomNetwork(xArr, yArr, zArr, name);
 
 
-		} catch (ParseException e) {
+		} catch (ParseException | NumberFormatException e) {
 			throw new IOException(PARSEPOI_MSG + in.getLineNumber() + ".");
 
-		} catch (NumberFormatException e) {
-			throw new IOException(PARSEPOI_MSG + in.getLineNumber() + ".");
-			
 		}
 
 		return net;

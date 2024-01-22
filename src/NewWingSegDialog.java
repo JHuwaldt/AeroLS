@@ -1,7 +1,7 @@
 /*
  *  NewWingSegDialog  -- A dialog for defining a trapazoidal wing segment in AeroLS.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -22,35 +22,15 @@
 
 import jahuwaldt.aero.panelgeom.GeomComponent;
 import jahuwaldt.aero.panelgeom.GeomNetwork;
-import jahuwaldt.js.ParamTools.AdvParam;
-import jahuwaldt.js.ParamTools.AdvParamInput;
-import jahuwaldt.js.ParamTools.AutoParam;
-import jahuwaldt.js.ParamTools.Param;
-import jahuwaldt.js.ParamTools.ParamDatabase;
-import jahuwaldt.js.ParamTools.ParamInput;
+import jahuwaldt.js.ParamTools.*;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.EscapeJDialog;
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
+import java.awt.*;
+import java.awt.event.*;
 import java.net.MalformedURLException;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JTextField;
+import javax.swing.*;
 
 /**
  * A dialog the allows the user to enter/change the values of the various
@@ -59,7 +39,7 @@ import javax.swing.JTextField;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 22, 2002
- * @version June 23, 2015
+ * @version January 21, 2024
  */
 public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
 
@@ -101,6 +81,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
     *  @param  pdb     The parameter database containing the
     *                  properties used to define a trapezoidal wing segment.
     */
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public NewWingSegDialog(AppWindow parent, String title, GeomComponent comp, ParamDatabase params)
                         throws MalformedURLException {
         super(parent, title);
@@ -465,42 +446,44 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
     private static double[] createDistribution(int numPoints, int distOption) {
         double[] dist = new double[numPoints];
         
-        if (distOption == ONE_M_COS) {
-            double inc = Math.PI/2/(numPoints-1);
-            double angle = 0;
-            for (int i=0; i < numPoints; ++i) {
-                double d = (1 - Math.cos(angle));
-                if (d < 0) d = 0;
-                else if (d > 1) d = 1;
-                dist[i] = d;
-                angle += inc;
-            }
-                
-        } else if (distOption == SINE) {
-            double inc = Math.PI/2/(numPoints-1);
-            double angle = 0;
-            for (int i=0; i < numPoints; ++i) {
-                double d = Math.sin(angle);
-                if (d < 0) d = 0;
-                else if (d > 1) d = 1;
-                dist[i] = d;
-                angle += inc;
-            }
-                
-        } else if (distOption == ACOS) {
-            for (int i=0; i < numPoints; ++i) {
-                double angle = Math.acos((double)i/(double)(numPoints - 1));
-                double d = 1 - angle/Math.PI*2;
-                if (d < 0) d = 0;
-                else if (d > 1) d = 1;
-                dist[i] = d;
-            }
-                
-        } else {
-            //  Use a linear distribution.
-            for (int i=0; i < numPoints; ++i) {
-                dist[i] = (double)i/(double)(numPoints-1);
-            }
+        switch (distOption) {
+            case ONE_M_COS:
+                {
+                    double inc = Math.PI/2/(numPoints-1);
+                    double angle = 0;
+                    for (int i=0; i < numPoints; ++i) {
+                        double d = (1 - Math.cos(angle));
+                        if (d < 0) d = 0;
+                        else if (d > 1) d = 1;
+                        dist[i] = d;
+                        angle += inc;
+                    }       break;
+                }
+            case SINE:
+                {
+                    double inc = Math.PI/2/(numPoints-1);
+                    double angle = 0;
+                    for (int i=0; i < numPoints; ++i) {
+                        double d = Math.sin(angle);
+                        if (d < 0) d = 0;
+                        else if (d > 1) d = 1;
+                        dist[i] = d;
+                        angle += inc;
+                    }       break;
+                }
+            case ACOS:
+                for (int i=0; i < numPoints; ++i) {
+                    double angle = Math.acos((double)i/(double)(numPoints - 1));
+                    double d = 1 - angle/Math.PI*2;
+                    if (d < 0) d = 0;
+                    else if (d > 1) d = 1;
+                    dist[i] = d;
+                }   break;
+            default:
+                //  Use a linear distribution.
+                for (int i=0; i < numPoints; ++i) {
+                        dist[i] = (double)i/(double)(numPoints-1);
+                        }   break;
         }
 
         return dist;

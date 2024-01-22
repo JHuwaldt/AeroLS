@@ -1,7 +1,7 @@
 /*
  *   GeomVehicle  -- A collection of components used to define an entire vehicle.
  *
- *   Copyright (C) 2002-2014, Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024, Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@ package jahuwaldt.aero.panelgeom;
 
 import java.util.Iterator;
 import java.util.Collection;
+import static java.util.Objects.requireNonNull;
 
 /**
  * Defines a geometry element called a vehicle. A vehicle is a collection of components
@@ -33,7 +34,7 @@ import java.util.Collection;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: April 14, 2000
- * @version April 3, 2014
+ * @version January 21, 2024
  */
 public class GeomVehicle extends GeomElementList {
 
@@ -61,10 +62,11 @@ public class GeomVehicle extends GeomElementList {
      */
     public GeomVehicle(String name, Collection components) {
         super(name);
+        requireNonNull(components);
 
         if (components instanceof GeomVehicle) {
             subElements.addAll(components);
-        } else {
+        } else if (components != null) {
             for (Iterator i = components.iterator(); i.hasNext();) {
                 Object obj = i.next();
                 if (obj instanceof GeomComponent) {

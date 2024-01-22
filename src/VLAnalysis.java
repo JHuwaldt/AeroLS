@@ -1,7 +1,7 @@
 /*
 *  VLAnalysis  -- Class that actually implements the vortex lifting surface algorithm used in AeroLS.
 *
-*   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+*   Copyright (C) 2002-2024 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -20,13 +20,17 @@
 *  Or visit:  http://www.gnu.org/licenses/lgpl.html
 */
 
-import jahuwaldt.swing.ProgressBarHandler;
-import jahuwaldt.aero.*;
+import jahuwaldt.aero.AeroCoefXAft;
+import jahuwaldt.aero.AeroCoefficients;
+import jahuwaldt.aero.AeroReference;
 import jahuwaldt.js.tables.FTableList;
 import jahuwaldt.js.tables.Float64Table;
+import jahuwaldt.swing.ProgressBarHandler;
 import jahuwaldt.tools.math.LinAlg;
 import java.util.ArrayList;
 import java.util.List;
+import javolution.util.FastTable;
+import org.jscience.mathematics.number.Integer64;
 
 
 /**
@@ -37,7 +41,7 @@ import java.util.List;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt,   Date: June 26, 2002
-*  @version June 23, 2015
+*  @version January 21, 2024
 */
 public class VLAnalysis {
 
@@ -171,12 +175,12 @@ public class VLAnalysis {
 		//	Allocate memory for arrays that we need.
 		double[] daNdx = new double[geom.getNumberOfPanels()];
 		double[] dloadNdx = new double[geom.getNumberOfPanels()];
-        int[] pos = new int[1];
-
+        List<Integer64> pos = FastTable.newInstance();
+        pos.add(Integer64.ZERO);
 		
 		//	Loop over the Mach number breakpoints.
 		for (int i=0; i < numMBP; ++i) {
-			pos[0] = i;
+			pos.set(0, Integer64.valueOf(i));
 		
 			//	Generate a (possibly symmetric) downwash matrix for this Mach number.
 			VLDownwash dw = new VLDownwash(symmetry, machBP[i], geom, tol, wakeTE);
@@ -420,12 +424,13 @@ public class VLAnalysis {
 		//	Allocate memory for arrays that we need.
 		double[] alphaN = new double[geom.getNumberOfPanels()];
 		double[] loadNCoef = new double[geom.getNumberOfPanels()];
-        int[] pos = new int[2];
+        List<Integer64> pos = FastTable.newInstance();
+        pos.add(Integer64.ZERO);
+        pos.add(Integer64.ZERO);
 
-		
 		//	Loop over the Mach number breakpoints.
 		for (int i=0; i < numMBP; ++i) {
-		    pos[0] = i;
+		    pos.set(0, Integer64.valueOf(i));
 		    
 			//	Generate the (possibly symmetric) downwash matrix for this Mach number.
 			VLDownwash dw = new VLDownwash(symmetry, machBP[i], geom, tol, wakeTE);
@@ -436,7 +441,7 @@ public class VLAnalysis {
 
 			//  Loop over the angle of attack breakpoints.
 			for (int j=0; j < numAOABP; ++j) {
-                pos[1] = j;
+                pos.set(1, Integer64.valueOf(j));
                 
 			    //  Calculate the angle of attack normal to the plane of each panel.
 				alphaN = calcAlphaN(alphaBP[j], beta, geom, alphaN);

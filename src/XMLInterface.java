@@ -1,7 +1,7 @@
 /*
  *  XMLInterface  -- A class that enables reading and writing XML data for AeroLS.
  *
- *  Copyright (C) 2002-2015, Joseph A. Huwaldt
+ *  Copyright (C) 2002-2024, Joseph A. Huwaldt
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -31,11 +31,7 @@ import java.io.OutputStream;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParsePosition;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.List;
+import java.util.*;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
 import org.jdom.Document;
@@ -52,7 +48,7 @@ import org.jdom.output.XMLOutputter;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt,  Date: May 30, 2002
- * @version June 23, 2015
+ * @version January 21, 2024
  */
 public class XMLInterface {
 
@@ -99,7 +95,7 @@ public class XMLInterface {
 		rootElement.addContent(paramsElement);
 
 		//  Add all the geometry to the XML document.
-		if (geometry.size() > 0) {
+		if (!geometry.isEmpty()) {
 	    	Element geomElement = new Element("geometry");
 		    Element vehElement = new Element("vehicle");
 		    vehElement.setAttribute("name", geometry.getName());
@@ -109,7 +105,7 @@ public class XMLInterface {
 		}
 
 		//  Add the test conditions to the XML document.
-		if (data.testConditions.size() > 0) {
+		if (!data.testConditions.isEmpty()) {
             Element testCondElement = new Element("testConditions");
             addTestConditions(testCondElement, data.testConditions, data.beta);
             rootElement.addContent(testCondElement);
@@ -168,7 +164,8 @@ public class XMLInterface {
 	private static void addParamDatabase(Element parameters, ParamDatabase pdb) {
 	
 		for (Param param : pdb) {
-		
+            if (param == null) continue;
+            
 			//	Only save off parameters that have been manually input.
 			boolean isManual = true;
 			if (param instanceof AutoParam)

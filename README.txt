@@ -1,43 +1,48 @@
 README for:  AeroLS Lifting Surface Aerodynamics Analysis
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.1
-Date:  October 10, 2020
-Platforms:  MacOS X, Windows, UNIX
+Version:  1.2.2
+Date:  January 21, 2024
+Platforms:  MacOS, Windows, UNIX
 Web site:  http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html
 
 
-AeroLS is an aerodynamic lifting surface analysis program. This means that it computes the effects of air flowing around thin (planform and camber only, no thickness) wings which are operating at a small angle of attack and sideslip in flow that is subsonic, steady, inviscid, and irrotational. AeroLS can be used to analyze any number of different lifting surfaces at a time, but can not analyze the effects of bodies such as fuselages in combination with wings.
+AeroLS is an aerodynamic lifting surface analysis program. This means that it computes the effects of air flowing around thin (planform and camber only, no thickness) wings which are operating at a small angle of attack and sideslip in flow that is subsonic, steady, inviscid, and irrotational. AeroLS can be used to analyze any number of different lifting surfaces at a time, but cannot analyze the effects of bodies such as fuselages in combination with wings.
 
 A user's guide explaining how to use the program and theory manual explaining how it works in some detail are provided with the software.
 
 Installation Instructions:
 
-MacOS X:
-You should have received this application as a compressed disk image file (AeroLS_#.#.#_MacOSX.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (AeroLS), this read me file (README.txt), and some license related legalese.
+MacOS:
+You should have received this application as a compressed disk image file (AeroLS_#.#.#_MacOS.dmg). This disk image file, when mounted (by double-clicking on it), should contain the application icon (AeroLS), this readme file (README.txt), and some license related legalese.
 
-To install this program, simply drag the AeroLS icon to a convenient location on your hard drive. In MacOS X this is usually the "Applications" directory, but you are free to put it anywhere you want.
+To install this program, simply drag the AeroLS icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS X 10.6 or later right out of the box. No additional software required.
+The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required.
 
 
 Windows:
-You will first have to make sure that you have Java 1.6 or later installed on your computer.  If you do not, you can get it from:  http://java.com
+You will first have to make sure that you have a Java 11 JRE or later installed on your computer.  If you do not, you can get it from:  https://www.oracle.com/java/
 
-You should have received this application as a ZIP archive file (AeroLS_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "AeroLS.jar", this read me file and some license information.
+You should have received this application as a ZIP archive file (AeroLS_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "AeroLS.jar", this readme file and some license information.
 
 To install this program, simply drag the AeroLS.jar file to a convenient location on your hard drive.  It should work from anywhere.  Just double-click on this JAR file to run the program.
 
 
 Linux (and many flavors of UNIX):
-You will first have to make sure that you have Java 1.6 or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.com
+You will first have to make sure that you have a Java 11 JRE or later installed on your computer and on your search path.  If you do not, you can get it from:  http://java.com
 
-You should have received this application as a compressed archive file (AeroLS_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf AeroLS_#.#.#_Linux_and_Others.tgz", you will get a file named AeroLS.jar, this read me file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
+You should have received this application as a compressed archive file (AeroLS_#.#.#_Linux_and_Others.tgz). After decompressing this file using "tar -xvzf AeroLS_#.#.#_Linux_and_Others.tgz", you will get a file named AeroLS.jar, this readme file and some license information.  This is a "double-clickable" jar file, or you can run it from the command line using:
 
 java -jar AeroLS.jar
 
 You may want to create a shell script to do this for you.
 
 Revision History:
+Version: 1.2.2 21-JAN-2024
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+
 Version: 1.2.1 10-OCT-2020
 Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 
@@ -54,7 +59,7 @@ First public release of the AeroLS program.
 
 Legal notice:
 AeroLS is a lifting surface aerodynamic analysis program.
-Copyright (C) 2002-2020  Joseph A. Huwaldt
+Copyright (C) 2002-2024  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

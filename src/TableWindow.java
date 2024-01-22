@@ -1,7 +1,7 @@
 /*
  *  TableWindow  -- A window that lists out tables output from AeroLS.
  *
- *   Copyright (C) 2002-2015 by Joseph A. Huwaldt
+ *   Copyright (C) 2002-2024 by Joseph A. Huwaldt
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
@@ -21,16 +21,14 @@
  */
 
 import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.js.tables.CSVReader;
-import jahuwaldt.js.tables.FDAReader;
-import jahuwaldt.js.tables.FTableList;
-import jahuwaldt.js.tables.FTableReader;
-import jahuwaldt.js.tables.Float64Table;
+import jahuwaldt.js.tables.*;
+import jahuwaldt.swing.AboutJMenuItem;
 import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.QuitJMenuItem;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Cursor;
-import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
@@ -38,22 +36,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.List;
-import javax.swing.Box;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 
 /**
  * A Window for listing out a set of tables and allowing the user to interact
@@ -62,24 +46,29 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: June 27, 2002
- * @version June 25, 2015
+ * @version January 21, 2024
  */
 public class TableWindow extends JFrame {
 
     // Definition of this window's menus.
-    private static final String[][] FILEM_STRINGS = {{"New", null, null},
-    {"Open...", null, null},
-    {null, null, null},
-    {"Close", "W", "handleClose"},
-    {"Save", null, null},
-    {"Save To CSV...", null, "handleSaveToCSV"},
-    {"Save To FDA...", null, "handleSaveToFDA"}};
+	private static final 
+		String[][] FILEM_STRINGS ={		{ "New", "N", null },
+										{ "Open...", "O", null },
+										{ null, null, null },
+										{ "Close", "W", "handleClose" },
+										{ "Save", "S", null },
+										{ "Save To CSV...", null, "handleSaveToCSV" },
+                                        {"Save To FDA...", null, "handleSaveToFDA"},
+                                        {"Save To OTIS...", null, "handleSaveToOTIS"}
+        };
 
-    private static final String[][] EDITM_STRINGS = {{"Undo", "Z", null},
-    {null, null, null},
-    {"Cut", "X", null},
-    {"Copy", "C", null},
-    {"Paste", "V", null}};
+	private static final 
+		String[][] EDITM_STRINGS = {	{ "Undo", "Z", null },
+										{ null, null, null },
+										{ "Cut", "X", null },
+										{ "Copy", "C", null},
+										{ "Paste", "V", null }
+        };
 
     // The buttons used by this application.
     private final JButton removeButton = new JButton("Remove");
@@ -89,6 +78,7 @@ public class TableWindow extends JFrame {
 
     private static final FTableReader CSV_READER = new CSVReader();
     private static final FTableReader FDA_READER = new FDAReader();
+    private static final FTableReader OTIS_READER = new OTISTableReader();
 
     //  A file filter that recognizes MacOS file types.
     private final ExtFilenameFilter fnFilter = new ExtFilenameFilter();
@@ -105,13 +95,11 @@ public class TableWindow extends JFrame {
     //  Reference to the last file that we referenced.
     private File lastFile;
 
-    //  Reference to the application this window belongs to.
-    private final AeroLS app;
-
     /**
      * Construct a new table window with the given name and database of tables.
      */
-    public TableWindow(AeroLS app, String name, FTableList tdb) throws NoSuchMethodException {
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+    public TableWindow(String name, FTableList tdb) throws NoSuchMethodException {
         super(name);
 
         this.allTables = tdb;
@@ -123,7 +111,6 @@ public class TableWindow extends JFrame {
         //  Have the window dispose of itself when it closes.
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         this.setResizable(true);
-        this.app = app;
 
         // Set up buttons.
         ButtonL theBL = new ButtonL();
@@ -201,17 +188,11 @@ public class TableWindow extends JFrame {
         JMenu menu = AppUtilities.buildMenu(this, "File", FILEM_STRINGS);
         menuBar.add(menu);
 
-        //  Add a Quit menu item.
-        QuitJMenuItem quit = app.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                app.handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
+        MDIApplication guiApp = MDIApplication.getInstance();
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(guiApp.getQuitJMenuItem());
         }
 
         // Set up the edit menu.
@@ -219,25 +200,60 @@ public class TableWindow extends JFrame {
         menuBar.add(menu);
 
         //  Create a Window's menu.
-        menu = app.newWindowsMenu("Windows");
+        menu = MDIApplication.newWindowsMenu("Windows");
         menuBar.add(menu);
 
-        //	Create an about menu item.
-        AboutJMenuItem about = app.createAboutMenuItem();
-
-        //	Create a "Help" menu for non-MacOS platforms.
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
+            //  Create Help menu.
             menu = new JMenu("Help");
             menuBar.add(menu);
-
-            //	Add the "About" item to the Help menu.
-            menu.add(about);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
         }
 
         return menuBar;
     }
 
+    /**
+     * Have the user select a file for saving the data to.
+     * 
+     * @param extension The desired extension for the file.
+     * @return The file the user has selected for saving or null if none was selected.
+     */
+    private File doSelectFile4Save(String extension) {
+        
+		// Does this data already have a file name/path associated with it?
+        String fileName = "Untitled";
+        String dir = null;
+        if (lastFile != null) {
+            dir = lastFile.getParent();
+            fileName = lastFile.getName();
+        }
+        int idx = fileName.lastIndexOf(".");
+        if (idx > 0)
+            fileName = fileName.substring(0, idx);
+        fileName += extension;
+        
+        //	Ask the user to select a file for saving.
+        ExtFilenameFilter filter = new ExtFilenameFilter(extension, "Comma-Separated-Value table file");
+        String fileExistsMsgFmt = "<html>A file with the name \"{0}\" already exists.<br>Do you want to replace it?</html>";
+        File chosenFile = AppUtilities.selectFile4Save(TableWindow.this,
+                "Choose a name for this data table file", dir, fileName, filter,
+                extension, fileExistsMsgFmt, "Warning");
+        
+        if (chosenFile != null) {
+            if (chosenFile.exists() && !chosenFile.canWrite()) {
+                String canNotWrite2File = "<html>Can not write to the selected file.<br>Make sure it is not locked or in use by another program.</html>";
+                JOptionPane.showMessageDialog(TableWindow.this,
+                        canNotWrite2File, "I/O Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+        
+        return chosenFile;
+    }
+    
     /**
      * Handle the user choosing "Save To CSV" from the File menu. Saves the
      * selected tables to a CSV formatted file.
@@ -252,26 +268,10 @@ public class TableWindow extends JFrame {
         if (selection.isEmpty())
             return;
 
-        // Bring up a file chooser.
-        FileDialog fd = new FileDialog(this, "Save data file as: ", FileDialog.SAVE);
-        if (lastFile != null) {
-            if (!AppUtilities.isMacOS())
-                fd.setFile(lastFile.getPath());
-        } else
-            fd.setFile("Untitled.csv");
-        fd.setFilenameFilter(fnFilter);
-        fd.setVisible(true);
-
-        // Get user input from the file dialog.
-        String fileName = fd.getFile();
-        if (fileName != null) {
-
-            // The user has supplied a file name/path, make sure it has an extension.
-            if (!fileName.toLowerCase().endsWith(".csv"))
-                fileName += ".csv";
-
-            File theFile = new File(fd.getDirectory(), fileName);
-
+        // Ask the user to select a file for saving the data to.
+        File theFile = doSelectFile4Save(".csv");
+        
+        if (theFile != null) {
             // Export the tables to the selected file.
             exportFile(theFile, selection, CSV_READER);
 
@@ -294,28 +294,40 @@ public class TableWindow extends JFrame {
         if (selection.isEmpty())
             return;
 
-        // Bring up a file chooser.
-        FileDialog fd = new FileDialog(this, "Save data file as: ", FileDialog.SAVE);
-        if (lastFile != null) {
-            if (!AppUtilities.isMacOS())
-                fd.setFile(lastFile.getPath());
-        } else
-            fd.setFile("Untitled.fda");
-        fd.setFilenameFilter(fnFilter);
-        fd.setVisible(true);
-
-        // Get user input from the file dialog.
-        String fileName = fd.getFile();
-        if (fileName != null) {
-
-            // The user has supplied a file name/path, make sure it has an extension.
-            if (!fileName.toLowerCase().endsWith(".fda"))
-                fileName += ".fda";
-
-            File theFile = new File(fd.getDirectory(), fileName);
+        // Ask the user to select a file for saving the data to.
+        File theFile = doSelectFile4Save(".fda");
+        
+        if (theFile != null) {
 
             // Export the tables to the selected file.
             exportFile(theFile, selection, FDA_READER);
+
+            lastFile = theFile;
+        }
+
+    }
+
+    /**
+     * Handle the user choosing "Save To OTIS" from the File menu. Saves the
+     * selected tables to a OTIS formatted table file.
+     */
+    public void handleSaveToOTIS(ActionEvent event) {
+
+        if (allTables == null)
+            return;
+
+        // Get a list of the items the user has selected.
+        List selection = tableList.getSelectedValuesList();
+        if (selection.isEmpty())
+            return;
+
+        // Ask the user to select a file for saving the data to.
+        File theFile = doSelectFile4Save(".itd");
+        
+        if (theFile != null) {
+
+            // Export the tables to the selected file.
+            exportFile(theFile, selection, OTIS_READER);
 
             lastFile = theFile;
         }
@@ -384,10 +396,6 @@ public class TableWindow extends JFrame {
                     listModel.removeElement(table);
                 }
 
-                if (allTables.size() == 0)
-                    // No more tables, allow garbage collection on table database.
-                    allTables = null;
-
                 tableList.clearSelection();
 
                 // Update the display.
@@ -412,11 +420,11 @@ public class TableWindow extends JFrame {
                 for (int i = 0; i < length; ++i) {
                     // Create an instance of a view window for each selected table.
                     Float64Table theTable = allTables.get(selection.get(i));
-                    TableViewWindow viewWindow = new TableViewWindow(app, theTable, lastFile);
+                    TableViewWindow viewWindow = new TableViewWindow(theTable, lastFile);
                     viewWindow.pack();
                     AppUtilities.positionWindow(viewWindow, viewWindow.getWidth(), viewWindow.getHeight());
                     viewWindow.setVisible(true);
-                    app.addWindow(viewWindow);
+                    MDIApplication.addWindow(viewWindow);
                 }
 
             } catch (NoSuchMethodException e) {
@@ -443,11 +451,9 @@ public class TableWindow extends JFrame {
                 for (int i = 0; i < length; ++i) {
                     // Create an instance of a lookup window for each selected table.
                     Float64Table theTable = allTables.get(selection.get(i));
-                    LookupWindow lookup = new LookupWindow(app, theTable);
-                    lookup.pack();
-                    AppUtilities.positionWindow(lookup, lookup.getWidth(), lookup.getHeight());
+                    LookupWindow lookup = new LookupWindow(theTable);
                     lookup.setVisible(true);
-                    app.addWindow(lookup);
+                    MDIApplication.addWindow(lookup);
                 }
 
             } catch (NoSuchMethodException e) {
@@ -475,10 +481,10 @@ public class TableWindow extends JFrame {
                 for (int i = 0; i < length; ++i) {
                     // Create an instance of a plot window for each selected table.
                     Float64Table theTable = allTables.get(selection.get(i));
-                    TablePlotWindow plot = new TablePlotWindow(app, theTable);
+                    TablePlotWindow plot = new TablePlotWindow(theTable);
                     AppUtilities.positionWindow(plot, plot.getWidth(), plot.getHeight());
                     plot.setVisible(true);
-                    app.addWindow(plot);
+                    MDIApplication.addWindow(plot);
                 }
 
             } catch (NoSuchMethodException e) {
@@ -506,17 +512,22 @@ public class TableWindow extends JFrame {
         public void actionPerformed(ActionEvent evt) {
             String cmd = evt.getActionCommand();
             
-			if ( cmd.equals( "Remove" ) )
-				handleRemove();
-				
-			else if ( cmd.equals( "Lookup" ) )
-				handleLookup();
-			
-			else if ( cmd.equals( "View" ) )
-				handleView();
-			
-			else if ( cmd.equals( "Plot" ) )
-				handlePlot();
+            switch (cmd) {
+                case "Remove":
+                    handleRemove();
+                    break;
+                case "Lookup":
+                    handleLookup();
+                    break;
+                case "View":
+                    handleView();
+                    break;
+                case "Plot":
+                    handlePlot();
+                    break;
+                default:
+                    break;
+            }
            
         }
 

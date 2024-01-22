@@ -21,7 +21,7 @@ The application file should work properly on MacOS 11.3 or later right out of th
 
 
 Windows:
-You will first have to make sure that you have a Java 11 JRE or later installed on your computer.  If you do not, you can get it from:  https://www.oracle.com/java/
+You will first have to make sure that you have a Java 11 JRE or later installed on your computer.  If you do not, you can get it from:  https://www.java.com
 
 You should have received this application as a ZIP archive file (AeroLS_#.#.#_Windows.zip). Uncompress this archive.  It contains an double-clickable JAR file named "AeroLS.jar", this readme file and some license information.
 
@@ -42,6 +42,7 @@ Version: 1.2.2 21-JAN-2024
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
 * The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+* Fixed some user interface bugs.
 
 Version: 1.2.1 10-OCT-2020
 Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).

@@ -1,7 +1,7 @@
 README for:  AeroLS Lifting Surface Aerodynamics Analysis
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.2
-Date:  January 21, 2024
+Version:  1.2.2b
+Date:  February 5, 2025
 Platforms:  MacOS, Windows, UNIX
 Web site:  http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html
 
@@ -17,7 +17,16 @@ You should have received this application as a compressed disk image file (AeroL
 
 To install this program, simply drag the AeroLS icon to a convenient location on your hard drive. In MacOS this is usually the "Applications" directory, but you are free to put it anywhere you want.
 
-The application file should work properly on MacOS 11.3 or later right out of the box. No additional software required.
+The application file should work properly on MacOS 14.5 and later right out of the box. No additional software required (you do not need to have Java installed).
+
+On MacOS the security settings will prevent you from being able to run this program since it was downloaded from the internet and is does not have an Apple Developer ID signature (I am not an "identified developer").  After trying to run it the first time and dismissing the warnings, you will need to do the following:
+
+1) Open System Preferences
+2) Open Security & Privacy
+3) Scroll down to "Security"
+4) Find a message saying that AeroLS was prevented from running because it is from an unknown developer and click the "Run Anyway" button.
+
+You should be able to run AeroLS from then on.
 
 
 Windows:
@@ -38,8 +47,12 @@ java -jar AeroLS.jar
 You may want to create a shell script to do this for you.
 
 Revision History:
+Version: 1.2.2b 05-FEB-2025
+* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged. 
+
 Version: 1.2.2 21-JAN-2024
-* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them 
+with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
 * The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
 * Fixed some user interface bugs.
@@ -60,7 +73,7 @@ First public release of the AeroLS program.
 
 Legal notice:
 AeroLS is a lifting surface aerodynamic analysis program.
-Copyright (C) 2002-2024  Joseph A. Huwaldt
+Copyright (C) 2002-2025  Joseph A. Huwaldt
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 

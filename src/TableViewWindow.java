@@ -1,7 +1,7 @@
 /*
 *  TableViewWindow  -- A window that displays the contents of an analysis table.
 *
-*   Copyright (C) 2002-2024 by Joseph A. Huwaldt
+*   Copyright (C) 2002-2025 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,6 +31,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.WindowEvent;
+import java.awt.Font;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -54,7 +55,7 @@ import org.jscience.mathematics.number.Integer64;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt,   Date:  June 27, 2002
-*  @version January 21, 2024
+*  @version June 3, 2025
 */
 public class TableViewWindow extends JFrame {
 
@@ -141,8 +142,15 @@ public class TableViewWindow extends JFrame {
                 return nfd.format(decField.getValue());
             }
         };
+        
+        // Determine the best table row height for the user's environment.
+        Font defaultTableFont = UIManager.getFont("Table.font");
+        final int ROW_PADDING = 5;
+        int rowHeight         = defaultTableFont.getSize() + ROW_PADDING;
+        
         TableModel dataModel = new ViewTableModel();
         JTable tableView = new JTable(dataModel);
+        tableView.setRowHeight(rowHeight);
         tableView.setDefaultEditor(String.class, decEditor);
         tableView.setCellSelectionEnabled(true);
         clipboard = new TableClipboardAdapter(tableView);

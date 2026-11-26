@@ -1,7 +1,7 @@
 README for:  AeroLS Lifting Surface Aerodynamics Analysis
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.2b
-Date:  February 5, 2025
+Version:  1.2.2c
+Date:  November 26, 2026
 Platforms:  MacOS, Windows, UNIX
 Web site:  http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html
 
@@ -47,6 +47,9 @@ java -jar AeroLS.jar
 You may want to create a shell script to do this for you.
 
 Revision History:
+Version: 1.2.2c 26-NOV-2026
+* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged. 
+
 Version: 1.2.2b 05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged. 
 

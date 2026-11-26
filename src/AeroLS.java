@@ -40,16 +40,16 @@ import javax.swing.event.HyperlinkListener;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt,    Date:  May 14, 2002
-*  @version   January 21, 2024
+*  @version   November 26, 2026
 */
 public class AeroLS extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String APP_NAME = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
-	private static final String	APP_VERSION = "1.2.2";						//	Version string.
+	private static final String	APP_VERSION = "1.2.2c";						//	Version string.
 	private static final String AUTHOR = "Joseph A. Huwaldt";			//	Author string.
-	private static final String MOD_DATE = "January 21, 2024";			//	Modification date string.
-	private static final String CW_YEAR = "2002-2024";					//	Copywrite year.
+	private static final String MOD_DATE = "November 26, 2026";			//	Modification date string.
+	private static final String CW_YEAR = "2002-2026";					//	Copywrite year.
 
 	// Definition of this application's menus.
 	private static final 

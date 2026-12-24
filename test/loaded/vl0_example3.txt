@@ -1,0 +1,38 @@
+model VL0 Example #3
+beta 0.0
+AOA [-4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0]
+Mach [0.0, 0.2, 0.4, 0.6, 0.8]
+param AR = NaN  false
+param C.P. = 0.75  true
+param Chordwise Panels = 4.0  true
+param Cr = NaN ft false
+param Ct = NaN ft false
+param MAC = NaN ft false
+param Spanwise Panels = 4.0  true
+param Sref = 212.52 ft² true
+param Sweep 1/4c = NaN deg false
+param Sweep LE = NaN deg false
+param Sweep TE = NaN deg false
+param Xmrc = 7.899 ft true
+param Xrle = NaN ft false
+param Xtle = NaN ft false
+param Ymrc = 0.0 ft true
+param Yrle = NaN ft false
+param Ytle = NaN ft false
+param Zmrc = 1.32 ft true
+param Zrle = NaN ft false
+param Ztle = NaN ft false
+param area = NaN ft² false
+param bref = 24.0 ft true
+param cref = 10.9393 ft true
+param dihedral = NaN deg false
+param ir = NaN deg false
+param it = NaN deg false
+param span = NaN ft false
+param taper = NaN  false
+param twist = NaN deg false
+vehicle VL0 Example #3
+component VL0 Component
+network Network #1 [[0.0, 1.828798, 3.2918406, 4.02336], [1.3439113, 2.6350713, 3.6680021, 4.184466], [2.215637, 3.158059, 3.9119985, 4.288967], [3.051043, 3.659257, 4.145829, 4.389115]] [[0.0, 0.0, 0.0, 0.0], [1.1277595, 1.1277595, 1.1277595, 1.1277595], [1.8592788, 1.8592788, 1.8592788, 1.8592788], [2.56032, 2.56032, 2.56032, 2.56032]] [[0.0, 0.0, 0.0, 0.0], [0.19885442, 0.19885442, 0.19885442, 0.19885442], [0.327841, 0.327841, 0.327841, 0.327841], [0.45145348, 0.45145348, 0.45145348, 0.45145348]]
+network Network #2 [[4.02336, 4.3891196, 4.75488], [4.1844683, 4.550228, 4.9159884], [4.288971, 4.654731, 5.020491], [4.3891196, 4.7548795, 5.12064]] [[0.0, 0.0, 0.0], [1.1277595, 1.1277595, 1.1277595], [1.8592788, 1.8592788, 1.8592788], [2.56032, 2.56032, 2.56032]] [[0.0, 0.0, 0.0], [0.19885442, 0.19885442, 0.19885442], [0.327841, 0.327841, 0.327841], [0.45145348, 0.45145348, 0.45145348]]
+network Network #3 [[3.051048, 3.6592617, 4.1458354, 4.38912, 4.754881, 5.12064], [4.358638, 4.358638, 4.358638, 4.358638, 4.358638, 4.358638]] [[2.56032, 2.56032, 2.56032, 2.56032, 2.56032, 2.56032], [3.6576, 3.6576, 3.6576, 3.6576, 3.6576, 3.6576]] [[0.45143926, 0.45143926, 0.45143926, 0.45143926, 0.45143926, 0.45143926], [-0.18207568, -0.18207568, -0.18207568, -0.18207568, -0.18207568, -0.18207568]]

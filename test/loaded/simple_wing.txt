@@ -1,0 +1,36 @@
+model Simple Wing
+beta 5.0
+AOA [-4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0]
+Mach [0.0]
+param AR = 2.0  false
+param C.P. = 0.75  true
+param Chordwise Panels = 2.0  true
+param Cr = 0.5 m true
+param Ct = 1.6404199475065617 ft false
+param MAC = 1.6404199475065617 ft false
+param Spanwise Panels = 2.0  true
+param Sref = 1.0 m² true
+param Sweep 1/4c = 0.0 deg false
+param Sweep LE = 0.0 deg true
+param Sweep TE = 0.0 deg false
+param Xmrc = 0.0 ft true
+param Xrle = 0.0 ft true
+param Xtle = 0.0 ft false
+param Ymrc = 0.0 ft true
+param Yrle = 0.0 ft true
+param Ytle = 3.2683553086999524 ft false
+param Zmrc = 0.0 ft true
+param Zrle = 0.0 ft true
+param Ztle = 0.28594403788601763 ft false
+param area = 5.381955208354861 ft² false
+param bref = 2.0 m true
+param cref = 0.5 m true
+param dihedral = 5.0 deg true
+param ir = 0.0 deg true
+param it = 0.0 deg false
+param span = 1.0 m true
+param taper = 1.0  true
+param twist = 0.0 deg true
+vehicle Simple Wing
+component c1
+network w1 [[0.0, 0.25, 0.5], [0.0, 0.25, 0.5], [0.0, 0.25, 0.5]] [[0.0, 0.0, 0.0], [0.49809736, 0.49809736, 0.49809736], [0.9961947, 0.9961947, 0.9961947]] [[0.0, 0.0, 0.0], [0.04357787, 0.04357787, 0.04357787], [0.08715574, 0.08715574, 0.08715574]]

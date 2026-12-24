@@ -28,27 +28,26 @@ import jahuwaldt.js.ParamTools.ParamDatabase;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
-import java.text.ParsePosition;
 import java.util.*;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
-import org.jdom.Document;
-import org.jdom.Element;
-import org.jdom.input.SAXBuilder;
-import org.jdom.output.XMLOutputter;
+import javolution.xml.stream.XMLInputFactory;
+import javolution.xml.stream.XMLOutputFactory;
+import javolution.xml.stream.XMLStreamConstants;
+import javolution.xml.stream.XMLStreamException;
+import javolution.xml.stream.XMLStreamReader;
+import javolution.xml.stream.XMLStreamWriter;
 
 
 /**
  * This class serves as an interface between the main AeroLS program and the
  * code for reading and writing data out to an XML file. This class uses the
- * JDOM package to actually do the reading and writing of XML files.
+ * Javolution XML streams that are part of JScience.
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt,  Date: May 30, 2002
- * @version January 21, 2024
+ * @version December 24, 2026
  */
 public class XMLInterface {
 
@@ -76,45 +75,41 @@ public class XMLInterface {
 	*/
 	public static void outputToXML(OutputStream outStream, ProjectData data) throws IOException {
 
-        //  Extract the data we are saving out from the project data object.
-		String modelName = data.modelName;
-		GeomVehicle geometry = data.geometry;
-		
 		//	Create XML root document element.
-		Element rootElement = new Element("document");
-		Document document = new Document(rootElement);
-		
+		Element root = new Element("document");
+
 		//	Add the name of the project to the XML document.
-		Element projNameElement = new Element("modelName");
-		projNameElement.setText(modelName);
-		rootElement.addContent(projNameElement);
-		
+		root.add("modelName").text(data.modelName);
+
 		//	Add all the values and units of each parameter in the database to the XML document.
-		Element paramsElement = new Element("parameters");
-		addParamDatabase(paramsElement, data.pdb);
-		rootElement.addContent(paramsElement);
+		addParamDatabase(root.add("parameters"), data.pdb);
 
 		//  Add all the geometry to the XML document.
+		GeomVehicle geometry = data.geometry;
 		if (!geometry.isEmpty()) {
-	    	Element geomElement = new Element("geometry");
-		    Element vehElement = new Element("vehicle");
-		    vehElement.setAttribute("name", geometry.getName());
+		    Element vehElement = root.add("geometry").add("vehicle");
+		    vehElement.attribute("name", geometry.getName());
 		    addComponents(vehElement, geometry);
-		    geomElement.addContent(vehElement);
-		    rootElement.addContent(geomElement);
 		}
 
 		//  Add the test conditions to the XML document.
-		if (!data.testConditions.isEmpty()) {
-            Element testCondElement = new Element("testConditions");
-            addTestConditions(testCondElement, data.testConditions, data.beta);
-            rootElement.addContent(testCondElement);
-		}
-		
+		if (!data.testConditions.isEmpty())
+		    addTestConditions(root.add("testConditions"), data.testConditions, data.beta);
+
 		//	Write out the XML document.
-		XMLOutputter outputter = new XMLOutputter("  ", true);
-		outputter.output(document, outStream);
-		
+		try {
+		    XMLOutputFactory factory = XMLOutputFactory.newInstance();
+		    factory.setProperty(XMLOutputFactory.INDENTATION, "  ");
+		    XMLStreamWriter writer = factory.createXMLStreamWriter(outStream, "UTF-8");
+		    writer.writeStartDocument("UTF-8", "1.0");
+		    root.write(writer);
+		    writer.writeEndDocument();
+		    writer.close();
+
+		} catch (XMLStreamException e) {
+		    throw new IOException(e.getMessage(), e);
+		}
+
 	}
 	
 	/**
@@ -126,34 +121,78 @@ public class XMLInterface {
 	*  @param  pdb       The parameter database containing the parameters for this
 	*                    program.
 	*  @return A new ProjectData object with the new data from the file filled in.
+	*  @throws IOException if the file can't be read or isn't an AeroLS file.
 	*/
 	public static ProjectData read(InputStream inStream, ParamDatabase pdb) throws IOException, Exception  {
 
+		//	Read in the whole document before changing anything.
+		Element root = parse(inStream);
+
 	    //  Create a new project data container.
 	    ProjectData data = new ProjectData(pdb);
-	    
-		//	Begin reading XML configuration file containing program info.
-		SAXBuilder builder = new SAXBuilder();
-		Document doc = builder.build(inStream);
-		
-		//	Extract the root of the XML document.
-		Element root = doc.getRootElement();
-		
-		//	Extract the model name.
-		Element projNameElement = root.getChild("modelName");
-		if (projNameElement != null)
-			data.modelName = projNameElement.getText();
-		
-        //  Read in parameter database.
-	    inputParameters(root, data.pdb);
 
-	    //  Read in the geometry.
-	    inputGeometry(root, data.geometry);
+	    try {
+    		//	Extract the model name.
+    		Element projNameElement = root.child("modelName");
+    		if (projNameElement != null)
+    			data.modelName = projNameElement.text.toString();
 
-	    //  Read in the test conditions.
-	    inputTestConditions(root, data);
-	    
+            //  Read in parameter database.
+    	    inputParameters(root, data.pdb);
+
+    	    //  Read in the geometry.
+    	    inputGeometry(root, data.geometry);
+
+    	    //  Read in the test conditions.
+    	    inputTestConditions(root, data);
+
+	    } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+	        //  Includes numbers and units that can't be parsed.
+	        throw new IOException("The file has invalid data: " + e.getMessage(), e);
+	    }
+
 		return data;
+	}
+
+	/**
+	*  Read an XML document into a tree of elements.
+	*/
+	private static Element parse(InputStream inStream) throws IOException {
+	    Element root = null;
+	    Deque<Element> open = new ArrayDeque<>();
+	    try {
+	        XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(inStream, "UTF-8");
+	        while (reader.hasNext()) {
+	            int event = reader.next();
+	            if (event == XMLStreamConstants.START_ELEMENT) {
+	                Element element = new Element(reader.getLocalName().toString());
+	                for (int i = 0; i < reader.getAttributeCount(); ++i)
+	                    element.attribute(reader.getAttributeLocalName(i).toString(),
+	                            reader.getAttributeValue(i).toString());
+	                if (open.isEmpty())
+	                    root = element;
+	                else
+	                    open.peek().children.add(element);
+	                open.push(element);
+
+	            } else if (event == XMLStreamConstants.END_ELEMENT) {
+	                open.pop();
+
+	            } else if ((event == XMLStreamConstants.CHARACTERS || event == XMLStreamConstants.CDATA
+	                    || event == XMLStreamConstants.SPACE || event == XMLStreamConstants.ENTITY_REFERENCE)
+	                    && !open.isEmpty()) {
+	                open.peek().text.append(reader.getText());
+	            }
+	        }
+	        reader.close();
+
+	    } catch (XMLStreamException | RuntimeException e) {
+	        throw new IOException("The file is not a valid XML file: " + e.getMessage(), e);
+	    }
+
+	    if (root == null || !open.isEmpty() || !root.name.equals("document"))
+	        throw new IOException("The file is not a complete AeroLS file.");
+	    return root;
 	}
 
 	
@@ -186,23 +225,15 @@ public class XMLInterface {
 					String unitName = unit.toString();
 			
 					//	Create an XML element for this parameter.
-					Element paramElement = new Element("param");
-					paramElement.setAttribute("name", param.getLabel());
+					Element paramElement = parameters.add("param");
+					paramElement.attribute("name", param.getLabel());
 			
 					//	Add the parameter value information.
-					Element valueElement = new Element("value");
-					valueElement.setText(Double.toString(value));
-					paramElement.addContent(valueElement);
+					paramElement.add("value").text(Double.toString(value));
 			
 					//	Add the unit information.
-					if (unitName != null && !unit.equals(Dimensionless.UNIT)) {
-						Element unitElement = new Element("unit");
-						unitElement.setText(unitName);
-						paramElement.addContent(unitElement);
-					}
-				
-					//	Finally, add this parameter's record to the root element.
-					parameters.addContent(paramElement);
+					if (unitName != null && !unit.equals(Dimensionless.UNIT))
+						paramElement.add("unit").text(unitName);
 				}
 			}
 		}
@@ -221,18 +252,12 @@ public class XMLInterface {
 			//	Extract component from vehicle.
 			GeomComponent comp = (GeomComponent)i.next();
 			
-			//	Get the name of the component.
-			String name = comp.getName();
-			
 			//	Create an XML element for this component.
-			Element element = new Element("component");
-			element.setAttribute("name", name);
+			Element element = parent.add("component");
+			element.attribute("name", comp.getName());
 
 			//  Add any networks contained in this component.
 			addNetworks(element, comp);
-			
-			//	Finally, add this component's record to the parent element.
-			parent.addContent(element);
 		}
 		
 	}
@@ -248,25 +273,17 @@ public class XMLInterface {
 		
 			//	Extract network from component.
 			GeomNetwork net = (GeomNetwork)i.next();
-			int numStrings = net.getNumStrings();
-			int pntsPerString = net.getNumPointsPerString();
-			
-			//	Get the name of the network.
-			String name = net.getName();
 			
 			//	Create an XML element for this component.
-			Element element = new Element("network");
-			element.setAttribute("name", name);
-			element.setAttribute("strings", Integer.toString(numStrings));
-			element.setAttribute("points", Integer.toString(pntsPerString));
+			Element element = parent.add("network");
+			element.attribute("name", net.getName());
+			element.attribute("strings", Integer.toString(net.getNumStrings()));
+			element.attribute("points", Integer.toString(net.getNumPointsPerString()));
 
 			//  Add arrays of data.
 			addArray(element, net.getAllX(), "X");
 			addArray(element, net.getAllY(), "Y");
 			addArray(element, net.getAllZ(), "Z");
-			
-			//	Finally, add this network's record to the parent element.
-			parent.addContent(element);
 		}
 		
 	}
@@ -279,24 +296,13 @@ public class XMLInterface {
 
         if (array != null) {
 		    //	Create an XML element for this component.
-		    Element element = new Element("array");
-		    element.setAttribute("name", name);
+		    Element element = parent.add("array");
+		    element.attribute("name", name);
 
-		    StringBuilder buffer = new StringBuilder();
-		    int cols = array.length;
-		    int rows = array[0].length;
-
-		    for (int i=0; i < cols; ++i) {
-                for (int j=0; j < rows; ++j) {
-                    buffer.append(array[i][j]);
-                    buffer.append(",");
-                }
+		    for (double[] column : array) {
+		        for (double value : column)
+		            element.text.append(value).append(',');
 		    }
-
-		    element.setText(buffer.toString());
-
-			//	Finally, add this array's data to the parent element.
-			parent.addContent(element);
         }
         
 	}
@@ -305,34 +311,21 @@ public class XMLInterface {
 	/**
 	*  Method that outputs test condition breakpoints to the specified XML data element.
 	*/
-	private static void addTestConditions(Element parent, Hashtable tc, double beta) {
+	private static void addTestConditions(Element parent, Hashtable<String,double[]> tc, double beta) {
 
-        Enumeration e = tc.keys();
-        while (e.hasMoreElements()) {
-            String key = (String)e.nextElement();
-            double[] bp = (double[])tc.get(key);
-	        int size = bp.length;
-
-            Element element = new Element("table");
-            element.setAttribute("name", key);
-            element.setAttribute("length", String.valueOf(size));
-            
-	        StringBuilder buffer = new StringBuilder();
-	        for (int i=0; i < size; ++i) {
-	            buffer.append(bp[i]);
-	            buffer.append(",");
-	        }
-	        element.setText(buffer.toString());
-
-	        parent.addContent(element);
+        for (Map.Entry<String,double[]> entry : tc.entrySet()) {
+            Element element = parent.add("table");
+            element.attribute("name", entry.getKey());
+            element.attribute("length", String.valueOf(entry.getValue().length));
+            for (double value : entry.getValue())
+                element.text.append(value).append(',');
         }
 		
 		//	Add sideslip parameter.
-		Element element = new Element("table");
-		element.setAttribute("name", "Beta");
-		element.setAttribute("length", "1");
-		element.setText(String.valueOf(beta));
-		parent.addContent(element);
+		Element element = parent.add("table");
+		element.attribute("name", "Beta");
+		element.attribute("length", "1");
+		element.text(String.valueOf(beta));
         
 	}
 
@@ -343,62 +336,47 @@ public class XMLInterface {
 	private static void inputParameters(Element root, ParamDatabase pdb) throws Exception {
 
 		//	Extract the list of parameters.
-	    List paramList = null;
-	    Element pElement = root.getChild("parameters");
-	    if (pElement != null)
-		    paramList = pElement.getChildren("param");
+	    Element parameters = root.child("parameters");
+		if (parameters == null)
+		    return;
 		
-		if (paramList != null) {
+		//	Loop over all the parameters parsing each in turn.
+		for (Element pElement : parameters.children("param")) {
 			
-			//	Loop over all the parameters parsing each in turn.
-			int numParams = paramList.size();
-			for (int i=0; i < numParams; ++i) {
-				
-				//	Get a reference to this parameter XML element.
-				pElement = (Element)paramList.get(i);
-			
-				//	Extract the name of the parameter.
-				String name = pElement.getAttribute("name").getValue();
-				
-				//	Extract a parameter with this name from the parameter database.
-				Param param = pdb.get(name);
+			//	Extract a parameter with this name from the parameter database.
+			Param param = pdb.get(pElement.require("name"));
 
-				//  If the parameter doesn't exist in the database, just skip it.
-				if (param != null) {
-				
-    				//	Extract the new value for this parameter.
-    				double value = Double.NaN;
-    				Element element = pElement.getChild("value");
-    				if (element != null) {
-    					String valueText = element.getText();
-    					if (!valueText.equals("NaN"))
-    						value = Double.parseDouble(valueText);
-    				}
-				
-    				//	Extract the new units for this parameter.
-    				Unit unit = Dimensionless.UNIT;
-    				element = pElement.getChild("unit");
-    				if (element != null) {
-    					String unitName = element.getText();
-                        
-                        //  Convert from the old unit package to the new one if necessary.
-                        if (UNIT_CONV.containsKey(unitName))
-                            unitName = UNIT_CONV.get(unitName);
-                        
-    					unit = Unit.valueOf(unitName);
-    				}
-				
-    				//	Finally, change this parameter's value and unit to match those read in
-    				//	from the XML file.
-    				if (param instanceof AutoParam)
-    				    ((AutoParam)param).makeManuallyInput();
-    				param.setUnit(unit);
-    				param.setValue(value);
-    				if (param instanceof AutoParam)
-    				    ((AutoParam)param).updateChildren();
-				}
-			}
+			//  If the parameter doesn't exist in the database, just skip it.
+			if (param != null) {
 			
+				//	Extract the new value for this parameter.
+				double value = Double.NaN;
+				Element element = pElement.child("value");
+				if (element != null)
+					value = Double.parseDouble(element.text.toString().trim());
+				
+				//	Extract the new units for this parameter.
+				Unit unit = Dimensionless.UNIT;
+				element = pElement.child("unit");
+				if (element != null) {
+					String unitName = element.text.toString().trim();
+                    
+                    //  Convert from the old unit package to the new one if necessary.
+                    if (UNIT_CONV.containsKey(unitName))
+                        unitName = UNIT_CONV.get(unitName);
+                    
+					unit = Unit.valueOf(unitName);
+				}
+			
+				//	Finally, change this parameter's value and unit to match those read in
+				//	from the XML file.
+				if (param instanceof AutoParam)
+				    ((AutoParam)param).makeManuallyInput();
+				param.setUnit(unit);
+				param.setValue(value);
+				if (param instanceof AutoParam)
+				    ((AutoParam)param).updateChildren();
+			}
 		}
 
 	}
@@ -407,220 +385,161 @@ public class XMLInterface {
 	/**
 	*  Method that parses out geometry from the specified XML data element.
 	*/
-	private static void inputGeometry(Element root, GeomVehicle vehicle) throws Exception {
+	private static void inputGeometry(Element root, GeomVehicle vehicle) throws IOException {
 
-		//	Extract the list of vehicle geometry objects.
-	    List compList = null;
-	    Element element = root.getChild("geometry");
+		Element element = root.child("geometry");
 	    if (element != null)
-	        element = element.getChild("vehicle");
-	    if (element != null) {
-	        vehicle.setName(element.getAttribute("name").getValue());
-		    compList = element.getChildren("component");
-	    }
+	        element = element.child("vehicle");
+	    if (element == null)
+	        return;
+	    vehicle.setName(element.require("name"));
 	    
-		inputComponents(compList, vehicle);
+		//	Loop over all the components parsing each in turn.
+		for (Element compElement : element.children("component")) {
+		    GeomComponent comp = new GeomComponent(compElement.require("name"));
 
-	}
+		    //  Read in all the networks that are a part of this component.
+		    for (Element netElement : compElement.children("network")) {
+		        int numStrings = Integer.parseInt(netElement.require("strings"));
+		        int pntsPerString = Integer.parseInt(netElement.require("points"));
 
+                double[][] xArray = inputArray(netElement, "X", numStrings, pntsPerString);
+                double[][] yArray = inputArray(netElement, "Y", numStrings, pntsPerString);
+                double[][] zArray = inputArray(netElement, "Z", numStrings, pntsPerString);
+                if (xArray != null && yArray != null && zArray != null)
+			        comp.add(new GeomNetwork(xArray, yArray, zArray, netElement.require("name")));
+		    }
 
-	/**
-	*  Method that parses out component geometry from the specified XML data element.
-	*/
-	private static void inputComponents(List list, GeomVehicle vehicle) throws Exception {
-
-		if (list != null) {
-
-			//	Loop over all the components parsing each in turn.
-			int numElements = list.size();
-			for (int i=0; i < numElements; ++i) {
-
-			    //	Get a reference to this component XML element.
-			    Element element = (Element)list.get(i);
-
-			    //  Get the name of the component.
-			    String name = element.getAttribute("name").getValue();
-
-			    //  Create a component object.
-			    GeomComponent comp = new GeomComponent(name);
-
-                //  Get a list of XML records for all the networks in this component.
-			    List netList = element.getChildren("network");
-
-                //  Read in all the networks that are a part of this component.
-			    inputNetworks(netList, comp);
-
-                //  Finally, add this component to the vehicle geometry list.
-			    vehicle.add(comp);
-			}
-			
-		}
-		
-	}
-	
-
-	/**
-	*  Method that parses out network geometry from the specified XML data element.
-	*/
-	private static void inputNetworks(List list, GeomComponent component) throws Exception {
-
-		if (list != null) {
-
-			//	Loop over all the networks parsing each in turn.
-			int numElements = list.size();
-			for (int i=0; i < numElements; ++i) {
-
-			    //	Get a reference to this networks XML element.
-			    Element element = (Element)list.get(i);
-
-			    //  Get the name of the networks.
-			    String name = element.getAttribute("name").getValue();
-
-                //  Get the number of strings in the arrays.
-			    int numStrings =Integer.parseInt(element.getAttribute("strings").getValue());
-			    
-                //  Get the number of points per string in the arrays.
-			    int pntsPerString =Integer.parseInt(element.getAttribute("points").getValue());
-
-                //  Get a list of XML records for all the arrays in this network.
-			    List arrList = element.getChildren("array");
-
-                //  Read in arrays of data.
-                double[][] xArray = inputArray(arrList, "X", numStrings, pntsPerString);
-                double[][] yArray = inputArray(arrList, "Y", numStrings, pntsPerString);
-                double[][] zArray = inputArray(arrList, "Z", numStrings, pntsPerString);
-			    
-			    //  Create a networks object.
-                if (xArray != null && yArray != null && zArray != null) {
-			        GeomNetwork net = new GeomNetwork(xArray, yArray, zArray, name);
-
-                    //  Finally, add this network to the component geometry list.
-			        component.add(net);
-                }
-			}
+            //  Finally, add this component to the vehicle geometry list.
+		    vehicle.add(comp);
 		}
 
 	}
 	
+	
 	/**
-	*  Method that parses out network geometry from the specified XML data element.
+	*  Return the named array of a network as [strings][points], or null if it has none.
 	*/
-	private static double[][] inputArray(List list, String id, int cols, int rows) throws Exception {
+	private static double[][] inputArray(Element network, String id, int cols, int rows) throws IOException {
 
-        double array[][] = null;
-        
-		if (list != null) {
-             
-			//	Loop over all the arrays and look for the one we want.
-			int numElements = list.size();
-			for (int i=0; i < numElements; ++i) {
-
-			    //	Get a reference to this array XML element.
-			    Element element = (Element)list.get(i);
-
-			    //  Get the name of the array.
-			    String name = element.getAttribute("name").getValue();
-                if (name.equals(id)) {
-
-                    //  Found the array we want.  Extract the data.
-                    String data = element.getText();
-
-                    //  Parse the array of numbers.
-                    array = parseArrayData(data, cols, rows);
-
-                    break;
-                }
-			}
-		}
-
-		return array;
+	    for (Element element : network.children("array")) {
+	        if (element.require("name").equals(id)) {
+	            double[] data = parseNumbers(element.text, cols*rows);
+	            double[][] array = new double[cols][];
+	            for (int i=0; i < cols; ++i)
+	                array[i] = Arrays.copyOfRange(data, i*rows, (i + 1)*rows);
+	            return array;
+	        }
+	    }
+		return null;
 	}
 
 
 	/**
-	*  Method that parses a single array of data out of a string of numbers
-	*  separated by commas.
+	*  Method that parses out the given number of numbers separated by commas. The
+	*  decimal separator is always ".".
 	*/
-	private static double[][] parseArrayData(String data, int cols, int rows)  {
-
-        double[][] array = null;
-
-        if (data != null) {
-            NumberFormat nf = (DecimalFormat)NumberFormat.getInstance();
-            ParsePosition position = new ParsePosition(0);
-
-            array = new double[cols][rows];
-            for (int i=0; i < cols; ++i) {
-                for (int j=0; j < rows; ++j) {
-                    //  Parse out the number.
-                    array[i][j] = nf.parse(data, position).doubleValue();
-
-                    //  Increment the position to skip the commas.
-                    position.setIndex(position.getIndex()+1);
-                }
-            }
-        }
-        
-        return array;
+	private static double[] parseNumbers(CharSequence data, int length) throws IOException {
+	    String[] values = data.toString().trim().split(",");
+	    if (values.length < length)
+	        throw new IOException("The file is damaged: expected " + length
+	                + " numbers but found " + values.length + ".");
+	    double[] result = new double[length];
+	    for (int i=0; i < length; ++i)
+	        result[i] = Double.parseDouble(values[i].trim());
+	    return result;
 	}
 	
 	/**
 	*  Method that parses out test conditions from the specified XML data element.
 	*/
-	private static void inputTestConditions(Element root, ProjectData projData) throws Exception {
+	private static void inputTestConditions(Element root, ProjectData projData) throws IOException {
 
-		Hashtable tc = projData.testConditions;
-		
 		//	Extract the list of test condition objects.
-	    Element element = root.getChild("testConditions");
-	    if (element != null) {
-	        List tableList = element.getChildren("table");
+	    Element element = root.child("testConditions");
+	    if (element == null)
+	        return;
 
-	        if (tableList != null) {
-	            int size = tableList.size();
-	            for (int i=0; i < size; ++i) {
-	            
-	                element = (Element)tableList.get(i);
-	                String key = element.getAttribute("name").getValue();
-	                int length = Integer.parseInt(element.getAttribute("length").getValue());
-                    String data = element.getText();
-                    double[] bp = parseTable(data, length);
+	    for (Element table : element.children("table")) {
+	        String key = table.require("name");
+	        double[] bp = parseNumbers(table.text, Integer.parseInt(table.require("length")));
 
-					if (key.equals("Beta"))
-						projData.beta = bp[0];
-					
-					else
-						//  Add this table of breakpoints to the test conditions table.
-						tc.put(key, bp);
-	            }
-	        }
-	    }
+			if (key.equals("Beta"))
+				projData.beta = bp[0];
+			else
+				//  Add this table of breakpoints to the test conditions table.
+				projData.testConditions.put(key, bp);
+        }
 	    
 	}
-	
+
 	/**
-	*  Method that parses a single table of data out of a string of numbers
-	*  separated by commas.
+	*  An XML element with its attributes, text and child elements.
 	*/
-	private static double[] parseTable(String data, int length)  {
+	private static final class Element {
+	    final String name;
+	    final Map<String,String> attributes = new LinkedHashMap<>();
+	    final StringBuilder text = new StringBuilder();
+	    final List<Element> children = new ArrayList<>();
 
-        double[] array = null;
+	    Element(String name) {
+	        this.name = name;
+	    }
 
-        if (data != null) {
-            NumberFormat nf = (DecimalFormat)NumberFormat.getInstance();
-            ParsePosition position = new ParsePosition(0);
+	    /** Add and return a new child element. */
+	    Element add(String childName) {
+	        Element child = new Element(childName);
+	        children.add(child);
+	        return child;
+	    }
 
-            array = new double[length];
-            for (int i=0; i < length; ++i) {
-                //  Parse out the number.
-                array[i] = nf.parse(data, position).doubleValue();
+	    void attribute(String key, String value) {
+	        attributes.put(key, value);
+	    }
 
-                //  Increment the position to skip the commas.
-                position.setIndex(position.getIndex()+1);
-            }
-        }
-        
-        return array;
+	    void text(String value) {
+	        text.append(value);
+	    }
+
+	    /** Return the value of an attribute that must be present. */
+	    String require(String key) throws IOException {
+	        String value = attributes.get(key);
+	        if (value == null)
+	            throw new IOException("The <" + name + "> element has no \"" + key + "\" attribute.");
+	        return value;
+	    }
+
+	    /** Return the first child with the given name, or null. */
+	    Element child(String childName) {
+	        for (Element child : children) {
+	            if (child.name.equals(childName))
+	                return child;
+	        }
+	        return null;
+	    }
+
+	    List<Element> children(String childName) {
+	        List<Element> result = new ArrayList<>();
+	        for (Element child : children) {
+	            if (child.name.equals(childName))
+	                result.add(child);
+	        }
+	        return result;
+	    }
+
+	    /** Write this element and its children. */
+	    void write(XMLStreamWriter writer) throws XMLStreamException {
+	        writer.writeStartElement(name);
+	        for (Map.Entry<String,String> attribute : attributes.entrySet())
+	            writer.writeAttribute(attribute.getKey(), attribute.getValue());
+	        if (children.isEmpty()) {
+	            writer.writeCharacters(text);
+	        } else {
+	            for (Element child : children)
+	                child.write(writer);
+	        }
+	        writer.writeEndElement();
+	    }
 	}
 
 }

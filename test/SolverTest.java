@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.*;
 
+import jahuwaldt.js.ParamTools.Param;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -62,5 +63,26 @@ class SolverTest {
         IllegalStateException e = assertThrows(IllegalStateException.class,
                 () -> TestSupport.analyze(data));
         assertTrue(e.getMessage().contains("singular"), e.getMessage());
+    }
+
+    /** A half model may be drawn on either side of the plane of symmetry. */
+    @Test
+    void portSideHalfModelMatchesStarboard() throws Exception {
+        Wings.Panel port = new Wings.Panel();
+        port.rootLE = new double[] {0, -3, 0};
+        port.tipLE = new double[] {0, 0, 0};
+        double expected = value(TestSupport.analyze(Wings.project(6, 6, 1, new Wings.Panel())), "CLalpha");
+        double actual = value(TestSupport.analyze(Wings.project(6, 6, 1, port)), "CLalpha");
+        assertEquals(expected, actual, 1e-6);
+    }
+
+    @Test
+    void controlPointLocationIsUsed() throws Exception {
+        ProjectData data = Wings.project(6, 6, 1, new Wings.Panel());
+        double threeQuarters = value(TestSupport.analyze(data), "CLalpha");
+        Param cp = data.pdb.get(ParamNames.CP);
+        cp.setValue(0.6);
+        //  Closer to the bound vortex, less circulation is needed to turn the flow.
+        assertTrue(value(TestSupport.analyze(data), "CLalpha") < 0.95 * threeQuarters);
     }
 }

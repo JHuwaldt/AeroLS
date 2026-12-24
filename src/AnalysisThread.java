@@ -21,6 +21,7 @@
  */
 
 import jahuwaldt.aero.AeroReference;
+import jahuwaldt.aero.panelgeom.GeomVehicle;
 import jahuwaldt.js.ParamTools.Param;
 import jahuwaldt.js.tables.FTableList;
 import jahuwaldt.swing.AppUtilities;
@@ -166,12 +167,13 @@ public class AnalysisThread extends Thread implements ParamNames {
         double beta = pdata.beta;
 
         //	Generate the geometry related data that we need.
-        VLGeometry geom = new VLGeometry(pdata.geometry, 0.75, true);
+        double cp = pdata.pdb.get(CP).getValue();
+        VLGeometry geom = new VLGeometry(pdata.geometry, cp, true);
         if (progBar != null)
             progBar.setProgress(0.01F);
 
         //  Inputs required to calculate the downwash matrix.
-        double wakeTE = pdata.geometry.getMaxY() * 100;
+        double wakeTE = wakeEnd(pdata.geometry, crefRU);
         double tol = crefRU / 20;
 
         //  Create an analysis object.
@@ -179,6 +181,17 @@ public class AnalysisThread extends Thread implements ParamNames {
 
         //  Run the analysis.
         return analysis.run(progBar, 0.99F);
+    }
+
+    /**
+     * Return the X location where the trailing vortices end: far enough behind the model
+     * that the truncation doesn't matter.
+     */
+    private static double wakeEnd(GeomVehicle geometry, double cref) {
+        double halfSpan = Math.max(Math.abs(geometry.getMinY()), Math.abs(geometry.getMaxY()));
+        double length = geometry.getMaxX() - geometry.getMinX();
+        double size = Math.max(Math.max(2 * halfSpan, length), cref);
+        return geometry.getMaxX() + 100 * size;
     }
     
 }

@@ -41,4 +41,26 @@ class SolverTest {
         assertTrue(value(tables, "Cnbeta") > 0, "Cnbeta " + value(tables, "Cnbeta"));
         assertTrue(value(tables, "Cnr") < 0, "Cnr " + value(tables, "Cnr"));
     }
+
+    /** The aft wing's control point lies on a trailing vortex of the forward wing. */
+    @Test
+    void controlPointOnATrailingVortexGivesFiniteResults() throws Exception {
+        Wings.Panel fore = new Wings.Panel();
+        fore.tipLE = new double[] {0, 2, 0};
+        fore.cols = 1;
+        Wings.Panel aft = new Wings.Panel();
+        aft.rootLE = new double[] {4, 1, 0};
+        aft.tipLE = new double[] {4, 3, 0};
+        aft.cols = 1;
+        TestSupport.analyze(Wings.project(8, 6, 1, fore, aft)).forEach((name, values) ->
+                assertTrue(Double.isFinite(values[0]), name + " " + values[0]));
+    }
+
+    @Test
+    void coincidentPanelsAreReported() throws Exception {
+        ProjectData data = Wings.project(6, 6, 1, new Wings.Panel(), new Wings.Panel());
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> TestSupport.analyze(data));
+        assertTrue(e.getMessage().contains("singular"), e.getMessage());
+    }
 }

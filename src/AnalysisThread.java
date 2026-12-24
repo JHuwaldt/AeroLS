@@ -107,6 +107,10 @@ public class AnalysisThread extends Thread implements ParamNames {
         } catch (InterruptedException e) {
 			//	If the user cancels, just return.
             
+        } catch (IllegalStateException e) {
+            JOptionPane.showMessageDialog(parentComp, e.getMessage(), "Analysis Error",
+                    JOptionPane.ERROR_MESSAGE);
+            
         } catch (Throwable e) {
             System.err.println("Error:  " + e);
             e.printStackTrace();

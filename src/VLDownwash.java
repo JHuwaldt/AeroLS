@@ -458,7 +458,10 @@ public class VLDownwash {
     */
     private static double[] inducedVelocity(double[] r0, double[] r1, double[] r2, double[] v) {
 
-		if (norm(r0) > 0.00001) {
+		//  A point on the line through the vortex segment, including its end points, gets
+		//  no induced velocity (the formula below would divide by zero).
+		double onLine = 1e-10*norm(r1)*norm(r2);
+		if (norm(r0) > 0.00001 && norm(cross(r1, r2, v)) > onLine) {
 		
 			double mr1i = 1/norm(r1);
 			double mr2i = 1/norm(r2);

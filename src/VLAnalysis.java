@@ -827,6 +827,7 @@ public class VLAnalysis {
         //  Solve the system of equations:	W*x = B.
         int[] ipvt = new int[numPanels];
         LinAlg.gefa(W, numPanels, numPanels, ipvt);
+		checkPivots(W);
 		LinAlg.gesl(W, numPanels, numPanels, ipvt, B, 0);
 
 		//	Convert each panel's circulation to its normal load coefficient.
@@ -840,6 +841,28 @@ public class VLAnalysis {
 	}
 	
 	
+	/**
+	*  Throw an exception if the factored downwash matrix is (numerically) singular, which
+	*  would otherwise give meaningless results.
+	*
+	*  @param  lu  The matrix after factoring by LinAlg.gefa().
+	*/
+	private static void checkPivots(double[][] lu) {
+		double min = Double.MAX_VALUE;
+		double max = 0;
+		for (int i=0; i < lu.length; ++i) {
+			double pivot = Math.abs(lu[i][i]);
+			if (Double.isNaN(pivot))
+				min = 0;
+			min = Math.min(min, pivot);
+			max = Math.max(max, pivot);
+		}
+		if (!(min > 1e-12*max))
+			throw new IllegalStateException("The equations are singular. Check for coincident "
+					+ "panels or panels with no area.");
+	}
+
+
 	/**
 	*  Method that calculates the total body axis normal force coefficient given the distributed
 	*  normal load coefficient.

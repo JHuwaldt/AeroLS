@@ -3,10 +3,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** Compares the analysis of VL0 Example 3 with the results file shipped beside it. */
+/**
+ * Compares the analysis of VL0 Example 3 with the results file shipped beside it. After a
+ * change that is meant to change results, -Dtest.updateBaseline=true rewrites its values.
+ */
 class Example3Test {
 
     @Test
@@ -26,6 +30,20 @@ class Example3Test {
         data.testConditions.put("Mach", mach);
         data.testConditions.put("AOA", alpha);
         Map<String, double[]> tables = TestSupport.analyze(data);
+
+        if (Boolean.getBoolean("test.updateBaseline")) {
+            for (int row = 0; row < mach.length * alpha.length; ++row) {
+                String[] cells = rows.get(row).split(",");
+                for (int col = 2; col < names.length; ++col) {
+                    //  Adding zero keeps "-0.00000" out of the file.
+                    double rounded = Math.round(tables.get(names[col])[row] * 1e5) / 1e5 + 0.0;
+                    cells[col] = String.format(Locale.US, "%.5f", rounded);
+                }
+                rows.set(row, String.join(",", cells));
+            }
+            Files.write(TestSupport.file("Examples/VL0_Example_3/Forces & Moments.csv").toPath(),
+                    lines, StandardCharsets.ISO_8859_1);
+        }
 
         for (int row = 0; row < mach.length * alpha.length; ++row) {
             String[] cells = rows.get(row).split(",");

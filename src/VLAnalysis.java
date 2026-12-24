@@ -820,18 +820,20 @@ public class VLAnalysis {
 		//	Extract a copy of the downwash matrix.
 		double[][] W = dw.getMatrix();
 		
-		//	Calculate the right hand side of the matrix equation W*x = B.
+		//	Solve W*gamma = alphaN for the circulation strength of each panel.
 		double[] B = alphaN;		//	B points to or is aliased to the same array (same memory location) as alphaN.
 		int numPanels = alphaN.length;
-		for (int i=0; i < numPanels; ++i)
-			B[i] = 2.0/Sref*geom.getSpan(i)*alphaN[i];
 
         //  Solve the system of equations:	W*x = B.
         int[] ipvt = new int[numPanels];
         LinAlg.gefa(W, numPanels, numPanels, ipvt);
 		LinAlg.gesl(W, numPanels, numPanels, ipvt, B, 0);
+
+		//	Convert each panel's circulation to its normal load coefficient.
+		for (int i=0; i < numPanels; ++i)
+			B[i] *= 2.0*geom.getSpan(i)/Sref;
 		
-		//	Copy results into the output array.
+	//	Copy results into the output array.
 		System.arraycopy(B,0, loadN,0, numPanels);
 		
 		return loadN;

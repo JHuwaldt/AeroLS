@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="349pt" height="242pt" viewBox="3 4 349 242">
+<title>Mean surface element corner points</title>
+<g id="quadrilateral" inkscape:label="quadrilateral">
+  <path d="M 68.4,147.96 L 204.84,18.72" fill="none" stroke="#000" stroke-width="0.9"/>
+  <path d="M 204.84,18.72 L 276.84,150.48" fill="none" stroke="#000" stroke-width="0.9"/>
+  <path d="M 276.84,150.48 L 130.32,223.92" fill="none" stroke="#000" stroke-width="0.9"/>
+  <path d="M 130.32,223.92 L 68.4,147.96" fill="none" stroke="#000" stroke-width="0.9"/>
+</g>
+<g id="average-point-axes" inkscape:label="average-point-axes">
+  <path d="M 52.92,135.36 L 295.2,136.44" fill="none" stroke="#000" stroke-width="1.1"/>
+  <path d="M 158.4,15.48 L 156.6,228.96" fill="none" stroke="#000" stroke-width="1.1"/>
+</g>
+<g id="centroid-axes" inkscape:label="centroid-axes">
+  <path d="M 53.64,120.6 L 294.48,121.68" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="8,5"/>
+  <path d="M 180,16.2 L 177.84,228.96" fill="none" stroke="#000" stroke-width="0.9" stroke-dasharray="8,5"/>
+  <path d="M 174.96,121.32 L 182.88,121.32" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 178.92,117.36 L 178.92,125.28" fill="none" stroke="#000" stroke-width="1"/>
+</g>
+<g id="labels-corners" inkscape:label="labels-corners">
+  <text x="7.2" y="156.6" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(</tspan><tspan font-style="italic">ξ</tspan><tspan font-size="8.4" dy="2.64">1</tspan><tspan dy="-2.64">, </tspan><tspan font-style="italic">η</tspan><tspan font-size="8.4" dy="2.64">1</tspan><tspan dy="-2.64">)</tspan></text>
+  <text x="216" y="22.32" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(</tspan><tspan font-style="italic">ξ</tspan><tspan font-size="8.4" dy="2.64">2</tspan><tspan dy="-2.64">, </tspan><tspan font-style="italic">η</tspan><tspan font-size="8.4" dy="2.64">2</tspan><tspan dy="-2.64">)</tspan></text>
+  <text x="289.08" y="157.68" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(</tspan><tspan font-style="italic">ξ</tspan><tspan font-size="8.4" dy="2.64">3</tspan><tspan dy="-2.64">, </tspan><tspan font-style="italic">η</tspan><tspan font-size="8.4" dy="2.64">3</tspan><tspan dy="-2.64">)</tspan></text>
+  <text x="65.88" y="234.72" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(</tspan><tspan font-style="italic">ξ</tspan><tspan font-size="8.4" dy="2.64">4</tspan><tspan dy="-2.64">, </tspan><tspan font-style="italic">η</tspan><tspan font-size="8.4" dy="2.64">4</tspan><tspan dy="-2.64">)</tspan></text>
+</g>
+<g id="labels-points" inkscape:label="labels-points">
+  <text x="183.96" y="117" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="start" xml:space="preserve"><tspan>Centroid</tspan></text>
+  <text x="127.44" y="148.32" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" xml:space="preserve"><tspan>Average</tspan></text>
+  <text x="127.44" y="160.2" font-family="Helvetica, Arial, sans-serif" font-size="11" text-anchor="middle" xml:space="preserve"><tspan>point</tspan></text>
+</g>
+</svg>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="264pt" height="175pt" viewBox="168 372 264 175">
+<title>Definition of pitch rate angle</title>
+<g id="flight-path" inkscape:label="flight-path">
+  <path d="M 436.3,395.19 A 123.5 123.5 0 0 1 190.52,375.84" fill="none" stroke="#000" stroke-width="0.6" stroke-dasharray="9,3"/>
+</g>
+<g id="airplane-and-dimensions" inkscape:label="airplane-and-dimensions">
+  <path d="M 252.14,492.14 L 303.14,507.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 253,486.14 L 260.28,486.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 271.14,489.14 L 296.14,498.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 310.14,492.14 L 296.14,498.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 310.14,492.14 L 316.14,494.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 316.14,494.14 L 303.14,507.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 260.43,486.85 C 261.49,485.76 264.79,485.86 267.8,487.08 C 269.45,487.75 270.75,488.65 271.34,489.54" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 252.62,492.37 C 251.04,491.88 250.15,490.21 250.63,488.62 C 251.03,487.32 252.25,486.45 253.6,486.5" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 280.14,490.14 L 276.14,501.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 278.5,496.5 L 275.15,495.48 C 275.72,493.63 277.68,492.59 279.52,493.15" fill="#000000" stroke="none"/>
+  <path d="M 275.63,495.62 C 276.12,494.04 277.79,493.15 279.38,493.63" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 275,495 L 276,494 L 276,494 L 278,493 L 278,493 L 279,493 L 278,496 L 275,495" fill="#000000" stroke="none"/>
+  <path d="M 278.5,496.5 L 281.85,497.52 C 281.28,499.37 279.32,500.41 277.48,499.85 C 277.48,499.85 277.48,499.85 277.48,499.85" fill="#000000" stroke="none"/>
+  <path d="M 281.37,497.38 C 280.88,498.96 279.21,499.85 277.62,499.37 C 277.62,499.37 277.62,499.37 277.62,499.37" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 281,497 L 280,498 L 279,499 L 279,499 L 278,499 L 277,498 L 278,496 L 281,497" fill="#000000" stroke="none"/>
+  <path d="M 279.38,493.63 C 280.96,494.12 281.85,495.79 281.37,497.38 C 281.37,497.38 281.37,497.38 281.37,497.38" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 277.62,499.37 C 276.04,498.88 275.15,497.21 275.63,495.62 C 275.63,495.62 275.63,495.62 275.63,495.62" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 314.14,377.14 L 273.14,494.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 314.14,377.14 L 283.14,497.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 303,408 L 294,407 L 295,405 L 295,402 L 303,408" fill="#000000" stroke="none"/>
+  <path d="M 289.14,403.14 L 295.14,405.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 306,409 L 315,409 L 315,411 L 314,413 L 306,409" fill="#000000" stroke="none"/>
+  <path d="M 315.14,411.14 L 322.14,413.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 288.28,391.28 L 290.28,393.28" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 288.28,391.28 L 286.28,393.28" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 263.03,506.87 C 257.03,498.61 258.86,487.04 267.13,481.03 C 268.87,479.76 270.83,478.81 272.9,478.22" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 275,478 L 268,483 L 267,480 L 266,478 L 275,478" fill="#000000" stroke="none"/>
+  <path d="M 267.14,480 L 267.14,480.28" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 177,464 L 187,465 L 186,467 L 185,469 L 177,464" fill="#000000" stroke="none"/>
+  <path d="M 186.28,467.28 L 278.28,496.28" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 273.14,494.14 L 267.14,513.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 283.14,497.14 L 278.14,516.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 269,508 L 260,508 L 260,506 L 261,503 L 269,508" fill="#000000" stroke="none"/>
+  <path d="M 256.14,505.14 L 260.14,506.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 279,511 L 289,511 L 288,514 L 287,516 L 279,511" fill="#000000" stroke="none"/>
+  <path d="M 288.14,514.14 L 292.14,515.14" fill="none" stroke="#000" stroke-width="0.6"/>
+</g>
+<g id="labels" inkscape:label="labels">
+  <text x="185" y="482" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">V</tspan></text>
+  <text x="259" y="476" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">Q</tspan></text>
+  <text x="298" y="455" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan></text>
+  <g><text x="285" y="399" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">q</tspan></text><path d="M 285.96,391.8 L 288.12,389.88 L 290.28,391.8" fill="none" stroke="#000" stroke-width="0.66"/></g>
+  <text x="271" y="528" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">c</tspan></text>
+  <path d="M 268,518 L 274,518" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 264,531.5 L 277,531.5" fill="none" stroke="#000" stroke-width="0.7"/>
+  <text x="271" y="542" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>2</tspan></text>
+</g>
+</svg>

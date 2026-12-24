@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="180pt" height="194pt" viewBox="202 126 180 194">
+<title>Coordinate system used by AeroLS</title>
+<g id="z-axis" inkscape:label="z-axis">
+  <path d="M 233,131 L 237,142 L 229,142 Z" fill="#000000" stroke="none"/>
+  <path d="M 233.5,133 L 233.5,234" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="216" y="144" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Z</tspan></text>
+  <text x="207" y="162" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(up)</tspan></text>
+</g>
+<g id="y-axis" inkscape:label="y-axis">
+  <path d="M 340,179 L 333,188 L 329,179 Z" fill="#000000" stroke="none"/>
+  <path d="M 338.5,179.5 L 233.5,233.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="344" y="190" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Y</tspan></text>
+  <text x="344" y="204" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(right)</tspan></text>
+</g>
+<g id="x-axis" inkscape:label="x-axis">
+  <path d="M 360,288 L 349,288 L 352,280 Z" fill="#000000" stroke="none"/>
+  <path d="M 233.5,233.5 L 358.5,287.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="333" y="297" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>X</tspan></text>
+  <text x="324" y="315" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>(aft)</tspan></text>
+</g>
+</svg>

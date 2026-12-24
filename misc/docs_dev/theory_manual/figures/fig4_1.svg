@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="270pt" height="234pt" viewBox="122 166 270 234">
+<title>Vortex segment geometry</title>
+<g id="vortex-segment" inkscape:label="vortex-segment">
+  <path d="M 127.5,355.5 L 162.5,332.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 321,228 L 362.5,199.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 127.5,355.5 L 362,199.8" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 325,224 L 317,237 L 310,227 Z" fill="#000000" stroke="none"/>
+  <path d="M 320.5,227.5 L 162.5,332.5" fill="none" stroke="#000" stroke-width="3"/>
+</g>
+<g id="position-vectors" inkscape:label="position-vectors">
+  <path d="M 372,367 L 361,369 L 362,361 Z" fill="#000000" stroke="none"/>
+  <path d="M 162.5,332.5 L 370.5,366.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 372,367 L 365,358 L 372,356 Z" fill="#000000" stroke="none"/>
+  <path d="M 324.5,224.5 L 371.5,365.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 288.5,248.5 L 371.5,366.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 230.5,286.5 L 372.5,366.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 324.5,224.5 L 371.5,366.5" fill="none" stroke="#000" stroke-width="1"/>
+</g>
+<g id="perpendicular-and-element" inkscape:label="perpendicular-and-element">
+  <path d="M 299.5,250.5 L 293.5,254.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 295.5,244.5 L 299.5,251.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 224.5,282.5 L 231.5,294.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 229.5,280.5 L 236.5,291.5" fill="none" stroke="#000" stroke-width="1"/>
+</g>
+<g id="angle-arcs" inkscape:label="angle-arcs">
+  <path d="M 243.5,277.5 Q 251,286 245.5,294.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 186.5,319.5 Q 194,327 188.5,336.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 334,219.5 Q 345,231 331.5,241.5" fill="none" stroke="#000" stroke-width="1"/>
+</g>
+<g id="vorticity-symbol" inkscape:label="vorticity-symbol">
+  <path d="M 345,206 C 348,195 363,194 364.5,203 C 366,210 363,213 358,213" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 356,214 L 363,205 L 367,213 Z" fill="#000000" stroke="none"/>
+  <path d="M 361.5,210.5 L 357.5,212.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="348" y="179" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Vorticity</tspan></text>
+  <text x="352" y="191" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Vector</tspan></text>
+</g>
+<g id="points" inkscape:label="points">
+  <circle cx="163" cy="332.8" r="4" fill="#000"/>
+  <circle cx="321" cy="225" r="4" fill="#000"/>
+  <circle cx="371.5" cy="366.5" r="3.5" fill="#000"/>
+  <text x="148" y="332" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" xml:space="preserve"><tspan>A</tspan></text>
+  <text x="317" y="217" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" xml:space="preserve"><tspan>B</tspan></text>
+  <text x="378" y="372" font-family="Helvetica, Arial, sans-serif" font-size="14" text-anchor="start" xml:space="preserve"><tspan>C</tspan></text>
+</g>
+<g id="labels" inkscape:label="labels">
+  <text x="254" y="292" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">θ</tspan></text>
+  <text x="195" y="330" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">θ</tspan><tspan font-size="9.1" dy="2.86">1</tspan></text>
+  <text x="344" y="237" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">θ</tspan><tspan font-size="9.1" dy="2.86">2</tspan></text>
+  <text x="319" y="288" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan><tspan font-style="italic" font-size="9.1" dy="2.86">p</tspan></text>
+  <g><text x="353" y="295" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan><tspan font-size="9.1" dy="2.86">2</tspan></text><path d="M 353.26,286.42 L 358.72,286.42" fill="none" stroke="#000" stroke-width="0.65"/><path d="M 360.02,286.42 L 357.42,285.25 L 357.42,287.59 Z" fill="#000" stroke="none"/></g>
+  <g><text x="292" y="321" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan></text><path d="M 292.26,312.42 L 297.72,312.42" fill="none" stroke="#000" stroke-width="0.65"/><path d="M 299.02,312.42 L 296.42,311.25 L 296.42,313.59 Z" fill="#000" stroke="none"/></g>
+  <g><text x="252" y="363" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan><tspan font-size="9.1" dy="2.86">1</tspan></text><path d="M 252.26,354.42 L 257.72,354.42" fill="none" stroke="#000" stroke-width="0.65"/><path d="M 259.02,354.42 L 256.42,353.25 L 256.42,355.59 Z" fill="#000" stroke="none"/></g>
+  <g transform="rotate(-33.77 255 253)"><text x="255" y="253" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan><tspan font-size="9.1" dy="2.86">0</tspan></text><path d="M 255.26,244.42 L 260.72,244.42" fill="none" stroke="#000" stroke-width="0.65"/><path d="M 262.02,244.42 L 259.42,243.25 L 259.42,245.59 Z" fill="#000" stroke="none"/></g>
+  <g transform="rotate(-33.77 214 281)"><text x="214" y="281" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">d</tspan><tspan font-style="italic">l</tspan></text><path d="M 214.26,269.95 L 219.72,269.95" fill="none" stroke="#000" stroke-width="0.65"/><path d="M 221.02,269.95 L 218.42,268.78 L 218.42,271.12 Z" fill="#000" stroke="none"/></g>
+</g>
+</svg>

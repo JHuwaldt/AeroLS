@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="272pt" height="275pt" viewBox="146 74 272 275">
+<title>Geometry for the tangency boundary condition</title>
+<g id="a-axes" inkscape:label="a-axes">
+  <path d="M 205,137 L 209,148 L 201,148 Z" fill="#000000" stroke="none"/>
+  <path d="M 205.5,139 L 205.5,219" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 368,218 L 357,222 L 357,214 Z" fill="#000000" stroke="none"/>
+  <path d="M 205,218.5 L 366,218.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 271,152 L 267,163 L 260,156 Z" fill="#000000" stroke="none"/>
+  <path d="M 269.5,153.5 L 205.5,218.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="192" y="146" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Z</tspan></text>
+  <text x="249" y="155" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Y</tspan></text>
+  <text x="349" y="231" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>X</tspan></text>
+</g>
+<g id="a-wing-outline" inkscape:label="a-wing-outline">
+  <path d="M 332.5,122.5 L 205.5,218.5" fill="none" stroke="#000" stroke-width="3"/>
+  <path d="M 387.5,122.5 L 327.5,218.5" fill="none" stroke="#000" stroke-width="3"/>
+  <path d="M 205.5,219.5 L 209.5,220.5 L 211.5,220.5 L 214.5,219.5 L 215.5,218.5 L 218.5,218.5 L 220.5,218.5 L 223.5,217.5 L 225.5,217.5 L 231.5,216.5 L 235.5,216.5 L 241.5,215.5 L 244.5,214.5 L 248.5,214.5 L 250.5,214.5 L 254.5,214.5 L 255.5,214.5 L 259.5,214.5 L 261.5,214.5 L 264.5,214.5 L 266.5,214.5 L 271.5,215.5 L 274.5,215.5 L 279.5,215.5 L 281.5,215.5 L 286.5,215.5 L 289.5,216.5 L 293.5,216.5 L 295.5,216.5 L 300.5,217.5 L 303.5,217.5 L 308.5,218.5 L 310.5,218.5 L 315.5,218.5 L 318.5,219.5 L 323.5,220.5 L 326.5,220.5 L 329.5,221.5" fill="#ffffff" stroke="#000" stroke-width="3"/>
+  <path d="M 332.5,123.5 L 335.5,124.5 L 336.5,124.5 L 338.5,124.5 L 338.5,123.5 L 340.5,123.5 L 341.5,123.5 L 342.5,123.5 L 343.5,123.5 L 345.5,122.5 L 347.5,122.5 L 350.5,122.5 L 351.5,121.5 L 353.5,121.5 L 354.5,121.5 L 356.5,121.5 L 358.5,121.5 L 359.5,121.5 L 360.5,121.5 L 361.5,121.5 L 364.5,122.5 L 367.5,122.5 L 372.5,122.5 L 374.5,122.5 L 377.5,122.5 L 378.5,122.5 L 380.5,123.5 L 381.5,123.5 L 383.5,123.5 L 385.5,124.5 L 387.5,124.5 L 388.5,124.5 L 390.5,125.5" fill="#ffffff" stroke="#000" stroke-width="3"/>
+  <path d="M 369.5,177.5 L 328.5,218.5" fill="none" stroke="#000" stroke-width="1"/>
+</g>
+<g id="a-panel-and-sections" inkscape:label="a-panel-and-sections">
+  <path d="M 261,187 L 263,188 L 264,188 L 266,188 L 267,187 L 269,187 L 270,187 L 272,186 L 273,186 L 276,187 L 277,187 L 279,187 L 280,187 L 282,187 L 284,188 L 286,188 L 287,188 L 289,189" fill="#ffffff" stroke="#000" stroke-width="2"/>
+  <path d="M 279,174 L 281,175 L 282,175 L 284,175 L 285,174 L 287,174 L 288,174 L 290,173 L 291,173 L 294,174 L 295,174 L 297,174 L 298,174 L 300,174 L 302,175 L 304,175 L 305,175 L 307,176" fill="#ffffff" stroke="#000" stroke-width="2"/>
+  <path d="M 279,173 L 261,186" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M 305,173 L 287,187" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M 305.5,162.5 L 269.5,194.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 260,179.5 L 316,179.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="295" y="161" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Section A-A</tspan></text>
+  <text x="295" y="190" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Section B-B</tspan></text>
+</g>
+<g id="a-normal" inkscape:label="a-normal">
+  <path d="M 271,126 L 278,135 L 270,137 Z" fill="#000000" stroke="none"/>
+  <path d="M 271.5,127.5 L 287.5,178.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="244" y="85" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Normal to the</tspan></text>
+  <text x="244" y="96" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>mean camber</tspan></text>
+  <text x="244" y="107" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>surface at control</tspan></text>
+  <text x="244" y="118" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>point</tspan></text>
+</g>
+<g id="a-dihedral-angle" inkscape:label="a-dihedral-angle">
+  <text x="359" y="178" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="11" text-anchor="start" xml:space="preserve"><tspan font-style="italic">γ</tspan></text>
+  <text x="279" y="245" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>(a)</tspan></text>
+  <path d="M 348.5,191.99 L 348.5,183.98 C 353.19,183.98 357,187.57 357,191.99 Z" fill="#ffffff" stroke="none"/>
+  <path d="M 348.5,184.5 C 352.92,184.5 356.5,187.86 356.5,192" fill="none" stroke="#000" stroke-width="0.97"/>
+</g>
+<g id="b-section-A-A" inkscape:label="b-section-A-A">
+  <path d="M 169,244 L 173,255 L 165,255 Z" fill="#000000" stroke="none"/>
+  <path d="M 169.5,246 L 169.5,326" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 251,325 L 240,329 L 240,321 Z" fill="#000000" stroke="none"/>
+  <path d="M 169,325.5 L 249,325.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 239,285 L 185,305" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M 180,294.5 L 251,294.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 231,288 L 223,280 L 231,277 Z" fill="#000000" stroke="none"/>
+  <path d="M 226.5,276.5 L 230.5,286.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 232,294 L 237,304 L 229,305 Z" fill="#000000" stroke="none"/>
+  <path d="M 232.5,295.5 L 233.5,304.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 204,272 L 211,281 L 203,283 Z" fill="#000000" stroke="none"/>
+  <path d="M 204.5,273.5 L 211.5,294.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="150" y="259" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Z</tspan></text>
+  <text x="232" y="339" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Y</tspan></text>
+  <text x="192" y="252" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Section A-A</tspan></text>
+  <text x="208" y="307" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>CP</tspan></text>
+  <text x="241" y="291" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan></tspan></text>
+  <text x="241" y="291" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="11" text-anchor="start" xml:space="preserve"><tspan font-style="italic">γ</tspan></text>
+  <g><text x="209" y="274" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="11" text-anchor="start" xml:space="preserve"><tspan font-style="italic">n</tspan></text><path d="M 209.88,267.4 L 211.86,265.64 L 213.84,267.4" fill="none" stroke="#000" stroke-width="0.6"/></g>
+  <text x="202" y="344" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>(b)</tspan></text>
+</g>
+<g id="c-section-B-B" inkscape:label="c-section-B-B">
+  <path d="M 331,244 L 335,255 L 327,255 Z" fill="#000000" stroke="none"/>
+  <path d="M 331.5,246 L 331.5,326" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 413,325 L 402,329 L 402,321 Z" fill="#000000" stroke="none"/>
+  <path d="M 331,325.5 L 411,325.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 408.5,302.52 L 343,302.52 C 343,295.06 372.32,289.02 408.5,289.02 Z" fill="#ffffff" stroke="none"/>
+  <path d="M 344,302.5 C 344,295.59 372.88,290 408.5,290" fill="none" stroke="#000" stroke-width="0.88"/>
+  <path d="M 355,271 L 361,280 L 353,282 Z" fill="#000000" stroke="none"/>
+  <path d="M 355.5,272.5 L 360.5,293.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 413.5,278.5 L 360.5,293.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 338,293.5 L 413,293.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 395,284 L 386,277 L 394,273 Z" fill="#000000" stroke="none"/>
+  <path d="M 389.5,274.5 L 394.5,282.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 396,294 L 401,304 L 393,305 Z" fill="#000000" stroke="none"/>
+  <path d="M 396.5,295.5 L 397.5,303.5" fill="none" stroke="#000" stroke-width="1"/>
+  <text x="315" y="259" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Z</tspan></text>
+  <text x="395" y="338" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>X</tspan></text>
+  <text x="359" y="252" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Section B-B</tspan></text>
+  <text x="358" y="304" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>CP</tspan></text>
+  <text x="410" y="289" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="11" text-anchor="start" xml:space="preserve"><tspan font-style="italic">θ</tspan></text>
+  <g><text x="360" y="275" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="11" text-anchor="start" xml:space="preserve"><tspan font-style="italic">n</tspan></text><path d="M 360.88,268.4 L 362.86,266.64 L 364.84,268.4" fill="none" stroke="#000" stroke-width="0.6"/></g>
+  <text x="367" y="344" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>(c)</tspan></text>
+</g>
+</svg>

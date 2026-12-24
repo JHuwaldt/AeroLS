@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="392pt" height="223pt" viewBox="112 303 392 223">
+<title>A conformal horseshoe vortex as used in AeroLS</title>
+<g id="wing-grid" inkscape:label="wing-grid">
+  <path d="M 342.14,348.14 L 140.14,415.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 430.14,391.14 L 288.14,489.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 342,348.14 L 359.28,348.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 359.14,348.14 L 376.14,354.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 376.14,354.14 L 390.14,361.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 390.14,361.14 L 410.14,375.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 410.14,375.14 L 430.14,391.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 359.14,348.14 L 167.14,415.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 376.14,354.14 L 207.14,423.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 390.14,361.14 L 240.14,438.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 410.14,375.14 L 263.14,456.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 140,415.14 L 167.28,415.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 167.14,415.14 L 207.14,423.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 207.14,423.14 L 240.14,438.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 240.14,438.14 L 263.14,456.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 263.14,456.14 L 288.14,489.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 182.14,401.14 L 205.14,402.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 205.14,402.14 L 239.14,411.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 239.14,410.14 L 266.14,424.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 266.14,424.14 L 287.14,442.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 287.14,442.14 L 311.14,474.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 216.14,390.14 L 236.14,391.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 236.14,391.14 L 266.14,399.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 266.14,399.14 L 290.14,413.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 290.14,413.14 L 311.14,431.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 311.14,431.14 L 333.14,460.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 241,381.14 L 263.28,381.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 263.14,381.14 L 292.14,389.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 292.14,389.14 L 315.14,399.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 315.14,399.14 L 336.14,415.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 336.14,415.14 L 359.14,440.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 301.14,361.14 L 319.14,362.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 319.14,362.14 L 340.14,369.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 340.14,369.14 L 355.14,379.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 355.14,379.14 L 376.14,393.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 376.14,393.14 L 398.14,414.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 276.14,370.14 L 293.14,371.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 293.14,371.14 L 317.14,379.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 317.14,379.14 L 335.14,389.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 335.14,389.14 L 356.14,404.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 356.14,404.14 L 379.14,427.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 328,353.14 L 343.28,353.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 343.14,353.14 L 361.14,360.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 361.14,360.14 L 375.14,369.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 375.14,369.14 L 396.14,382.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 396.14,382.14 L 417.14,400.14" fill="none" stroke="#000" stroke-width="0.6"/>
+</g>
+<g id="horseshoe-vortex" inkscape:label="horseshoe-vortex">
+  <path d="M 298.15,392.15 L 272.15,403.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 272.15,402.15 L 290.15,413.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 290.15,413.15 L 311.15,431.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 310.15,431.15 L 333.15,460.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 298.15,392.15 L 315.15,400.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 315.15,400.15 L 337.15,415.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 337.15,415.15 L 359.15,440.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 333.15,460.15 L 434.15,510.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+  <path d="M 359.15,440.15 L 458.15,490.15" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="square"/>
+</g>
+<g id="circulation-arrows" inkscape:label="circulation-arrows">
+  <path d="M 424.55,519.71 C 420.36,518.3 418.66,512.3 420.76,506.31 C 422.86,500.31 427.96,496.6 432.15,498 C 433.93,498.6 435.35,500.08 436.14,502.18" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 437,504 L 430,498 L 432,497 L 434,496 L 437,504" fill="#000000" stroke="none"/>
+  <path d="M 444.79,494.9 C 444.19,489 447.77,482.32 452.8,480 C 457.83,477.67 462.4,480.57 463,486.48 C 463.28,489.19 462.67,492.2 461.3,494.9" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 448,498 L 441,492 L 443,490 L 445,489 L 448,498" fill="#000000" stroke="none"/>
+  <path d="M 443.14,490.14 L 446.14,495.14" fill="none" stroke="#000" stroke-width="0.6"/>
+</g>
+<g id="axes" inkscape:label="axes">
+  <path d="M 285,397 L 278,392 L 280,390 L 281,389 L 285,397" fill="#000000" stroke="none"/>
+  <path d="M 251.14,353.14 L 280.14,390.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 240,491 L 226,488 L 227,485 L 229,481 L 240,491" fill="#000000" stroke="none"/>
+  <path d="M 132.14,437.14 L 227.14,485.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 132,329 L 136,344 L 132,344 L 129,344 L 132,329" fill="#000000" stroke="none"/>
+  <path d="M 132.14,344 L 132.14,437.28" fill="none" stroke="#000" stroke-width="0.6"/>
+  <path d="M 239,405 L 226,413 L 225,409 L 224,406 L 239,405" fill="#000000" stroke="none"/>
+  <path d="M 225.14,409.14 L 132.14,437.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <text x="119" y="353" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Z</tspan></text>
+  <text x="219" y="425" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Y</tspan></text>
+  <text x="214" y="494" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>X</tspan></text>
+</g>
+<g id="label-bound-vortex" inkscape:label="label-bound-vortex">
+  <path d="M 298,399 L 296,408 L 294,407 L 292,406 L 298,399" fill="#000000" stroke="none"/>
+  <path d="M 294.14,407.14 L 252.14,495.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <text x="216" y="348" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Bound Vortex</tspan></text>
+</g>
+<g id="label-trailing-edge" inkscape:label="label-trailing-edge">
+  <path d="M 385,423 L 385,413 L 387,414 L 390,414 L 385,423" fill="#000000" stroke="none"/>
+  <path d="M 407.14,340.14 L 387.14,414.14" fill="none" stroke="#000" stroke-width="0.6"/>
+  <text x="415" y="319" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>Wing Trailing</tspan></text>
+  <text x="415" y="335" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>Edge</tspan></text>
+</g>
+<g id="label-panel" inkscape:label="label-panel">
+  <text x="226" y="512" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>Panel</tspan></text>
+  <text x="261" y="512" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="13" text-anchor="start" xml:space="preserve"><tspan font-style="italic">n</tspan></text>
+</g>
+<g id="label-points" inkscape:label="label-points">
+  <text x="265" y="414" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>A</tspan></text>
+  <text x="304" y="393" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan>B</tspan></text>
+</g>
+<g id="label-trailing-a" inkscape:label="label-trailing-a">
+  <text x="355" y="503" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>Trailing Vortex</tspan></text>
+  <text x="355" y="519" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>from A to ∞.</tspan></text>
+</g>
+<g id="label-trailing-b" inkscape:label="label-trailing-b">
+  <text x="455" y="438" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>Trailing Vortex</tspan></text>
+  <text x="455" y="454" font-family="Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>from B to ∞.</tspan></text>
+</g>
+</svg>

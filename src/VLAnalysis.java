@@ -745,7 +745,7 @@ public class VLAnalysis {
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dr = (dU/dri + dV/drj + dW/drk)/|Vinf|.
 		    double dUdroVinf = -2/bref*(ymgc4 - ycg);
-		    double dVdroVinf = -2/bref*(xmgc4 - xcg);
+		    double dVdroVinf = 2/bref*(xmgc4 - xcg);
 //		    double dWdroVinf = 0;
 		    
 			//	Get the normal vector of this panel.

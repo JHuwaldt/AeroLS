@@ -7,7 +7,7 @@
 *   This library is free software; you can redistribute it and/or
 *   modify it under the terms of the GNU Lesser General Public
 *   License as published by the Free Software Foundation; either
-*   version 2.1 of the License, or (at your option) any later version.
+*   version 3 of the License, or (at your option) any later version.
 *   
 *   This library is distributed in the hope that it will be useful,
 *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
 *   Lesser General Public License for more details.
 *
 *   You should have received a copy of the GNU Lesser General Public License
-*   along with this program; if not, write to the Free Software
-*   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*   Or visit:  http://www.gnu.org/licenses/lgpl.html
+*   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 package jahuwaldt.aero.panelgeom;
 
@@ -146,10 +144,31 @@ public class POIGeomReader implements GeomReader {
     @Override
 	public void setFileUnits(Unit<Length> units) {
         if (units == null)
-            this.units = Length.UNIT;
+            units = Length.UNIT;
 		this.units = units;
 	}
 
+
+	/**
+	 * Return the trimmed contents of the fixed width field that starts at the given position
+	 * in the line. A line that is too short (trailing blanks removed) yields a short or empty
+	 * field rather than an exception.
+	 */
+	private static String field(String line, int pos) {
+		if (pos >= line.length())
+			return "";
+		return line.substring(pos, Math.min(line.length(), pos + FIELDSIZE)).trim();
+	}
+
+	/**
+	 * Parse a number from a fixed width field. The format is locale independent and accepts
+	 * Fortran "D" exponents.
+	 *
+	 * @throws NumberFormatException if the field is empty or is not a number.
+	 */
+	private static double parseNumber(String str) throws NumberFormatException {
+		return Double.parseDouble(str.replace('D', 'E').replace('d', 'e'));
+	}
 
 	/**
 	*  Reads a single component made up of multiple networks of the same type
@@ -171,7 +190,7 @@ public class POIGeomReader implements GeomReader {
 			if (aLine == null)
 				throw new IOException(EOFMSG + in.getLineNumber() + ".");
 			
-			String subStr = aLine.substring(0, FIELDSIZE-1).trim();
+			String subStr = field(aLine, 0);
 			int numArrs = Integer.parseInt(subStr);
 		
 			// Read in the component type.
@@ -179,7 +198,7 @@ public class POIGeomReader implements GeomReader {
 			if (aLine == null)
 				throw new IOException(EOFMSG + in.getLineNumber() + ".");
 			
-			subStr = aLine.substring(0, FIELDSIZE-1).trim();
+			subStr = field(aLine, 0);
 			Integer typeCode = Integer.valueOf(subStr);
 			String typeStr = "Type " + typeCode;
 
@@ -217,7 +236,7 @@ public class POIGeomReader implements GeomReader {
 
 		try {
 			// Create a number format to parse our input data.
-			DecimalFormat nf = (DecimalFormat)NumberFormat.getInstance();
+			
 
 			// Read in the number of rows and columns.
 			int pos = 0;
@@ -225,11 +244,11 @@ public class POIGeomReader implements GeomReader {
 			if (aLine == null)
 				throw new IOException(EOFMSG + in.getLineNumber() + ".");
 			
-			String subStr = aLine.substring(pos, pos + FIELDSIZE).trim();
-			int numCols = nf.parse(subStr).intValue();
+			String subStr = field(aLine, pos);
+			int numCols = (int)parseNumber(subStr);
 			pos += FIELDSIZE;
-			subStr = aLine.substring(pos, pos + FIELDSIZE).trim();
-			int numRows = nf.parse(subStr).intValue();
+			subStr = field(aLine, pos);
+			int numRows = (int)parseNumber(subStr);
 
 			// Do a sanity check.
 			if (numRows < 0 || numRows > 1000000 || numCols < 0 ||
@@ -269,20 +288,20 @@ public class POIGeomReader implements GeomReader {
 					}
 
 					// Read in X coordinate.
-					subStr = aLine.substring(pos, pos + FIELDSIZE).trim();
-					double value = nf.parse(subStr).doubleValue();
+					subStr = field(aLine, pos);
+					double value = parseNumber(subStr);
 					xArr[i][j] = unitCvtr.convert(value);
 
 					// Read in Y coordinate.
 					pos += FIELDSIZE;
-					subStr = aLine.substring(pos, pos + FIELDSIZE).trim();
-					value = nf.parse(subStr).doubleValue();
+					subStr = field(aLine, pos);
+					value = parseNumber(subStr);
 					yArr[i][j] = unitCvtr.convert(value);
 
 					// Read in Z coordinate.
 					pos += FIELDSIZE;
-					subStr = aLine.substring(pos, pos + FIELDSIZE).trim();
-					value = nf.parse(subStr).doubleValue();
+					subStr = field(aLine, pos);
+					value = parseNumber(subStr);
 					zArr[i][j] = unitCvtr.convert(value);
 					pos += FIELDSIZE;
 
@@ -295,7 +314,7 @@ public class POIGeomReader implements GeomReader {
 			net = new GeomNetwork(xArr, yArr, zArr, name);
 
 
-		} catch (ParseException | NumberFormatException e) {
+		} catch (NumberFormatException e) {
 			throw new IOException(PARSEPOI_MSG + in.getLineNumber() + ".");
 
 		}

@@ -1,23 +1,21 @@
 /*
  *  sweepLEfn_xMAC_yMAC - Method for calculating LE sweep as a function of xMAC and yMAC.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.pmethods.winggeom;
 
@@ -33,7 +31,7 @@ import javax.measure.unit.SI;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: February 7, 1999
- * @version March 26, 2016
+ * @version November 30, 2026
  */
 @SuppressWarnings("serial")
 public class sweepLEfn_xMAC_yMAC extends AbstractParamMethod<Angle> {
@@ -63,8 +61,9 @@ public class sweepLEfn_xMAC_yMAC extends AbstractParamMethod<Angle> {
      */
     @Override
     public Parameter<Angle> calc(Parameter[] inputs) {
-        double xMAC = inputs[0].getValue();
-        double yMAC = inputs[1].getValue();
+        //  Convert both to the same unit first; the two parameters may be displayed in different units.
+        double xMAC = inputs[0].doubleValue(SI.METER);
+        double yMAC = inputs[1].doubleValue(SI.METER);
         double sweepLE = Math.atan(xMAC / yMAC);
         return Parameter.valueOf(sweepLE, SI.RADIAN);
     }

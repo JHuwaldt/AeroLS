@@ -7,7 +7,7 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
  *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.aero.panelgeom;
 
@@ -60,7 +58,7 @@ public class GGPGeomReader implements GeomReader {
     /**
      * A number format that can be used to parse and format exponential numbers.
      */
-    private final NumberFormat nformat = new ExponentialFormat();
+    private final NumberFormat nformat = new ExponentialFormat(java.util.Locale.US);	//  Files always use "." as the decimal point.
     
 
     /**
@@ -85,6 +83,9 @@ public class GGPGeomReader implements GeomReader {
 
         // Start by parsing the "format" line (must be 1st line if it exists).
         String aLine = reader.readLine();
+        if (aLine == null)
+            throw new IOException("Empty GGP file.");
+        formatLst.clear();      //  Allow this reader to be reused.
         parseFormatString(aLine);
         reader.reset();
 
@@ -135,7 +136,7 @@ public class GGPGeomReader implements GeomReader {
     @Override
     public void setFileUnits(Unit<Length> units) {
         if (units == null)
-            this.units = Length.UNIT;
+            units = Length.UNIT;
         this.units = units;
     }
 
@@ -201,7 +202,7 @@ public class GGPGeomReader implements GeomReader {
         // Extract the number of columns using this format.
         int pos1 = 0;
         int pos2 = 0;
-        while (Character.isDigit(array[pos2])) {
+        while (pos2 < array.length && Character.isDigit(array[pos2])) {
             ++pos2;
         }
 
@@ -215,7 +216,7 @@ public class GGPGeomReader implements GeomReader {
 
         // Extract the number of characters per column.
         pos2 = pos1;
-        while (Character.isDigit(array[pos2])) {
+        while (pos2 < array.length && Character.isDigit(array[pos2])) {
             ++pos2;
         }
 
@@ -311,10 +312,21 @@ public class GGPGeomReader implements GeomReader {
 
         String retVal = null;
         if (pos > 0)
-            retVal = aLine.substring(pos);
+            retVal = aLine.substring(pos).trim();
 
         // Extract the ID string.
         return retVal;
+    }
+
+    /**
+     * Read a line of data, skipping comments. Unlike readSkippingComments(), reaching the
+     * end of the file here is an error because a string of points must end with *EOD.
+     */
+    private String readDataLine(LineNumberReader reader) throws IOException {
+        String aLine = readSkippingComments(reader);
+        if (aLine == null)
+            throw new IOException(EOFMSG + reader.getLineNumber() + ".");
+        return aLine;
     }
 
     /**
@@ -340,7 +352,7 @@ public class GGPGeomReader implements GeomReader {
      */
     private String[] parseParamNames(LineNumberReader reader) throws IOException {
 
-        String aLine = readSkippingComments(reader).trim();
+        String aLine = readDataLine(reader).trim();
         int nParams = formatLst.size();
         String[] array = new String[nParams];
         StringTokenizer tokenizer = new StringTokenizer(aLine);
@@ -349,7 +361,7 @@ public class GGPGeomReader implements GeomReader {
         // in the format line.
         for (int i = 0; i < nParams; ++i) {
             if (!tokenizer.hasMoreTokens()) {
-                aLine = readSkippingComments(reader).trim();
+                aLine = readDataLine(reader).trim();
                 tokenizer = new StringTokenizer(aLine);
 
             }
@@ -434,7 +446,7 @@ public class GGPGeomReader implements GeomReader {
             int nParams = formatLst.size();
 
             // Read a line of data.
-            String aLine = readSkippingComments(reader);
+            String aLine = readDataLine(reader);
 
             // If *EOD, then the string is finished.
             String trimLine = aLine.trim();
@@ -467,7 +479,7 @@ public class GGPGeomReader implements GeomReader {
                 data.add(point);
 
                 // Read the next line.
-                aLine = readSkippingComments(reader);
+                aLine = readDataLine(reader);
                 trimLine = aLine.trim();
             }
 
@@ -510,7 +522,7 @@ public class GGPGeomReader implements GeomReader {
             int dpos = 0;
 
             // Read a line of data.
-            String aLine = readSkippingComments(reader);
+            String aLine = readDataLine(reader);
 
             // Strings are supposed to be the specified size.
             while (dpos < length) {
@@ -540,7 +552,7 @@ public class GGPGeomReader implements GeomReader {
                 data[dpos++] = point;
 
                 // Read the next line.
-                aLine = readSkippingComments(reader);
+                aLine = readDataLine(reader);
             }
 
         } catch (ParseException e) {

@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
@@ -56,6 +54,11 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
      */
     protected JPanel _bottomPanel;
 
+    /**
+     * Size, in pixels, of the drawn help button icon (the same as the Swift version's).
+     */
+    private static final int HELP_ICON_SIZE = 15;
+
     //-----------------------------------------------------------------------------
     /**
      * Don't allow the user to access the default constructor.
@@ -73,6 +76,9 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
     public AdvParamInput(AdvParam<Q> param) throws MalformedURLException {
         _theParam = requireNonNull(param);
 
+        //  Make sure the parameter's units are one of the units in the unit menu.
+        useListedUnit(param);
+
         //  Create the layout for this panel.
         this.setLayout(new BorderLayout());
 
@@ -80,8 +86,15 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
         Box hbox = Box.createHorizontalBox();
         add(hbox, BorderLayout.WEST);
         URL symbolURL = param.getSymbolURL();
+        Icon symbolIcon = param.getSymbolIcon();
         JLabel pLabel;
-        if (symbolURL == null) {
+        if (symbolIcon != null) {
+            //  Styled text symbol provided, so use that followed by the separator.
+            pLabel = new JLabel(symbolIcon, JLabel.RIGHT);
+            hbox.add(pLabel);
+            hbox.add(_separator);
+
+        } else if (symbolURL == null) {
             //  No graphic symbol, use text label.
             pLabel = new JLabel(param.getLabel(), JLabel.RIGHT);
             hbox.add(pLabel);
@@ -147,15 +160,21 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
         //  Add a help button to the bottom panel (if help is available).
         if (param.isHelpAvail()) {
 
-            //  If help button images exist, create an ImageButton.
+            //  Use the help button image if there is one, otherwise a drawn question mark.
             URL helpIconURL = param.getHelpImageURL();
             JButton helpButton;
 
             if (helpIconURL != null) {
                 helpButton = new JButton(new ImageIcon(helpIconURL));
                 helpButton.setBorderPainted(false);
-            } else
-                helpButton = new JButton(RESOURCES.getString("helpBtnText"));
+            } else {
+                helpButton = new JButton(new HelpIcon(HELP_ICON_SIZE, 1));
+                helpButton.setPressedIcon(new HelpIcon(HELP_ICON_SIZE, 0.4f));
+                helpButton.setBorderPainted(false);
+                helpButton.setContentAreaFilled(false);
+                helpButton.setFocusPainted(false);
+                helpButton.getAccessibleContext().setAccessibleName(RESOURCES.getString("helpBtnText"));
+            }
 
             helpButton.setAlignmentX(JToggleButton.CENTER_ALIGNMENT);
             helpButton.setAlignmentY(JToggleButton.CENTER_ALIGNMENT);
@@ -165,6 +184,9 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
             _bottomPanel.add(helpButton);
 
         }
+
+        //  Record the (display rounded) value so that an unedited field is not treated as an edit.
+        setOldValue();
     }
 
     //-----------------------------------------------------------------------------
@@ -184,6 +206,7 @@ public class AdvParamInput<Q extends Quantity> extends ParamInput<Q> {
             double dValue = newValue;
             if (dValue != _oldValue) {
                 _theParam.setValue(dValue);
+                _oldValue = dValue;
 
                 //  Verify that the parameter the user has input is valid.
                 ParamVerifier verifier = ((AdvParam<Q>)_theParam).getVerifier();

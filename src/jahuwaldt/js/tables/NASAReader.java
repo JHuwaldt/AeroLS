@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.tables;
 
@@ -46,6 +44,9 @@ public class NASAReader implements FTableReader {
 
     //  The preferred file extension for files of this reader's type.
     private static final String EXTENSION = "nasa";
+
+    //  The read-ahead limit used when looking ahead for another table.
+    private static final int MARK_LIMIT = 1048576;
 
     private static final String TEN_SPACES = "          ";
 
@@ -147,9 +148,11 @@ public class NASAReader implements FTableReader {
                 Float64Table table = readNASATable(reader);
                 db.add(table);
 
-                // Is there more data?
-                reader.mark(8192);
+                // Is there more data? (Ignore any trailing blank lines.)
+                reader.mark(MARK_LIMIT);
                 aLine = reader.readLine();
+                while (aLine != null && aLine.trim().isEmpty())
+                    aLine = reader.readLine();
                 reader.reset();
 
             } while (aLine != null);
@@ -865,8 +868,43 @@ public class NASAReader implements FTableReader {
      * @param nf     The NumberFormat to use when formatting this number.
      * @param number The number to be formatted.
      */
-    private static String formatNumber(int size, NumberFormat nf, double number) {
-        StringBuffer buffer = new StringBuffer(nf.format(number));
+    private static String formatNumber(int size, NumberFormat nf, double number) throws IOException {
+        //  The number plus its separating comma must fit in the column.  The reader only
+        //  understands plain decimal numbers, so adjust the number of decimal places
+        //  rather than switching to exponent notation.
+        int width = size - 1;
+        int maxFrac = nf.getMaximumFractionDigits();
+        int minFrac = nf.getMinimumFractionDigits();
+        String text = nf.format(number);
+        try {
+            //  Too wide: drop decimal places (the most precise number that fits).
+            int frac = maxFrac;
+            while (text.length() > width && frac > 0) {
+                --frac;
+                nf.setMaximumFractionDigits(frac);
+                nf.setMinimumFractionDigits(Math.min(minFrac, frac));
+                text = nf.format(number);
+            }
+
+            //  Not zero, but would be written as zero: add decimal places until it shows.
+            frac = maxFrac;
+            while (number != 0 && Double.parseDouble(text.trim().replace(',', '.')) == 0 && frac < width) {
+                ++frac;
+                nf.setMaximumFractionDigits(frac);
+                nf.setMinimumFractionDigits(frac);
+                text = nf.format(number);
+            }
+        } finally {
+            nf.setMaximumFractionDigits(maxFrac);
+            nf.setMinimumFractionDigits(minFrac);
+        }
+
+        if (text.length() > width)
+            throw new IOException(MessageFormat.format(RESOURCES.getString("nasaNumTooWideErr"), number));
+        if (number != 0 && Double.parseDouble(text.trim().replace(',', '.')) == 0)
+            throw new IOException(MessageFormat.format(RESOURCES.getString("nasaNumTooWideErr"), number));
+
+        StringBuffer buffer = new StringBuffer(text);
         buffer.append(",");
         TRUtils.addSpaces(size, buffer);
         return buffer.toString();

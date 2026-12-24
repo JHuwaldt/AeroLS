@@ -69,14 +69,16 @@ public abstract class DynamicListModel extends AbstractListModel {
 	**/
 	public void setData(List data) {
 
-		fireIntervalRemoved(this, 0, oldSize);
+		//	The index range of a list data event is inclusive and must refer to real elements.
+		if (oldSize > 0) {
+			int oldLast = oldSize - 1;
+			oldSize = 0;
+			fireIntervalRemoved(this, 0, oldLast);
+		}
 		this.data = data;
 		
-		if (data != null) {
-			int idx2 = data.size() - 1;
-			if (idx2 < 0)   idx2 = 0;
-			fireIntervalAdded(this, 0, idx2);
-		}
+		if (data != null && data.size() > 0)
+			fireIntervalAdded(this, 0, data.size() - 1);
 	}
 
 	/**

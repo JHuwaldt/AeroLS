@@ -7,7 +7,7 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
  *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.aero.panelgeom;
 
@@ -542,21 +540,26 @@ public class GeomNetwork implements GeomElement {
     @Override
     public void translate(double dx, double dy, double dz) {
 
-        // Translate all the points and panel centroids.
+        // Translate all the points.
         int numStrings = getNumStrings();
+        int numPntsPerString = getNumPointsPerString();
         for (int i = 0; i < numStrings; ++i) {
             double[] rowXi = pntsX[i];   //  Get row "i" from array pntsX[rows][columns].
             double[] rowYi = pntsY[i];
             double[] rowZi = pntsZ[i];
-            double[] rowXCi = xcent[i];
-            double[] rowYCi = ycent[i];
-            double[] rowZCi = zcent[i];
-
-            int numPntsPerString = pntsX[0].length;
             for (int j = 0; j < numPntsPerString; ++j) {
                 rowXi[j] += dx;
                 rowYi[j] += dy;
                 rowZi[j] += dz;
+            }
+        }
+
+        // Translate the panel centroids (there is one fewer row and column of panels than points).
+        for (int i = 0; i < xcent.length; ++i) {
+            double[] rowXCi = xcent[i];
+            double[] rowYCi = ycent[i];
+            double[] rowZCi = zcent[i];
+            for (int j = 0; j < rowXCi.length; ++j) {
                 rowXCi[j] += dx;
                 rowYCi[j] += dy;
                 rowZCi[j] += dz;
@@ -582,34 +585,26 @@ public class GeomNetwork implements GeomElement {
     @Override
     public void scale(double sx, double sy, double sz) {
 
-        // Scale all the points and panel centroids.
+        // Scale all the points.
         int numStrings = getNumStrings();
+        int numPntsPerString = getNumPointsPerString();
         for (int i = 0; i < numStrings; ++i) {
             double[] rowXi = pntsX[i];   //  Get the row "i" from the array pntsX[rows][columns].
             double[] rowYi = pntsY[i];
             double[] rowZi = pntsZ[i];
-            double[] rowXCi = xcent[i];
-            double[] rowYCi = ycent[i];
-            double[] rowZCi = zcent[i];
-
-            int numPntsPerString = pntsX[0].length;
             for (int j = 0; j < numPntsPerString; ++j) {
                 rowXi[j] *= sx;
                 rowYi[j] *= sy;
                 rowZi[j] *= sz;
-                rowXCi[j] *= sx;
-                rowYCi[j] *= sy;
-                rowZCi[j] *= sz;
             }
         }
 
-        // Scale the bounding box limits.
-        minX *= sx;
-        maxX *= sx;
-        minY *= sy;
-        maxY *= sy;
-        minZ *= sz;
-        maxZ *= sz;
+        // Scaling changes the normals, areas and centroids (and swaps the bounds if a
+        // scale factor is negative), so recalculate everything from the new points.
+        calcNormalsAreasAndCentroids();
+        minX = minY = minZ = Double.MAX_VALUE;
+        maxX = maxY = maxZ = -Double.MAX_VALUE;
+        findBounds();
     }
 
     /**
@@ -628,16 +623,18 @@ public class GeomNetwork implements GeomElement {
             // Now make a deep copy of the data in this network.
             GeomNetwork newNet = (GeomNetwork) result;
 
-            newNet.pntsX = (double[][]) pntsX.clone();
-            newNet.pntsY = (double[][]) pntsY.clone();
-            newNet.pntsZ = (double[][]) pntsZ.clone();
-            newNet.nx = (double[][]) nx.clone();
-            newNet.ny = (double[][]) ny.clone();
-            newNet.nz = (double[][]) nz.clone();
-            newNet.xcent = (double[][]) xcent.clone();
-            newNet.ycent = (double[][]) ycent.clone();
-            newNet.zcent = (double[][]) zcent.clone();
-            newNet.area = (double[][]) area.clone();
+            newNet.pntsX = deepCopy(pntsX);
+            newNet.pntsY = deepCopy(pntsY);
+            newNet.pntsZ = deepCopy(pntsZ);
+            newNet.nx = deepCopy(nx);
+            newNet.ny = deepCopy(ny);
+            newNet.nz = deepCopy(nz);
+            newNet.xcent = deepCopy(xcent);
+            newNet.ycent = deepCopy(ycent);
+            newNet.zcent = deepCopy(zcent);
+            newNet.area = deepCopy(area);
+            if (appData != null)
+                newNet.appData = new HashMap(appData);
 
         } catch (Exception e) {
             // Shouldn't happen if this object implements Cloneable.
@@ -795,7 +792,7 @@ public class GeomNetwork implements GeomElement {
             double[] thisRow = pntsX[i];
             double[] thatRow = that.pntsX[i];
             for (int j = 0; j < thisRow.length; ++j) {
-                if (thisRow[j] != thatRow[i])
+                if (thisRow[j] != thatRow[j])
                     return false;
             }
         }
@@ -804,7 +801,7 @@ public class GeomNetwork implements GeomElement {
             double[] thisRow = pntsY[i];
             double[] thatRow = that.pntsY[i];
             for (int j = 0; j < thisRow.length; ++j) {
-                if (thisRow[j] != thatRow[i])
+                if (thisRow[j] != thatRow[j])
                     return false;
             }
         }
@@ -813,7 +810,7 @@ public class GeomNetwork implements GeomElement {
             double[] thisRow = pntsZ[i];
             double[] thatRow = that.pntsZ[i];
             for (int j = 0; j < thisRow.length; ++j) {
-                if (thisRow[j] != thatRow[i])
+                if (thisRow[j] != thatRow[j])
                     return false;
             }
         }
@@ -850,6 +847,16 @@ public class GeomNetwork implements GeomElement {
         long bits = Double.doubleToLongBits(value);
         int var_code = (int) (bits ^ (bits >>> 32));
         return var_code;
+    }
+
+    /**
+     * Returns a deep copy of a two dimensional array.
+     */
+    private static double[][] deepCopy(double[][] src) {
+        double[][] copy = new double[src.length][];
+        for (int i = 0; i < src.length; ++i)
+            copy[i] = src[i].clone();
+        return copy;
     }
 
     /**

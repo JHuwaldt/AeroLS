@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
@@ -119,6 +117,9 @@ public class ParamInput<Q extends Quantity> extends JPanel {
     public ParamInput(Param<Q> param) {
         _theParam = requireNonNull(param);
 
+        //  Make sure the parameter's units are one of the units in the unit menu.
+        useListedUnit(param);
+
         //  Create layout
         setLayout(new BorderLayout());
 
@@ -172,6 +173,24 @@ public class ParamInput<Q extends Quantity> extends JPanel {
             add(_unitLabel, BorderLayout.EAST);
         }
 
+        //  Record the (display rounded) value so that an unedited field is not treated as an edit.
+        setOldValue();
+    }
+
+    /**
+     * If the parameter has a list of units to choose from and its current unit is not in
+     * the list, convert the parameter to the first unit in the list so that the unit menu
+     * and the displayed value agree.
+     */
+    protected static <Q extends Quantity> void useListedUnit(Param<Q> param) {
+        Unit<Q>[] avail = param._availUnits;
+        if (avail == null || avail.length < 2)
+            return;
+        Unit<Q> cur = param.getUnit();
+        for (Unit<Q> u : avail)
+            if (u.equals(cur))
+                return;
+        param.changeUnits(avail[0]);
     }
 
     //-----------------------------------------------------------------------------
@@ -198,9 +217,11 @@ public class ParamInput<Q extends Quantity> extends JPanel {
 
         else {
             //  If the value has changed, reset the parameter.
-            if (newValue != _oldValue)
+            if (newValue != _oldValue) {
                 //  Value changed by user, so reset it.
                 _theParam.setValue(newValue);
+                _oldValue = newValue;
+            }
         }
 
     }
@@ -359,7 +380,9 @@ public class ParamInput<Q extends Quantity> extends JPanel {
                     ParamInput.this.resetText();
 
                 } catch (ConversionException e) {
-                    /* Can't happen if availUnits are good! */
+                    //  Shouldn't happen if the available units are compatible; revert the menu.
+                    e.printStackTrace();
+                    ParamInput.this.resetText();
                 }
             }
 

@@ -7,7 +7,7 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
  *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.aero.panelgeom;
 
@@ -309,7 +307,7 @@ public class GeomPanel implements java.io.Serializable, Cloneable {
         arr[0] = x1;
         arr[1] = x2;
         arr[2] = x3;
-        arr[4] = x4;
+        arr[3] = x4;
 
         return arr;
     }
@@ -326,7 +324,7 @@ public class GeomPanel implements java.io.Serializable, Cloneable {
         arr[0] = y1;
         arr[1] = y2;
         arr[2] = y3;
-        arr[4] = y4;
+        arr[3] = y4;
 
         return arr;
     }
@@ -343,7 +341,7 @@ public class GeomPanel implements java.io.Serializable, Cloneable {
         arr[0] = z1;
         arr[1] = z2;
         arr[2] = z3;
-        arr[4] = z4;
+        arr[3] = z4;
 
         return arr;
     }

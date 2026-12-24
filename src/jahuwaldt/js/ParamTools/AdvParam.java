@@ -7,23 +7,24 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.ParamTools;
 
+import javolution.xml.stream.XMLStreamException;
+import javolution.xml.XMLFormat;
 import jahuwaldt.js.param.Parameter;
 import jahuwaldt.util.HelpSystem;
 import java.net.URL;
+import javax.swing.Icon;
 import javax.measure.quantity.Quantity;
 import javax.measure.unit.Unit;
 
@@ -52,6 +53,12 @@ public class AdvParam<Q extends Quantity> extends Param<Q> {
      * this parameter (like in a ParamInput panel).
      */
     private URL _symbolURL = null;
+
+    /**
+     * Icon (such as a SymbolIcon) to use as a symbol in place of the text label when
+     * displaying this parameter. Takes precedence over the symbol image URL.
+     */
+    private transient Icon _symbolIcon = null;
 
     /**
      * URL to an image file to use for the "help/info" button when displaying this
@@ -162,6 +169,26 @@ public class AdvParam<Q extends Quantity> extends Param<Q> {
     }
 
     /**
+     * Method to return the icon (such as a SymbolIcon) to use in place of the string
+     * label of this parameter.
+     *
+     * @return Returns the symbol icon or <code>null</code> if one is not defined.
+     */
+    public final Icon getSymbolIcon() {
+        return _symbolIcon;
+    }
+
+    /**
+     * Set the icon (such as a SymbolIcon) to use in place of the string label of this
+     * parameter. It takes precedence over the symbol image URL.
+     *
+     * @param icon The symbol icon. Pass <code>null</code> for none.
+     */
+    public final void setSymbolIcon(Icon icon) {
+        _symbolIcon = icon;
+    }
+
+    /**
      * Set help information to this parameter. Help information is used by display/input
      * containers to provide the user access to user assistance information.
      *
@@ -253,4 +280,71 @@ public class AdvParam<Q extends Quantity> extends Param<Q> {
         return _desc;
     }
 
+    //-----------------------------------------------------------------------------
+    /**
+     * Holds the default XML representation for an AdvParam. This adds the symbol and help
+     * image URLs, the description, and the class of the parameter verifier (which must
+     * have a public no-argument constructor) to what is saved for a Param. The help system
+     * and symbol icon are not saved.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    protected static final XMLFormat<AdvParam> XML = new XMLFormat<AdvParam>(AdvParam.class) {
+
+        @Override
+        public AdvParam newInstance(Class<AdvParam> cls, InputElement xml) throws XMLStreamException {
+            return new AdvParam(Param.readLabel(xml), Param.readUnit(xml));
+        }
+
+        @Override
+        public void read(InputElement xml, AdvParam obj) throws XMLStreamException {
+            Param.readAttributes(xml, obj);
+            readAdvFields(xml, obj);
+            Param.readChildren(xml, obj);
+        }
+
+        @Override
+        public void write(AdvParam obj, OutputElement xml) throws XMLStreamException {
+            Param.writeAttributes(xml, obj);
+            writeAdvFields(xml, obj);
+            Param.writeChildren(xml, obj);
+        }
+    };
+
+    /**
+     * Write the fields that an AdvParam adds to a Param.
+     */
+    @SuppressWarnings("rawtypes")
+    static void writeAdvFields(XMLFormat.OutputElement xml, AdvParam obj) throws XMLStreamException {
+        if (obj._symbolURL != null)
+            xml.setAttribute("symbolURL", obj._symbolURL.toString());
+        if (obj._helpIconURL != null)
+            xml.setAttribute("helpIconURL", obj._helpIconURL.toString());
+        if (obj._desc != null)
+            xml.setAttribute("description", obj._desc);
+        if (obj._verifier != null)
+            xml.setAttribute("verifier", obj._verifier.getClass().getName());
+    }
+
+    /**
+     * Read the fields that an AdvParam adds to a Param.
+     */
+    @SuppressWarnings("rawtypes")
+    static void readAdvFields(XMLFormat.InputElement xml, AdvParam obj) throws XMLStreamException {
+        try {
+            String url = xml.getAttribute("symbolURL", (String)null);
+            if (url != null)
+                obj._symbolURL = new URL(url);
+            url = xml.getAttribute("helpIconURL", (String)null);
+            if (url != null)
+                obj._helpIconURL = new URL(url);
+            obj._desc = xml.getAttribute("description", (String)null);
+
+            String verifier = xml.getAttribute("verifier", (String)null);
+            if (verifier != null)
+                obj._verifier = (ParamVerifier)Class.forName(verifier).getConstructor().newInstance();
+
+        } catch (java.net.MalformedURLException | ReflectiveOperationException | RuntimeException e) {
+            throw new XMLStreamException("Could not read parameter " + obj.getLabel(), e);
+        }
+    }
 }

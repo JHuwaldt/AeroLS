@@ -1,23 +1,21 @@
 /*
  *   ChordVerifier - Verifies that chord lengths input are reasonable.
  *
- *   Copyright (C) 1998-2016, by Joseph A. Huwaldt.
+ *   Copyright (C) 1998-2026, by Joseph A. Huwaldt.
  *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.pmethods.winggeom;
 
@@ -32,7 +30,7 @@ import javax.swing.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: October 1, 1998
- * @version March 26, 2016
+ * @version December 15, 2026
  */
 @SuppressWarnings("serial")
 public class ChordVerifier implements ParamVerifier {
@@ -54,7 +52,7 @@ public class ChordVerifier implements ParamVerifier {
 
         if (outValue.getValue() < 0) {
             outValue = Parameter.valueOf(1, value.getUnit());
-            JOptionPane.showMessageDialog(root, "Chord length's must be non-zero positive numbers!",
+            JOptionPane.showMessageDialog(root, "Chord length's must not be negative!",
                     "Out of Range",
                     JOptionPane.ERROR_MESSAGE);
         }

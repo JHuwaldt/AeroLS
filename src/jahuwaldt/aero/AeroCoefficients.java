@@ -7,7 +7,7 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2.1 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -15,9 +15,7 @@
  *   Lesser General Public License for more details.
  *
  *   You should have received a copy of the GNU Lesser General Public License
- *   along with this program; if not, write to the Free Software
- *   Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *   Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.aero;
 
@@ -65,6 +63,11 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
     *  phi angles at de-serialization time.
     */
     private transient double[][] wind2body = new double[3][3];
+
+    //  With all flow angles zero, the transformation is the identity matrix.
+    {
+        calculateW2B();
+    }
     
 	/**
 	*  Creates an AeroCoefficients object with all the coefficients
@@ -168,9 +171,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 			return false;
 
         AeroCoefficients that = (AeroCoefficients)obj;
-        if (this.ref == null && that.ref != null)
-            return false;
-        else if (!this.ref.equals(that.ref))
+        if (this.ref == null ? that.ref != null : !this.ref.equals(that.ref))
             return false;
         if (this.CN != that.CN)
             return false;
@@ -226,6 +227,10 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 			// Now make a deep clone.
 			if (this.ref != null)
 			    result.ref = (AeroReference)ref.clone();
+
+			//  The transformation matrix must not be shared between the copies.
+			result.wind2body = new double[3][3];
+			result.calculateW2B();
 
 		} catch ( Exception e) {
 			// Should not happen if this object implements Cloneable.
@@ -336,7 +341,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 	*  Set the body axis rolling moment coefficient.  Non-dimensional
 	*  rolling moment coefficient is defined as:
 	*  Cl = RM/(qbar*Sref*bref)  where RM is the rolling moment,
-	*  (defined as positive right wing up), qbar is dynamic pressure,
+	*  (defined as positive right wing down), qbar is dynamic pressure,
 	*  Sref is the reference area, and bref is the reference
 	*  span length.
 	*
@@ -417,7 +422,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 	*  Get the body axis rolling moment coefficient.  Non-dimensional
 	*  rolling moment coefficient is defined as:
 	*  Cl = RM/(qbar*Sref*bref)  where RM is the rolling moment,
-	*  (defined as positive right wing up), qbar is dynamic pressure,
+	*  (defined as positive right wing down), qbar is dynamic pressure,
 	*  Sref is the reference area, and bref is the reference
 	*  span length.
 	*
@@ -621,7 +626,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 	    //  Calculate coefficients.
 		Cnb = Cn*wind2body[0][0] + Cl*wind2body[0][1] - CM*cref/bref*wind2body[0][2];
 		Clb = Cn*wind2body[1][0] + Cl*wind2body[1][1] - CM*cref/bref*wind2body[1][2];
-		CMb = Cn*bref/cref*wind2body[2][0] - Cl*bref/cref*wind2body[2][1] + CM*wind2body[2][2];
+		CMb = -Cn*bref/cref*wind2body[2][0] - Cl*bref/cref*wind2body[2][1] + CM*wind2body[2][2];
 	}
 
 	/**
@@ -756,7 +761,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 	*  Get the wind axis rolling moment coefficient.  Non-dimensional
 	*  rolling moment coefficient is defined as:
 	*  Cl = RM/(qbar*Sref*bref)  where RM is the rolling moment,
-	*  (defined as positive right wing up), qbar is dynamic pressure,
+	*  (defined as positive right wing down), qbar is dynamic pressure,
 	*  Sref is the reference area, and bref is the reference
 	*  span length.  Angle inputs are used to resolve
 	*  components from body axes to wind axes.
@@ -923,7 +928,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 	*  Get the stability axis rolling moment coefficient.  Non-dimensional
 	*  rolling moment coefficient is defined as:
 	*  Cl = RM/(qbar*Sref*bref)  where RM is the rolling moment,
-	*  (defined as positive right wing up), qbar is dynamic pressure,
+	*  (defined as positive right wing down), qbar is dynamic pressure,
 	*  Sref is the reference area, and bref is the reference
 	*  span length.  Angle inputs are used to resolve
 	*  components from body axes to stability axes.
@@ -961,7 +966,7 @@ public abstract class AeroCoefficients implements java.io.Serializable, Cloneabl
 		wind2body[1][0] = -sinA;
 		wind2body[1][1] = cosA*cosB;
 		wind2body[1][2] = cosA*sinB;
-		wind2body[2][0] = sinP*cosA;
+		wind2body[2][0] = -sinP*cosA;
 		wind2body[2][1] = -(sinP*sinA*cosB + cosP*sinB);
 		wind2body[2][2] = cosP*cosB - sinP*sinA*sinB;
 		

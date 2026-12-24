@@ -473,7 +473,7 @@ public class TableWindow extends JFrame {
                 for (int i = 0; i < length; ++i) {
                     // Create an instance of a plot window for each selected table.
                     Float64Table theTable = allTables.get(selection.get(i));
-                    TablePlotWindow plot = new TablePlotWindow(theTable);
+                    TablePlotWindow plot = new TablePlotWindow(theTable.getName().toString(), theTable);
                     AppUtilities.positionWindow(plot, plot.getWidth(), plot.getHeight());
                     plot.setVisible(true);
                     MDIApplication.addWindow(plot);

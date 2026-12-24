@@ -28,6 +28,7 @@ import java.awt.event.ActionEvent;
 import java.io.File;
 import java.net.URL;
 import java.util.List;
+import java.util.ResourceBundle;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
@@ -136,6 +137,9 @@ public class AeroLS extends MDIApplication {
     @SuppressWarnings("OverridableMethodCallInConstructor")
     public AeroLS() throws ParamException, NoSuchMethodException, Exception {
         super(APP_NAME);
+
+        //  The strings used by the plot windows.
+        setResourceBundle(ResourceBundle.getBundle("appStrings"));
 
 		// Set up the file name filter.
         ExtFilenameFilter fnFilter = new ExtFilenameFilter();

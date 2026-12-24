@@ -14,7 +14,7 @@
     <property name="application.jre" value="${dispName}.app/Contents/jre"/>
     <property name="jarbundler.jar" value="jarbundler/jarbundler-3.4.0-SNAPSHOT.jar"/>
     <property name="jre_name" value="universal-11.jre"/>
-    <property name="jre_src" location="../../MyJavaLib/universal_jre-main"/>
+    <property name="jre_src" location="../MyJavaLib/universal_jre-main"/>
     <tstamp>
         <format property="this_year" pattern="yyyy"/>
     </tstamp>
@@ -49,7 +49,7 @@
         <jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest" duplicate="preserve">
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
-            <fileset dir="${src}/" excludes="*/.java"/>
+            <fileset dir="${src}/" excludes="**/*.java"/>
             <!-- Merge library jars into final jar file -->
             <zipgroupfileset refid="lib.jars"/>
         </jar>
@@ -151,7 +151,7 @@
         <delete dir="${jars}"/>
         <delete dir="${basedir}/${dist}/${dispName}.app"/>
         <delete includeemptydirs="true">
-            <fileset dir="${basedir}/${dist}" includes="*.jar" />
+            <fileset dir="${basedir}/${dist}" includes="*.jar" erroronmissingdir="false" />
         </delete>
     </target>
 </project>

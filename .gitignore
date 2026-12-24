@@ -1,0 +1,16 @@
+# Subversion metadata from the old working copy
+.svn/
+
+# Build products
+/build/
+/bin/
+/bin-test/
+/jars/
+/dist/*
+
+# NetBeans per-user settings and build output
+/nbproject/private/
+/nbdist/
+
+# macOS
+.DS_Store

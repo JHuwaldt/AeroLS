@@ -33,6 +33,7 @@ import javax.measure.quantity.Length;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 /**
  * A thread that analyzes the specified geometry at the specified test
@@ -79,8 +80,7 @@ public class AnalysisThread extends Thread implements ParamNames {
 
         //  Check to make sure there is geometry to analyze.
         if (pdata.geometry.getNumberOfPanels() < 1) {
-            JOptionPane.showMessageDialog(null, "There is no geometry to analyze.", "No Geometry",
-                    JOptionPane.ERROR_MESSAGE);
+            showError(null, "There is no geometry to analyze.", "No Geometry");
             return;
         }
 
@@ -95,34 +95,47 @@ public class AnalysisThread extends Thread implements ParamNames {
             
             progBar.setProgress(1);
 
-            //  Display the results.
-            TableWindow resultsWindow = new TableWindow(pdata.modelName + " Results", tables);
-            resultsWindow.pack();
-
-            //  Position the window so that each new window can be seen.
-            AppUtilities.positionWindow(resultsWindow, resultsWindow.getWidth(), resultsWindow.getHeight());
-            
-            resultsWindow.setVisible(true);
-            MDIApplication.addWindow(resultsWindow);
+            //  Display the results. Swing components are only used on the event thread.
+            SwingUtilities.invokeLater(() -> showResults(tables));
             
         } catch (InterruptedException e) {
 			//	If the user cancels, just return.
             
         } catch (IllegalStateException e) {
-            JOptionPane.showMessageDialog(parentComp, e.getMessage(), "Analysis Error",
-                    JOptionPane.ERROR_MESSAGE);
+            showError(parentComp, e.getMessage(), "Analysis Error");
             
         } catch (Throwable e) {
             System.err.println("Error:  " + e);
             e.printStackTrace();
-            JOptionPane.showMessageDialog(parentComp, e.toString(), "Unknown Error",
-                    JOptionPane.ERROR_MESSAGE);
+            showError(parentComp, e.toString(), "Unknown Error");
         }
         
         progBar.setProgress(1);
         
         if (DEBUG)
             System.out.println("Analysis complete.");
+    }
+
+    private void showResults(FTableList tables) {
+        try {
+            TableWindow resultsWindow = new TableWindow(pdata.modelName + " Results", tables);
+            resultsWindow.pack();
+
+            //  Position the window so that each new window can be seen.
+            AppUtilities.positionWindow(resultsWindow, resultsWindow.getWidth(), resultsWindow.getHeight());
+
+            resultsWindow.setVisible(true);
+            MDIApplication.addWindow(resultsWindow);
+
+        } catch (NoSuchMethodException e) {
+            e.printStackTrace();
+            showError(parentComp, e.toString(), "Unknown Error");
+        }
+    }
+
+    private static void showError(Component parent, String message, String title) {
+        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(parent, message, title,
+                JOptionPane.ERROR_MESSAGE));
     }
 
     /**
@@ -154,6 +167,9 @@ public class AnalysisThread extends Thread implements ParamNames {
         AeroReference ref = new AeroReference(Sref, areaUnit, crefRU, brefRU,
                 XmrcRU, YmrcRU, ZmrcRU, SI.METER);
         ref.changeLengthUnits(lengthUnit);
+        if (!(SrefRU > 0 && crefRU > 0 && brefRU > 0))
+            throw new IllegalStateException(
+                    "The reference area, span and chord must be greater than zero.");
         if (DEBUG)
             System.out.println("Sref = " + SrefRU + ", cref = " + crefRU + ", bref = " + brefRU);
 
@@ -168,6 +184,9 @@ public class AnalysisThread extends Thread implements ParamNames {
 
         //	Generate the geometry related data that we need.
         double cp = pdata.pdb.get(CP).getValue();
+        if (!(cp > 0.25 && cp <= 1))
+            throw new IllegalStateException("The control point location (C.P.) must be "
+                    + "behind the quarter chord and no farther than the trailing edge.");
         VLGeometry geom = new VLGeometry(pdata.geometry, cp, true);
         if (progBar != null)
             progBar.setProgress(0.01F);

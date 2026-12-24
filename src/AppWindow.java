@@ -107,6 +107,12 @@ public class AppWindow extends JFrame implements ParamNames {
 	*/
 	private File fileRef;
 
+	/**
+	*  The file the current model was opened from or saved to, if any. It differs from
+	*  fileRef for imported files, which are never overwritten.
+	*/
+	private File sourceRef;
+
 
     /**
     *  Construct a new AeroLS application document window with the given title.
@@ -374,8 +380,8 @@ public class AppWindow extends JFrame implements ParamNames {
     public void handleOpen(ActionEvent event) {
         // Does this data already have a file name/path associated with it?
         String dir = null;
-        if (fileRef != null)
-            dir = fileRef.getParent();
+        if (sourceRef != null)
+            dir = sourceRef.getParent();
 
         File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, "Choose an input file", dir,
                 "", MDIApplication.getFilenameFilter());
@@ -416,7 +422,9 @@ public class AppWindow extends JFrame implements ParamNames {
             this.setTitle(fileName);
             data.modelName = fileName;
             data.geometry.setName(fileName);
-            fileRef = theFile;
+            sourceRef = theFile;
+            fileRef = saveTarget(theFile);
+            reloadLists();
 
             //  Change the geometry viewed by the view panels.
             for (int i = 0; i < 3; ++i)
@@ -470,16 +478,10 @@ public class AppWindow extends JFrame implements ParamNames {
 	public void handleSaveAs( ActionEvent event ) {
 
 		// Does this data already have a file name/path associated with it?
-        String fileName = "Untitled";
         String dir = null;
-        if (fileRef != null) {
-            dir = fileRef.getParent();
-            fileName = fileRef.getName();
-        }
-        int idx = fileName.lastIndexOf(".");
-        if (idx > 0)
-            fileName = fileName.substring(0, idx);
-        fileName += "." + EXTENSION;
+        if (sourceRef != null)
+            dir = sourceRef.getParent();
+        String fileName = saveName(sourceRef);
         
         //	Ask the user to select a file for saving.
         ExtFilenameFilter filter = new ExtFilenameFilter(EXTENSION, "AeroLS Analysis File");
@@ -496,36 +498,49 @@ public class AppWindow extends JFrame implements ParamNames {
                 return;
             }
 
-		    writeOutData(chosenFile);
-            fileRef = chosenFile;
+		    if (writeOutData(chosenFile))
+                fileRef = sourceRef = chosenFile;
 		}
 
 	}
 
 
 	/**
-	*  Method that saves the project's data to a disk file.
+	*  Return the file that "Save" may overwrite after opening the given file, or null
+	*  if the user must choose one: only our own files are overwritten.
 	*/
-	private void writeOutData(File theFile) {
+	static File saveTarget(File opened) {
+	    return "alsx".equals(FileUtils.getExtension(opened)) ? opened : null;
+	}
 
-        if (theFile != null) {
+	/**
+	*  Return the file name to suggest when saving a model that came from the given
+	*  file (which may be null).
+	*/
+	static String saveName(File source) {
+	    String name = source == null ? "Untitled" : FileUtils.getFileNameWithoutExtension(source);
+	    return name + EXTENSION;
+	}
 
-	        // Create an output stream to the file.
-			try (OutputStream out = new FileOutputStream(theFile)) {
+	/**
+	*  Method that saves the project's data to a disk file.
+	*
+	*  @return true if the file was written.
+	*/
+	private boolean writeOutData(File theFile) {
 
-		        //	Convert the project data to XML and write it out to the output stream.
-		        XMLInterface.outputToXML(out, data);
+		try {
+	        //	Convert the project data to XML and write it out to the file.
+	        SafeWrite.write(theFile, out -> XMLInterface.outputToXML(out, data));
 
-				// Change the name of this guiApp's windows to match the new file name.
-		        String fileName = theFile.getName();
-				fileName = fileName.substring(0, fileName.lastIndexOf("."));
-				this.setTitle(fileName);
-				MDIApplication.windowTitleChanged(this);
+			// Change the name of this guiApp's windows to match the new file name.
+			this.setTitle(FileUtils.getFileNameWithoutExtension(theFile));
+			return true;
 
-			} catch( IOException e ) {
-				JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error", JOptionPane.ERROR_MESSAGE );
-			}
-        }
+		} catch( IOException e ) {
+			JOptionPane.showMessageDialog( this, e.getMessage(), "I/O Error", JOptionPane.ERROR_MESSAGE );
+			return false;
+		}
 
 	}
 
@@ -598,11 +613,11 @@ public class AppWindow extends JFrame implements ParamNames {
 
                     //  The user confirmed the delete operation.
 
-                    //  Update the on-screen components list.
-                    compListModel.removeComponent(idx);
-
                     //  Remove the component from the geometry list.
                     data.geometry.remove(idx);
+
+                    //  Update the on-screen components list.
+                    compListModel.removeComponent(idx);
                 }
             }
 	    }
@@ -682,8 +697,9 @@ public class AppWindow extends JFrame implements ParamNames {
 	*/
 	private void handleDelSegment() {
 
-	    if (!data.geometry.isEmpty()) {
-            int idx = compList.getSelectedIndex();
+	    int selected = compList.getSelectedIndex();
+	    if (selected > -1 && selected < data.geometry.size()) {
+            int idx = selected;
             GeomComponent comp = (GeomComponent)data.geometry.get(idx);
 
             if (!comp.isEmpty()) {
@@ -743,6 +759,8 @@ public class AppWindow extends JFrame implements ParamNames {
 	*/
 	private void handleZoomIn() {
         int denom = views[0].getScale();
+        if (denom <= 1)
+            return;     //  Full size is the largest scale.
 
         int p10 = (int)(Math.log10(denom)+.1);
         int value = (int)((double)denom/MathTools.pow10(p10));
@@ -801,6 +819,18 @@ public class AppWindow extends JFrame implements ParamNames {
 
 
     /**
+    *  Rebuild the component and segment lists after the model has been replaced.
+    */
+    private void reloadLists() {
+        compList.clearSelection();
+        compListModel = new ComponentListModel();
+        compList.setModel(compListModel);
+        segListModel.setData(null);
+        if (!data.geometry.isEmpty())
+            compList.setSelectedIndex(0);
+    }
+
+    /**
     *  Method that creates a panel containing a list of
     *  the component objects in this model.
     */
@@ -852,6 +882,8 @@ public class AppWindow extends JFrame implements ParamNames {
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
                     int index = compList.locationToIndex(e.getPoint());
+                    if (index < 0)
+                        return;
 
                     //  Ask the user for a new component name.
                     GeomElement comp = (GeomElement)data.geometry.get(index);
@@ -913,7 +945,7 @@ public class AppWindow extends JFrame implements ParamNames {
 
                     //  Ask the user for a new segment name.
                     java.util.List comp = segListModel.getData();
-                    if (comp != null) {
+                    if (comp != null && index > -1) {
                         GeomElement seg = (GeomElement)comp.get(index);
                         String name = seg.getName();
 	                    name = JOptionPane.showInputDialog(AppWindow.this, "Rename segment \""
@@ -972,7 +1004,7 @@ public class AppWindow extends JFrame implements ParamNames {
 
         /**
         *  Removes the specified component from the component
-        *  list.  This should only be called just before
+        *  list.  This should only be called just after
         *  a component is removed from the geometry list.
         */
         public void removeComponent(int idx) {

@@ -69,6 +69,7 @@ public class GGPReader implements ParamNames {
 
         //  Create a new project data container.
         ProjectData pdata = new ProjectData(pdb);
+        pdata.resetReferencePoint();
 
 	    //  Create a GGP geometry reader object.
         //	Make use of a GGP reader that is part of the jahuwaldt.aero.panelgeom package.

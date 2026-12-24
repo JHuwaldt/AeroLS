@@ -32,6 +32,7 @@ import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.List;
 import javax.measure.quantity.Angle;
 import javax.measure.unit.NonSI;
 import javax.swing.*;
@@ -221,18 +222,26 @@ public class TestConditionsDialog extends EscapeJDialog {
      */
     private void handleDone() {
 
+        //  Accept a value that is still being typed.
+        if (table.isEditing() && table.getEditorComponent() != null)
+            table.getCellEditor().stopCellEditing();
+
         //  Create new arrays of breakpoints.
         int numLists = BPlists.length;
+        double[][] breakpoints = new double[numLists][];
         for (int j = 0; j < numLists; ++j) {
-
-            int length = BPlists[j].size();
-            double[] bp = new double[length];
-            for (int i = 0; i < length; ++i)
-                bp[i] = ((Double) BPlists[j].get(i));
-
-            //  Update the project data test conditions.
-            pdata.testConditions.put(pdata.indepNames[j], bp);
+            breakpoints[j] = breakpoints(BPlists[j]);
+            if (breakpoints[j].length == 0) {
+                JOptionPane.showMessageDialog(this,
+                        "Enter at least one value for " + pdata.indepNames[j] + ".",
+                        "Input Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
         }
+
+        //  Update the project data test conditions.
+        for (int j = 0; j < numLists; ++j)
+            pdata.testConditions.put(pdata.indepNames[j], breakpoints[j]);
 
         //  Extract the angle of sideslip.
         pdata.beta = betaInput.get().doubleValue(NonSI.DEGREE_ANGLE);
@@ -241,6 +250,13 @@ public class TestConditionsDialog extends EscapeJDialog {
         setVisible(false);
         dispose();
 
+    }
+
+    /**
+     * Return the entered values as table breakpoints: increasing, without repeats.
+     */
+    static double[] breakpoints(List<?> values) {
+        return values.stream().mapToDouble(v -> (Double) v).sorted().distinct().toArray();
     }
 
     /**
@@ -314,10 +330,13 @@ public class TestConditionsDialog extends EscapeJDialog {
                 else
                     data = Double.valueOf((String) value);
 
+                if (data.isNaN() || data.isInfinite())
+                    throw new NumberFormatException("Not a number.");
+
                 if (col == machColumn) {
-                    if (data >= 1) {
+                    if (data >= 1 || data < 0) {
                         JOptionPane.showMessageDialog(TestConditionsDialog.this,
-                                "Mach number must be subsonic!", "Input Error",
+                                "Mach number must be subsonic (0 to less than 1)!", "Input Error",
                                 JOptionPane.ERROR_MESSAGE);
                         return;
                     }
@@ -349,7 +368,7 @@ public class TestConditionsDialog extends EscapeJDialog {
             int row = table.getSelectedRow();
             int col = table.getSelectedColumn();
 
-            if (row > -1 && col > -1) {
+            if (row > -1 && col > -1 && row < BPlists[col].size()) {
                 BPlists[col].remove(row);
 
                 fireTableDataChanged();
@@ -365,7 +384,8 @@ public class TestConditionsDialog extends EscapeJDialog {
             int col = table.getSelectedColumn();
 
             if (row > -1 && col > -1) {
-                BPlists[col].add(row, 0);
+                row = Math.min(row, BPlists[col].size());
+                BPlists[col].add(row, 0.0);
 
                 fireTableDataChanged();
 

@@ -326,7 +326,12 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
     */
 	private void createSegmentAndClose() {
 
-        if (inputsAvailable(pdb)) {
+        if (inputsAvailable(pdb) && !validPanelCounts(pdb)) {
+            JOptionPane.showMessageDialog( this,
+                    "The numbers of rows and columns of panels must be whole numbers, 1 or more.",
+                    "Panel Distribution", JOptionPane.WARNING_MESSAGE );
+
+        } else if (inputsAvailable(pdb)) {
 
             //  Extract the name of the segment.
             String name = nameTField.getText();
@@ -378,6 +383,18 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
         return result;
     }
     
+    /**
+    *  Return true if there is at least one panel in each direction.
+    */
+    static boolean validPanelCounts(ParamDatabase pdb) {
+        for (String name : new String[] {ROWS, COLUMNS}) {
+            double count = pdb.get(name).getValue();
+            if (!(count >= 1) || count != Math.rint(count))
+                return false;
+        }
+        return true;
+    }
+
     /**
     *  Method that creates a new wing segment using the user
     *  input geometry information.

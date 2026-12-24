@@ -116,6 +116,17 @@ public class ProjectData implements ParamNames {
     }
 
     /**
+     * Put the moment reference point at the origin and the panel control points at 3/4
+     * chord. Used when importing files that don't give them, so that the values of the
+     * previous model aren't kept.
+     */
+    void resetReferencePoint() {
+        for (String name : new String[] {XMRC, YMRC, ZMRC})
+            pdb.get(name).setValue(0);
+        pdb.get(CP).setValue(0.75);
+    }
+
+    /**
      * Method that defines all the parameters used by this program and places
      * them in a parameter database with unique (and hopefully descriptive)
      * names.

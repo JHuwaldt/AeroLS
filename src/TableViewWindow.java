@@ -33,7 +33,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.WindowEvent;
 import java.awt.Font;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.DecimalFormat;
@@ -241,7 +240,7 @@ public class TableViewWindow extends JFrame {
         int idx = fileName.lastIndexOf(".");
         if (idx > 0)
             fileName = fileName.substring(0, idx);
-        fileName += "." + EXTENSION;
+        fileName += EXTENSION;
         
         //	Ask the user to select a file for saving.
         ExtFilenameFilter filter = new ExtFilenameFilter(EXTENSION, "Comma-Separated-Value table file");
@@ -275,8 +274,8 @@ public class TableViewWindow extends JFrame {
 			db.addNote(buffer.toString());
 			
 			//	Write out the file.
-			try (FileOutputStream os = new FileOutputStream(chosenFile)) {
-				writer.write(os, db );
+			try {
+				SafeWrite.write(chosenFile, os -> writer.write(os, db));
                 
 			} catch (IOException e) {
 				JOptionPane.showMessageDialog( this, e.toString(), "I/O Error",
@@ -354,7 +353,7 @@ public class TableViewWindow extends JFrame {
             	if (col == numDims) {
                     //  We are dealing with the dependent value.
         	    
-        		    float value = nfd.parse((String)aValue).floatValue();
+        		    double value = nfd.parse((String)aValue).doubleValue();
         		    
             	    //  Determine position in the table.
             	    pos = tablePosition(row, numDims, pos);
@@ -365,7 +364,7 @@ public class TableViewWindow extends JFrame {
             	} else {
             	    //  We are dealing with one of the independents.
 
-        		    float value = nfi.parse((String)aValue).floatValue();
+        		    double value = nfi.parse((String)aValue).doubleValue();
         		    
                     //  Determine position in the table.
             	    int idx = indepPosition(row, col);

@@ -71,6 +71,7 @@ public class VL0Reader implements ParamNames {
 
 	    //  Create a new project data container.
 	    ProjectData pdata = new ProjectData(pdb);
+	    pdata.resetReferencePoint();
 	    
         //  Create a component to hold the networks from the VL0 file.
 	    GeomComponent comp = new GeomComponent("VL0 Geometry");
@@ -86,38 +87,36 @@ public class VL0Reader implements ParamNames {
 		    //  Begin parsing lines.
 
 		    //  1st Line
-	        DecimalFormat nf = (DecimalFormat)NumberFormat.getInstance();
-	    	String data = reader.readLine();
-		    ParsePosition position = new ParsePosition(0);
+            Fields fields = new Fields(reader);
 
 		    //  Parse out the reference area.
-            double value = parseDouble(data, position, nf);
+            double value = fields.number();
             Param param = pdb.get(SREF);
             param.setUnit(areaUnit);
             param.setValue(value);
             
             //  Parse out the reference chord length.
-            value = parseDouble(data, position, nf);
+            value = fields.number();
             param = pdb.get(CREF);
             param.setUnit(lengthUnit);
             param.setValue(value);
             
             //  Parse out (and discard) the X location of the leading edge of cref.
-            parseDouble(data, position, nf);
+            fields.number();
             
             //  Parse out the reference span length.
-            value = parseDouble(data, position, nf);
+            value = fields.number();
             param = pdb.get(BREF);
             param.setUnit(lengthUnit);
             param.setValue(value);
             
             //  Parse out the location of the panel control point.
-            value = parseDouble(data, position, nf);
+            value = fields.number();
             param = pdb.get(CP);
             param.setValue(value);
             
             //  Parse out the number of trapezoids used.
-            int ntrap = parseInt(data, position, nf);
+            int ntrap = fields.count();
 
             if (DEBUG)
                 System.out.println("" + pdb.get(SREF).getValue() + " " + pdb.get(CREF).getValue() +
@@ -128,32 +127,31 @@ public class VL0Reader implements ParamNames {
             //  Loop over all the trapezoids to be read in.
             for (int i=0; i < ntrap; ++i) {
                 //  Read in 1st line of trapezoid data.
-	    	    data = reader.readLine();
-		        position.setIndex(0);
+	    	    fields = new Fields(reader);
 
 		        //  Parse out the trapezoid span.
-                double BT = parseDouble(data, position, nf);
+                double BT = fields.number();
             
 		        //  Parse out the trapezoid root chord.
-                double CR = parseDouble(data, position, nf);
+                double CR = fields.number();
 
 		        //  Parse out the trapezoid tip chord.
-                double CT = parseDouble(data, position, nf);
+                double CT = fields.number();
 
 		        //  Parse out the trapezoid leading edge sweep.
-                double sweepLE = parseDouble(data, position, nf);
+                double sweepLE = fields.number();
 
 		        //  Parse out the trapezoid dihedral.
-                double dihed = parseDouble(data, position, nf);
+                double dihed = fields.number();
 
 		        //  Parse out the X location of the root chord LE.
-                double x0 = parseDouble(data, position, nf);
+                double x0 = fields.number();
 
 		        //  Parse out the Y location of the root chord LE.
-                double y0 = parseDouble(data, position, nf);
+                double y0 = fields.number();
 
 		        //  Parse out the Z location of the root chord LE.
-                double z0 = parseDouble(data, position, nf);
+                double z0 = fields.number();
                 
                 //  Convert all the geometry to reference units from the input units.
                 UnitConverter conv = lengthUnit.getConverterTo(SI.METER);
@@ -165,15 +163,14 @@ public class VL0Reader implements ParamNames {
                 z0 = conv.convert(z0);
                 
                 //  Read in 2nd line of trapezoid data.
- 	    	    data = reader.readLine();
-		        position.setIndex(0);
+ 	    	    fields = new Fields(reader);
 
 		        //  Parse out the number of panels in the chordwise direction.
-                int nc = parseInt(data, position, nf);
+                int nc = fields.count();
 
 		        //  Parse out the number of panels in the spanwise direction.
                 //  The number of chordwise strips
-                int nb = parseInt(data, position, nf);
+                int nb = fields.count();
 
                 if (DEBUG) {
                     System.out.println("" + BT + " " + CR + " " + CT + " " + sweepLE +
@@ -187,20 +184,18 @@ public class VL0Reader implements ParamNames {
                 double[] bdist = new double[nb+1];
                 
                 //  Read in the % trapezoid chord of the lines separating the panels.
-                data = reader.readLine();
-                position.setIndex(0);
+                fields = new Fields(reader);
 		        for (int j=0; j <= nc; ++j) {
-                    value = parseDouble(data, position, nf);
+                    value = fields.number();
                     cdist[j] = value;
                     if (DEBUG)  System.out.print("" + value + " ");
 		        }
 		        if (DEBUG)  System.out.println();
 
                 //  Read in the % trapezoid span of the lines separating the panels.
-                data = reader.readLine();
-                position.setIndex(0);
+                fields = new Fields(reader);
 		        for (int j=0; j <= nb; ++j) {
-                    value = parseDouble(data, position, nf);
+                    value = fields.number();
                     bdist[j] = value;
                     if (DEBUG)  System.out.print("" + value + " ");
 		        }
@@ -226,37 +221,38 @@ public class VL0Reader implements ParamNames {
 
 
     /**
-    *  Method that parses a double from the specified string at the specified position.
+    *  The numbers on one line of the file, separated by any amount of white space or by
+    *  commas. The decimal separator is always ".".
     */
-    private static double parseDouble(String data, ParsePosition position, NumberFormat nf)
-                                throws ParseException {
-        int oldPos = position.getIndex();
-        Number num = nf.parse(data, position);
-        if (num == null) throw new ParseException("Null value returned for number in parseDouble().", oldPos);
+    private static final class Fields {
+        private final String[] values;
+        private int next = 0;
 
-        double value = num.doubleValue();
+        /** Read the next line of the file. */
+        Fields(LineNumberReader reader) throws IOException, ParseException {
+            String line = reader.readLine();
+            if (line == null)
+                throw new ParseException("Unexpected end of file.", 0);
+            values = line.trim().split("[\\s,]+");
+        }
 
-        //  Skip the trailing space.
-        position.setIndex(position.getIndex()+1);
+        double number() throws ParseException {
+            if (next >= values.length || values[next].isEmpty())
+                throw new ParseException("A value is missing.", next);
+            try {
+                return Double.parseDouble(values[next++]);
+            } catch (NumberFormatException e) {
+                throw new ParseException("Not a number: " + values[next - 1], next - 1);
+            }
+        }
 
-        return value;
-    }
-    
-    /**
-    *  Method that parses an integer from the specified string at the specified position.
-    */
-    private static int parseInt(String data, ParsePosition position, NumberFormat nf)
-                                throws ParseException {
-        int oldPos = position.getIndex();
-        Number num = nf.parse(data, position);
-        if (num == null) throw new ParseException("Null value returned for number in parseInt().", oldPos);
-
-        int value = num.intValue();
-
-        //  Skip the trailing space.
-        position.setIndex(position.getIndex()+1);
-
-        return value;
+        /** A number of panels, which must be at least 1. */
+        int count() throws ParseException {
+            double value = number();
+            if (value < 1 || value != Math.rint(value))
+                throw new ParseException("Invalid count: " + value, next - 1);
+            return (int)value;
+        }
     }
 
 

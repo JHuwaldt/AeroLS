@@ -33,7 +33,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.List;
 import javax.swing.*;
@@ -248,6 +247,7 @@ public class TableWindow extends JFrame {
                 String canNotWrite2File = "<html>Can not write to the selected file.<br>Make sure it is not locked or in use by another program.</html>";
                 JOptionPane.showMessageDialog(TableWindow.this,
                         canNotWrite2File, "I/O Error", JOptionPane.ERROR_MESSAGE);
+                return null;
             }
         }
         
@@ -348,19 +348,11 @@ public class TableWindow extends JFrame {
         // Copy over the notes.
         theTables.addAllNotes(allTables.getAllNotes());
 
-        FileOutputStream os = null;
         try {
             // Write out the selected tables to formatted table file.
-            os = new FileOutputStream(theFile);
-            treader.write(os, theTables);
-            os.close();
+            SafeWrite.write(theFile, os -> treader.write(os, theTables));
 
         } catch (IOException e) {
-            if (os != null)
-                try {
-                    os.close();
-                } catch (IOException ex) { }
-            theFile.delete();
             JOptionPane.showMessageDialog(this, e.getMessage(), "I/O Error",
                     JOptionPane.ERROR_MESSAGE);
         }

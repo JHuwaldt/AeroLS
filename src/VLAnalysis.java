@@ -576,8 +576,8 @@ public class VLAnalysis {
 		//  Vinf/|Vinf| = (Ui + Vj + Wk)/|Vinf|.
 		double calpha = Math.cos(alpha);
 		double UoVinf = calpha*Math.cos(beta);
-		double VoVinf = -calpha*Math.sin(beta);
-		double WoVinf = Math.sin(alpha);
+		double VoVinf = -Math.sin(beta);
+		double WoVinf = Math.sin(alpha)*Math.cos(beta);
 		
 		//	Loop over all the panels in the model.
 		int numPanels = alphaN.length;
@@ -617,8 +617,8 @@ public class VLAnalysis {
 		//  d(Vinf/|Vinf|)/da = (dU/dai + dV/daj + dW/dak)/|Vinf|.
 		double salpha = Math.sin(alpha);
 		double dUdaoVinf = -salpha*Math.cos(beta);
-		double dVdaoVinf = salpha*Math.sin(beta);
-		double dWdaoVinf = Math.cos(alpha);
+		double dVdaoVinf = 0;
+		double dWdaoVinf = Math.cos(alpha)*Math.cos(beta);
 		
 		//	Loop over all the panels in the model.
 		int numPanels = daNda.length;
@@ -657,8 +657,8 @@ public class VLAnalysis {
 		//  d(Vinf/|Vinf|)/db = (dU/dbi + dV/dbj + dW/dbk)/|Vinf|.
 		double calpha = Math.cos(alpha);
 		double dUdboVinf = -calpha*Math.sin(beta);
-		double dVdboVinf = -calpha*Math.cos(beta);
-//		double dWdboVinf = 0;
+		double dVdboVinf = -Math.cos(beta);
+		double dWdboVinf = -Math.sin(alpha)*Math.sin(beta);
 		
 		//	Loop over all the panels in the model.
 		int numPanels = daNdb.length;
@@ -667,10 +667,10 @@ public class VLAnalysis {
 			//	Get the normal vector of this panel.
 			double nx = geom.getNormalX(i);
 			double ny = geom.getNormalY(i);
-//			double nz = geom.getNormalZ(i);
+			double nz = geom.getNormalZ(i);
 			
 			//	Compute d(Vinf/|Vinf|)/db dot n[i].
-			daNdb[i] = dUdboVinf*nx + dVdboVinf*ny + 0;
+			daNdb[i] = dUdboVinf*nx + dVdboVinf*ny + dWdboVinf*nz;
 		}
 		
 		return daNdb;

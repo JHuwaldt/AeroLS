@@ -85,4 +85,18 @@ class SolverTest {
         //  Closer to the bound vortex, less circulation is needed to turn the flow.
         assertTrue(value(TestSupport.analyze(data), "CLalpha") < 0.95 * threeQuarters);
     }
+
+    /**
+     * The free stream is (cos a cos b, -sin b, sin a cos b), as in AeroCoefficients, so the
+     * flow normal to a flat wing, and its normal force, vary with cos b.
+     */
+    @Test
+    void normalForceOfAFlatWingVariesWithCosineOfSideslip() throws Exception {
+        ProjectData data = Wings.project(6, 6, 1, new Wings.Panel());
+        data.testConditions.put("AOA", new double[] {5});
+        double straight = value(TestSupport.analyze(data), "CN");
+        data.beta = 10;
+        assertEquals(straight * Math.cos(Math.toRadians(10)), value(TestSupport.analyze(data), "CN"),
+                1e-9);
+    }
 }

@@ -697,14 +697,14 @@ public class VLAnalysis {
 		int numPanels = daNdq.length;
 		for (int i=0; i < numPanels; ++i) {
 
-		    //  Get the X location of the 1/4 MGC for this panel.
-			double xmgc4 = geom.getMGCQuarterChordX(i);
+		    //  Get the X location of the control point of this panel.
+			double xp = geom.getXp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dq = (dU/dqi + dV/dqj + dW/dqk)/|Vinf|.
 //		    double dUdqoVinf = 0;
 //		    double dVdqoVinf = 0;
-		    double dWdqoVinf = 2.0/cref*(xmgc4 - xcg);
+		    double dWdqoVinf = 2.0/cref*(xp - xcg);
 		    
 			//	Get the Z component of the normal vector of this panel.
 			double nz = geom.getNormalZ(i);
@@ -738,14 +738,14 @@ public class VLAnalysis {
 		int numPanels = daNdr.length;
 		for (int i=0; i < numPanels; ++i) {
 
-		    //  Get the location of the 1/4 MGC for this panel.
-			double xmgc4 = geom.getMGCQuarterChordX(i);
-			double ymgc4 = geom.getMGCQuarterChordY(i);
+		    //  Get the location of the control point of this panel.
+			double xp = geom.getXp(i);
+			double yp = geom.getYp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dr = (dU/dri + dV/drj + dW/drk)/|Vinf|.
-		    double dUdroVinf = -2/bref*(ymgc4 - ycg);
-		    double dVdroVinf = 2/bref*(xmgc4 - xcg);
+		    double dUdroVinf = -2/bref*(yp - ycg);
+		    double dVdroVinf = 2/bref*(xp - xcg);
 //		    double dWdroVinf = 0;
 		    
 			//	Get the normal vector of this panel.
@@ -781,15 +781,15 @@ public class VLAnalysis {
 		int numPanels = daNdp.length;
 		for (int i=0; i < numPanels; ++i) {
 
-		    //  Get the location of the 1/4 MGC for this panel.
-			double ymgc4 = geom.getMGCQuarterChordY(i);
-			double zmgc4 = geom.getMGCQuarterChordZ(i);
+		    //  Get the location of the control point of this panel.
+			double yp = geom.getYp(i);
+			double zp = geom.getZp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dp = (dU/dpi + dV/dpj + dW/dpk)/|Vinf|.
 //		    double dUdpoVinf = 0;
-		    double dVdpoVinf = -2/bref*(zmgc4 - zcg);
-		    double dWdpoVinf = 2/bref*(ymgc4 - ycg);
+		    double dVdpoVinf = -2/bref*(zp - zcg);
+		    double dWdpoVinf = 2/bref*(yp - ycg);
 		    
 			//	Get the the normal vector of this panel.
 			double ny = geom.getNormalY(i);

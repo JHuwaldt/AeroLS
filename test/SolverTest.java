@@ -99,4 +99,18 @@ class SolverTest {
         assertEquals(straight * Math.cos(Math.toRadians(10)), value(TestSupport.analyze(data), "CN"),
                 1e-9);
     }
+
+    /**
+     * With one row of panels and the reference at the quarter chord, a unit pitch rate gives
+     * the same flow through the control points (at 3/4 chord) as a unit angle of attack.
+     */
+    @Test
+    void pitchRateActsAtTheControlPoint() throws Exception {
+        Wings.Panel panel = new Wings.Panel();
+        panel.rows = 1;
+        ProjectData data = Wings.project(6, 6, 1, panel);
+        Wings.momentReference(data, 0.25, 0, 0);
+        Map<String, double[]> tables = TestSupport.analyze(data);
+        assertEquals(value(tables, "CLalpha"), value(tables, "CLq"), 1e-9);
+    }
 }

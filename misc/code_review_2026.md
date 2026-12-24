@@ -40,7 +40,11 @@
 - Table views show at most 4 decimals, so small derivatives appear as zero.
 - Unused classes in the bundled library could be removed.
 
-## Open: in jahuwaldt-java-lib (needs approval)
+## Fixed: in the bundled library
 
-- `LinAlg.gesl`, transpose branch: the loop bound `kb < nm1` should be `kb <= nm1`.
-- `LinAlg.gefa` reports success for a zero pivot in column 0.
+- `LinAlg.gesl`, transpose branch: the last row swap and elimination were skipped.
+- `LinAlg.gefa` reported success for a zero pivot in column 0. It now returns the column
+  number counting from 1, so 0 always means success.
+
+Tests are in `test/LinAlgTest.java`. The solver only uses the non-transposed solve, so
+results are unchanged.

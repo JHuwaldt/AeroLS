@@ -31,7 +31,7 @@ package jahuwaldt.tools.math;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  April 23, 2002
-*  @version  April 3, 2014
+*  @version  December 24, 2026
 */
 public final class LinAlg {
 
@@ -496,8 +496,8 @@ public final class LinAlg {
 	*  @param  n     The order of the matrix a.
 	*  @param  ipvt  On output, an integer vector of pivot indices:  ipvt[n].
 	*  @return A return value of 0 indicates a normal value.  A value "k"
-	*          is returned if u[k][k] == 0.0.  This is not an error condition
-	*          for this subroutine, but it does indicate that gesl or gedi will
+	*          (counting from 1) is returned if u[k-1][k-1] == 0.0.  This is
+	*          not an error condition for this subroutine, but it does indicate that gesl or gedi will
 	*          divide by zero if called.  Use rcond in geco for reliable indication
 	*          of singularity.
 	*/
@@ -547,14 +547,14 @@ public final class LinAlg {
 						axpy(n-kp1, t, col_k, kp1, 1, col_j, kp1, 1);
 					}
 				} else {
-					info = k;
+					info = k + 1;
 				}
 			}
 		}
 
 		--n;
 		ipvt[n] = n;
-		if (a[n][n] == 0) info = n;
+		if (a[n][n] == 0) info = n + 1;
 
 		return info;
 	}
@@ -586,8 +586,8 @@ public final class LinAlg {
 	*  @param  n     The order of the matrix a.
 	*  @param  ipvt  On output, an integer vector of pivot indices:  ipvt[n].
 	*  @return A return value of 0 indicates a normal value.  A value "k"
-	*          is returned if u[k][k] == 0.0.  This is not an error condition
-	*          for this subroutine, but it does indicate that gesl or gedi will
+	*          (counting from 1) is returned if u[k-1][k-1] == 0.0.  This is
+	*          not an error condition for this subroutine, but it does indicate that gesl or gedi will
 	*          divide by zero if called.  Use rcond in geco for reliable indication
 	*          of singularity.
 	*/
@@ -637,14 +637,14 @@ public final class LinAlg {
 						axpy(n-kp1, t, col_k, kp1, 1, col_j, kp1, 1);
 					}
 				} else {
-					info = k;
+					info = k + 1;
 				}
 			}
 		}
 
 		--n;
 		ipvt[n] = n;
-		if (a[n][n] == 0) info = n;
+		if (a[n][n] == 0) info = n + 1;
 
 		return info;
 	}
@@ -682,7 +682,7 @@ public final class LinAlg {
 	*          but it is often caused by improper arguments or improper
 	*          setting of lda .  It will not occur if the subroutines are
 	*          called correctly and if geco has set rcond > 0.0
-	*          or gefa has returned a value > 0.
+	*          or gefa has returned 0.
 	*/
 	public static void gesl( double a[][], int lda, int n, int ipvt[], double b[], int job)  {
 		double t;
@@ -727,7 +727,7 @@ public final class LinAlg {
 			// Now solve trans(L)*x = y
 
 			if (nm1 >= 1) {
-				for (kb = 1; kb < nm1; kb++) {
+				for (kb = 1; kb <= nm1; kb++) {
 					k = n - (kb+1);
 					kp1 = k + 1;
 					b[k] += dot(n-kp1, a[k], kp1, 1, b, kp1, 1);
@@ -775,7 +775,7 @@ public final class LinAlg {
 	 *          but it is often caused by improper arguments or improper
 	 *          setting of lda .  It will not occur if the subroutines are
 	 *          called correctly and if geco has set rcond > 0.0
-	 *          or gefa has returned a value > 0.
+	 *          or gefa has returned 0.
 	 */
 	public static void gesl( float a[][], int lda, int n, int ipvt[], float b[], int job)  {
 		float t;
@@ -820,7 +820,7 @@ public final class LinAlg {
 			// Now solve trans(L)*x = y
 
 			if (nm1 >= 1) {
-				for (kb = 1; kb < nm1; kb++) {
+				for (kb = 1; kb <= nm1; kb++) {
 					k = n - (kb+1);
 					kp1 = k + 1;
 					b[k] += dot(n-kp1, a[k], kp1, 1, b, kp1, 1);

@@ -4,19 +4,17 @@
 *  Copyright (C) 2002-2024, Joseph A. Huwaldt
 *
 *  This program is free software; you can redistribute it and/or
-*  modify it under the terms of the GNU General Public License
-*  as published by the Free Software Foundation; either version 2
-*  of the License, or (at your option) any later version.
-*  
+*  modify it under the terms of the GNU General Public
+*  License as published by the Free Software Foundation; either
+*  version 3 of the License, or (at your option) any later version.
+*
 *  This program is distributed in the hope that it will be useful,
 *  but WITHOUT ANY WARRANTY; without even the implied warranty of
 *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 *  GNU General Public License for more details.
 *
 *  You should have received a copy of the GNU General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/gpl.html
+*  along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 import jahuwaldt.io.ExtFilenameFilter;
@@ -47,9 +45,9 @@ public class AeroLS extends MDIApplication {
 
 	// Some strings of information about this program.
 	private static final String APP_NAME = "AeroLS Lifting Surface Aero";	//	Application/Applet Title or Name.
-	private static final String	APP_VERSION = "1.2.2c";						//	Version string.
+	private static final String	APP_VERSION = "1.3.0";						//	Version string.
 	private static final String AUTHOR = "Joseph A. Huwaldt";			//	Author string.
-	private static final String MOD_DATE = "November 26, 2026";			//	Modification date string.
+	private static final String MOD_DATE = "December 24, 2026";			//	Modification date string.
 	private static final String CW_YEAR = "2002-2026";					//	Copywrite year.
 
 	// Definition of this application's menus.
@@ -212,8 +210,8 @@ public class AeroLS extends MDIApplication {
 				credits += "<BR>This is free software, and you are welcome to redistribute ";
 				credits += "it and it's source code under certain conditions.";
 				credits += "<BR>Source code is available at:";
-				credits += "<BR><a href=\"http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html\">";
-				credits += "http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html</a></P>";
+				credits += "<BR><a href=\"https://github.com/JHuwaldt/AeroLS\">";
+				credits += "https://github.com/JHuwaldt/AeroLS</a></P>";
 				credits += "</body></html>";
 				StandardMacAboutFrame f = new StandardMacAboutFrame(APP_NAME, APP_VERSION + " - " + MOD_DATE);
 				f.setApplicationIcon(appIcon);

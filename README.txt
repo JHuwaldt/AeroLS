@@ -1,9 +1,9 @@
 README for:  AeroLS Lifting Surface Aerodynamics Analysis
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.2c
-Date:  November 26, 2026
+Version:  1.3.0
+Date:  December 24, 2026
 Platforms:  MacOS, Windows, UNIX
-Web site:  http://thehuwaldtfamily.org/java/Applications/AeroLS/AeroLS.html
+Web site:  https://github.com/JHuwaldt/AeroLS
 
 
 AeroLS is an aerodynamic lifting surface analysis program. This means that it computes the effects of air flowing around thin (planform and camber only, no thickness) wings which are operating at a small angle of attack and sideslip in flow that is subsonic, steady, inviscid, and irrotational. AeroLS can be used to analyze any number of different lifting surfaces at a time, but cannot analyze the effects of bodies such as fuselages in combination with wings.
@@ -47,6 +47,21 @@ java -jar AeroLS.jar
 You may want to create a shell script to do this for you.
 
 Revision History:
+Version: 1.3.0 24-DEC-2026
+Results differ from those of earlier versions because errors in the solution were corrected:
+* The panel span is applied after the equations are solved (wrong loads when spans were unequal).
+* The sign of the sidewash due to yaw rate (yaw damping of a fin was positive).
+* Rate derivatives are evaluated at the control point, and missing moment arm terms were added.
+* Sideslip is now defined the same way everywhere.
+* The control point (C.P.) setting is used, and a moment reference off the plane of symmetry is honored.
+* The wake length no longer depends only on the largest Y coordinate, and singular equations are reported.
+Other changes:
+* Saving after opening a VL0 or GGP file no longer overwrites it, and other file and dialog errors were fixed.
+* Plots now use JFreeChart, with zoom, printing, copy, and PNG and SVG export.
+* XML files are read and written with JScience. The file format is unchanged.
+* Updated theory manual and user's guide sources.
+* The license is now GPL version 3 or later.
+
 Version: 1.2.2c 26-NOV-2026
 * Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged. 
 
@@ -76,17 +91,17 @@ First public release of the AeroLS program.
 
 Legal notice:
 AeroLS is a lifting surface aerodynamic analysis program.
-Copyright (C) 2002-2025  Joseph A. Huwaldt
+Copyright (C) 2002-2026  Joseph A. Huwaldt
 
-This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
 
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
 
-You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA.  Or visit the Free Software Foundation's web site:
-    http://www.gnu.org/copyleft/gpl.html
+You should have received a copy of the GNU General Public License along with this program.  If not, see:
+    https://www.gnu.org/licenses/
 
 The source code for this program is available for download here:
-http://homepage.mac.com/jhuwaldt/java/Applications/AeroLS/AeroLS.html
+https://github.com/JHuwaldt/AeroLS
 
 Feel free to contact me if you have any problems or questions about this program.
 

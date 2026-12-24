@@ -40,31 +40,31 @@ public class dihedfn_b_zrle_ztle extends AbstractParamMethod<Angle> {
      * Constructor for this method.
      *
      * @param b Label for the "wing span" parameter.
-     * @param xrle Label for the "X coord of root chord leading edge" parameter.
-     * @param xtle Label for the "X coord of tip chord leading edge" parameter.
+     * @param zrle Label for the "Z coord of root chord leading edge" parameter.
+     * @param ztle Label for the "Z coord of tip chord leading edge" parameter.
      */
-    public dihedfn_b_zrle_ztle(String b, String xrle, String xtle) {
+    public dihedfn_b_zrle_ztle(String b, String zrle, String ztle) {
         _inputLabels = new String[3];
         _inputLabels[0] = b;
-        _inputLabels[1] = xrle;
-        _inputLabels[2] = xtle;
+        _inputLabels[1] = zrle;
+        _inputLabels[2] = ztle;
     }
 
     /**
      * Calculates dihedral as a function of wing span and the Z locations of the
      * LE of the root and tip chords. Method:
-     *      dihedral = atan( (xtle-xrle)/b )
+     *      dihedral = asin( (ztle-zrle)/b )
      *
-     * @param inputs Array of input parameters. [0=wing span (b), 1=X location
-     *  of root chord LE (xrle), 2=X location of tip chord LE (xtle),].
+     * @param inputs Array of input parameters. [0=wing span (b), 1=Z location
+     *  of root chord LE (zrle), 2=Z location of tip chord LE (ztle)].
      * @return Wing dihedral angle in angular units.
      */
     @Override
     public Parameter<Angle> calc(Parameter[] inputs) {
         double b = inputs[0].doubleValue(SI.METER);
-        double xrle = inputs[1].doubleValue(SI.METER);
-        double xtle = inputs[2].doubleValue(SI.METER);
-        double dihed = Math.atan((xtle - xrle) / b);
+        double zrle = inputs[1].doubleValue(SI.METER);
+        double ztle = inputs[2].doubleValue(SI.METER);
+        double dihed = Math.asin((ztle - zrle) / b);
         return Parameter.valueOf(dihed, SI.RADIAN);
     }
 

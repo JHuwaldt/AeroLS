@@ -49,4 +49,14 @@ class ParamMethodTest implements ParamNames {
         assertEquals(4 * Math.cos(Math.PI / 6), get(pdb, YTLE, SI.METER), 1e-9);
         assertEquals(2, get(pdb, ZTLE, SI.METER), 1e-9);
     }
+
+    /** Dihedral from the tip height is the inverse of the tip height from dihedral. */
+    @Test
+    void dihedralFollowsFromTipHeight() throws Exception {
+        ParamDatabase pdb = new ProjectData().pdb;
+        set(pdb, BSEG, 4, SI.METER);
+        set(pdb, ZRLE, 0, SI.METER);
+        set(pdb, ZTLE, 2, SI.METER);
+        assertEquals(30, get(pdb, GAMSEG, NonSI.DEGREE_ANGLE), 1e-9);
+    }
 }

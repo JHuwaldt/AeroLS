@@ -151,4 +151,16 @@ class SolverTest {
         double dz = -0.75 * slope - 1;
         assertEquals(2 * (0.5 - dz * slope), value(tables, "CLq") / value(tables, "CLalpha"), 1e-9);
     }
+
+    /** A moment reference off the plane of symmetry gives moments even without sideslip. */
+    @Test
+    void offCenterMomentReferenceIsUsedWithoutSideslip() throws Exception {
+        Wings.Panel panel = new Wings.Panel();
+        panel.camber = 0.08;
+        ProjectData data = Wings.project(6, 6, 1, panel);
+        Wings.momentReference(data, 0, 1, 0);
+        Map<String, double[]> tables = TestSupport.analyze(data);
+        assertEquals(value(tables, "CN") * 1 / 6, value(tables, "Clb"), 1e-9, "Clb");
+        assertEquals(-value(tables, "CA") * 1 / 6, value(tables, "Cnb"), 1e-9, "Cnb");
+    }
 }

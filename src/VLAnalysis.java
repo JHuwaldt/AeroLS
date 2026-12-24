@@ -158,7 +158,8 @@ public class VLAnalysis {
 
 	    
 	    //  Determine if we have a half or full model.
-	    boolean hasSymmetry = geom.isMirrored();
+	    //  A moment reference off the plane of symmetry needs the whole model.
+	    boolean hasSymmetry = geom.isMirrored() && ref.getMomentRefYRU() == 0;
 
 	    //  Take advantage of the symmetry if we have a half-model.
 	    if (hasSymmetry) {
@@ -406,8 +407,9 @@ public class VLAnalysis {
 	    AeroCoefficients coef = new AeroCoefXAft(ref);
 
 	    
-	    //  Determine if we have a symmetric or asymmetric model.
-	    boolean hasSymmetry = geom.isMirrored() && beta == 0;
+	    //  Determine if we have a symmetric or asymmetric case. A moment reference off the
+	    //  plane of symmetry needs the whole model to find the lateral moments.
+	    boolean hasSymmetry = geom.isMirrored() && beta == 0 && ref.getMomentRefYRU() == 0;
 
 	    //  Take advantage of the symmetry if we have a half-model and no sideslip.
 	    if (hasSymmetry) {

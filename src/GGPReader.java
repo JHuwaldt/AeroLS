@@ -56,12 +56,19 @@ public class GGPReader implements ParamNames {
      * @return A new ProjectData object with the data from the file filled in.
      */
     public static ProjectData read(InputStream inStream, ParamDatabase pdb) throws IOException, Exception {
+        //  Ask the user to select the units used in the file.
+        return read(inStream, pdb, askForUnits());
+    }
+
+    /**
+     * Method that reads in a GGP formatted text stream that uses the given length
+     * units and creates a new model from it.
+     */
+    static ProjectData read(InputStream inStream, ParamDatabase pdb, Unit<Length> units)
+            throws IOException, Exception {
 
         //  Create a new project data container.
         ProjectData pdata = new ProjectData(pdb);
-
-        //  Ask the user to select the units used in the file.
-        Unit<Length> units = askForUnits();
 
 	    //  Create a GGP geometry reader object.
         //	Make use of a GGP reader that is part of the jahuwaldt.aero.panelgeom package.

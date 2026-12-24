@@ -88,50 +88,7 @@ public class AnalysisThread extends Thread implements ParamNames {
         
         try {
 
-            //	Extract the reference geometry.
-            Param param = pdata.pdb.get(SREF);
-            double Sref = param.getValue();
-            double SrefRU = param.get().doubleValue(Area.UNIT);
-            Unit<Area> areaUnit = param.getUnit();
-            param = pdata.pdb.get(CREF);
-            double crefRU = param.get().doubleValue(Length.UNIT);
-            Unit<Length> lengthUnit = param.getUnit();
-            param = pdata.pdb.get(BREF);
-            double brefRU = param.get().doubleValue(Length.UNIT);
-            param = pdata.pdb.get(XMRC);
-            double XmrcRU = param.get().doubleValue(Length.UNIT);
-            param = pdata.pdb.get(YMRC);
-            double YmrcRU = param.get().doubleValue(Length.UNIT);
-            param = pdata.pdb.get(ZMRC);
-            double ZmrcRU = param.get().doubleValue(Length.UNIT);
-            AeroReference ref = new AeroReference(Sref, areaUnit, crefRU, brefRU,
-                    XmrcRU, YmrcRU, ZmrcRU, SI.METER);
-            ref.changeLengthUnits(lengthUnit);
-            if (DEBUG)
-                System.out.println("Sref = " + SrefRU + ", cref = " + crefRU + ", bref = " + brefRU);
-
-            //  Extract the Mach number breakpoints.
-            double[] machBP = pdata.testConditions.get(pdata.indepNames[0]);
-
-            //  Extract the angle of attack breakpoints.
-            double[] alphaBP = pdata.testConditions.get(pdata.indepNames[1]);
-
-            //  Extract the sideslip angle in degrees.
-            double beta = pdata.beta;
-
-            //	Generate the geometry related data that we need.
-            VLGeometry geom = new VLGeometry(pdata.geometry, 0.75, true);
-            progBar.setProgress(0.01F);
-
-            //  Inputs required to calculate the downwash matrix.
-            double wakeTE = pdata.geometry.getMaxY() * 100;
-            double tol = crefRU / 20;
-
-            //  Create an analysis object.
-            VLAnalysis analysis = new VLAnalysis(geom, ref, machBP, alphaBP, beta, tol, wakeTE);
-
-            //  Run the analysis.
-            FTableList tables = analysis.run(progBar, 0.99F);
+            FTableList tables = analyze(pdata, progBar);
             if (DEBUG)
                 System.out.println("tables = " + tables);
             
@@ -161,6 +118,63 @@ public class AnalysisThread extends Thread implements ParamNames {
         
         if (DEBUG)
             System.out.println("Analysis complete.");
+    }
+
+    /**
+     * Analyze the geometry in the supplied project at its test conditions.
+     *
+     * @param pdata A reference to the data structure for the model.
+     * @param progBar Displays progress and allows the user to cancel. May be null.
+     * @return The tables of results.
+     * @throws InterruptedException if the user cancels the analysis.
+     */
+    static FTableList analyze(ProjectData pdata, ProgressBarHandler progBar) throws InterruptedException {
+
+        //	Extract the reference geometry.
+        Param param = pdata.pdb.get(SREF);
+        double Sref = param.getValue();
+        double SrefRU = param.get().doubleValue(Area.UNIT);
+        Unit<Area> areaUnit = param.getUnit();
+        param = pdata.pdb.get(CREF);
+        double crefRU = param.get().doubleValue(Length.UNIT);
+        Unit<Length> lengthUnit = param.getUnit();
+        param = pdata.pdb.get(BREF);
+        double brefRU = param.get().doubleValue(Length.UNIT);
+        param = pdata.pdb.get(XMRC);
+        double XmrcRU = param.get().doubleValue(Length.UNIT);
+        param = pdata.pdb.get(YMRC);
+        double YmrcRU = param.get().doubleValue(Length.UNIT);
+        param = pdata.pdb.get(ZMRC);
+        double ZmrcRU = param.get().doubleValue(Length.UNIT);
+        AeroReference ref = new AeroReference(Sref, areaUnit, crefRU, brefRU,
+                XmrcRU, YmrcRU, ZmrcRU, SI.METER);
+        ref.changeLengthUnits(lengthUnit);
+        if (DEBUG)
+            System.out.println("Sref = " + SrefRU + ", cref = " + crefRU + ", bref = " + brefRU);
+
+        //  Extract the Mach number breakpoints.
+        double[] machBP = pdata.testConditions.get(pdata.indepNames[0]);
+
+        //  Extract the angle of attack breakpoints.
+        double[] alphaBP = pdata.testConditions.get(pdata.indepNames[1]);
+
+        //  Extract the sideslip angle in degrees.
+        double beta = pdata.beta;
+
+        //	Generate the geometry related data that we need.
+        VLGeometry geom = new VLGeometry(pdata.geometry, 0.75, true);
+        if (progBar != null)
+            progBar.setProgress(0.01F);
+
+        //  Inputs required to calculate the downwash matrix.
+        double wakeTE = pdata.geometry.getMaxY() * 100;
+        double tol = crefRU / 20;
+
+        //  Create an analysis object.
+        VLAnalysis analysis = new VLAnalysis(geom, ref, machBP, alphaBP, beta, tol, wakeTE);
+
+        //  Run the analysis.
+        return analysis.run(progBar, 0.99F);
     }
     
 }

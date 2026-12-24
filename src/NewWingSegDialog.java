@@ -382,7 +382,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
     *  Method that creates a new wing segment using the user
     *  input geometry information.
     */
-    private static GeomNetwork createSegment(ParamDatabase pdb, String name,
+    static GeomNetwork createSegment(ParamDatabase pdb, String name,
                                                 int rowDistOption, int colDistOption) {
 
         //  Extract the required geometry information.
@@ -443,7 +443,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
     *  Method that generates a distribution of points in the range
     *  0.0 to 1.0 inclusive.
     */
-    private static double[] createDistribution(int numPoints, int distOption) {
+    static double[] createDistribution(int numPoints, int distOption) {
         double[] dist = new double[numPoints];
         
         switch (distOption) {

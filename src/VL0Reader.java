@@ -58,6 +58,16 @@ public class VL0Reader implements ParamNames {
 	*  @return A new ProjectData object with the data from the file filled in.
 	*/
 	public static ProjectData read(InputStream inStream, ParamDatabase pdb) throws IOException, Exception {
+        //  Ask the user what units to use.
+        return read(inStream, pdb, askForUnits());
+    }
+
+	/**
+	*  Method that parses in a VL0 DAT formatted text stream that uses the given
+	*  length units and creates a new model from it.
+	*/
+	static ProjectData read(InputStream inStream, ParamDatabase pdb, Unit<Length> lengthUnit)
+            throws IOException, Exception {
 
 	    //  Create a new project data container.
 	    ProjectData pdata = new ProjectData(pdb);
@@ -70,8 +80,6 @@ public class VL0Reader implements ParamNames {
 		LineNumberReader reader = new LineNumberReader(new InputStreamReader(inStream));
 
 
-        //  Ask the user what units to use.
-		Unit<Length> lengthUnit = askForUnits();
 		Unit<Area> areaUnit = getAreaUnits(lengthUnit);
 		
         try {

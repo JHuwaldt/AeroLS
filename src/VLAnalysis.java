@@ -690,6 +690,7 @@ public class VLAnalysis {
 	private static double[] calcdAlphaNdqhat(VLGeometry geom, AeroReference ref, double[] daNdq) {
 	
 	    double xcg = ref.getMomentRefXRU();
+	    double zcg = ref.getMomentRefZRU();
 	    double cref = ref.getRefLengthRU();
 
 		
@@ -699,18 +700,20 @@ public class VLAnalysis {
 
 		    //  Get the X location of the control point of this panel.
 			double xp = geom.getXp(i);
+			double zp = geom.getZp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dq = (dU/dqi + dV/dqj + dW/dqk)/|Vinf|.
-//		    double dUdqoVinf = 0;
+double dUdqoVinf = -2.0/cref*(zp - zcg);
 //		    double dVdqoVinf = 0;
 		    double dWdqoVinf = 2.0/cref*(xp - xcg);
 		    
-			//	Get the Z component of the normal vector of this panel.
+			//	Get the X and Z components of the normal vector of this panel.
+			double nx = geom.getNormalX(i);
 			double nz = geom.getNormalZ(i);
 			
 			//	Compute d(Vinf/|Vinf|)/dq dot n[i].
-			daNdq[i] = 0 + 0 + dWdqoVinf*nz;
+			daNdq[i] = dUdqoVinf*nx + 0 + dWdqoVinf*nz;
 		}
 		
 		return daNdq;
@@ -934,13 +937,16 @@ public class VLAnalysis {
 	private static double calcCM(double[] loadN, VLGeometry geom, AeroReference ref) {
 
 	    double xcg = ref.getMomentRefXRU();
+	    double zcg = ref.getMomentRefZRU();
 	    
 		double CM = 0;
 		int numPanels = loadN.length;
 		for (int i=0; i < numPanels; ++i) {
 			double nz = geom.getNormalZ(i);
+			double nx = geom.getNormalX(i);
 			double xmgc4 = geom.getMGCQuarterChordX(i);
-			CM -= loadN[i]*nz*(xmgc4 - xcg);
+			double zmgc4 = geom.getMGCQuarterChordZ(i);
+			CM += loadN[i]*( nx*(zmgc4 - zcg) - nz*(xmgc4 - xcg) );
 		}
 		
 	    double cref = ref.getRefLengthRU();
@@ -959,13 +965,16 @@ public class VLAnalysis {
 	private static double calcCn(double[] loadN, VLGeometry geom, AeroReference ref) {
 
 	    double xcg = ref.getMomentRefXRU();
+	    double ycg = ref.getMomentRefYRU();
 	    
 		double Cn = 0;
 		int numPanels = loadN.length;
 		for (int i=0; i < numPanels; ++i) {
 			double ny = geom.getNormalY(i);
+			double nx = geom.getNormalX(i);
 			double xmgc4 = geom.getMGCQuarterChordX(i);
-			Cn -= loadN[i]*ny*(xmgc4 - xcg);
+			double ymgc4 = geom.getMGCQuarterChordY(i);
+			Cn += loadN[i]*( nx*(ymgc4 - ycg) - ny*(xmgc4 - xcg) );
 		}
 		
 	    double bref = ref.getRefSpanRU();

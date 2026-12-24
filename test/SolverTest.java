@@ -113,4 +113,42 @@ class SolverTest {
         Map<String, double[]> tables = TestSupport.analyze(data);
         assertEquals(value(tables, "CLalpha"), value(tables, "CLq"), 1e-9);
     }
+
+    /** A cambered wing, whose panel loads have axial components, in sideslip. */
+    private static Map<String, double[]> camberedWing(double x, double y, double z) throws Exception {
+        Wings.Panel panel = new Wings.Panel();
+        panel.camber = 0.08;
+        panel.tipLE = new double[] {1, 3, 0.4};
+        ProjectData data = Wings.project(6, 6, 1, panel);
+        data.testConditions.put("AOA", new double[] {5});
+        data.beta = 6;
+        Wings.momentReference(data, x, y, z);
+        return TestSupport.analyze(data);
+    }
+
+    /** Moving the moment reference must transfer the moments exactly. */
+    @Test
+    void momentsTransferWithTheReferencePoint() throws Exception {
+        double x = 1.5, z = 0.7;
+        Map<String, double[]> origin = camberedWing(0, 0, 0);
+        Map<String, double[]> moved = camberedWing(x, 0, z);
+        double cn = value(origin, "CN"), ca = value(origin, "CA"), cy = value(origin, "CYb");
+        assertEquals(value(origin, "CMb") + (cn * x - ca * z) / 1, value(moved, "CMb"), 1e-9, "CMb");
+        assertEquals(value(origin, "Cnb") + cy * x / 6, value(moved, "Cnb"), 1e-9, "Cnb");
+        assertEquals(value(origin, "Clb") - cy * z / 6, value(moved, "Clb"), 1e-9, "Clb");
+    }
+
+    /** A point above the reference moves aft under a nose up pitch rate. */
+    @Test
+    void pitchRateIncludesTheHeightAboveTheReference() throws Exception {
+        Wings.Panel panel = new Wings.Panel();
+        panel.rows = 1;
+        panel.rootInc = panel.tipInc = 10;
+        ProjectData data = Wings.project(6, 6, 1, panel);
+        Wings.momentReference(data, 0.25, 0, 1);
+        Map<String, double[]> tables = TestSupport.analyze(data);
+        double slope = Math.tan(Math.toRadians(10));
+        double dz = -0.75 * slope - 1;
+        assertEquals(2 * (0.5 - dz * slope), value(tables, "CLq") / value(tables, "CLalpha"), 1e-9);
+    }
 }

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.AbstractButton;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,29 @@ class ReferencesDialogTest implements ParamNames {
         buttons.stream().filter(b -> button.equals(b.getText()))
                 .findFirst().ifPresent(AbstractButton::doClick);
         assertFalse(dialog.isDisplayable(), button + " closes the dialog");
+    }
+
+    @Test
+    void everyInputHasAToolTip() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless());
+        SwingUtilities.invokeAndWait(() -> {
+            AppWindow window = null;
+            try {
+                window = new AppWindow();
+                ReferencesDialog dialog = new ReferencesDialog(window, "Set References",
+                        new ProjectData().pdb);
+                List<JLabel> labels = new ArrayList<>();
+                find(dialog.getContentPane(), JLabel.class, labels);
+                long tips = labels.stream().filter(l -> l.getToolTipText() != null).count();
+                assertEquals(7, tips, "model name and six references");
+                dialog.dispose();
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            } finally {
+                if (window != null)
+                    window.dispose();
+            }
+        });
     }
 
     @Test

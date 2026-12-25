@@ -31,6 +31,7 @@ import java.awt.event.*;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 import javax.measure.quantity.Quantity;
 import javax.swing.*;
 
@@ -94,6 +95,7 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
         namePanel.add(nameTField, BorderLayout.CENTER);
         JLabel label = new JLabel("Model Name = ", JLabel.RIGHT);
         label.setLabelFor(nameTField);
+        label.setToolTipText(toolTip("Model Name"));
         namePanel.add(label, BorderLayout.WEST);
         inputs.add(namePanel, BorderLayout.NORTH);
 
@@ -106,8 +108,12 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
         pLabels[i] = XMRC; ++i;
         pLabels[i] = YMRC; ++i;
         pLabels[i] = ZMRC; ++i;
-        for (String pLabel : pLabels)
-            editParams.put(pLabel, copyOf((AdvParam<?>) pdb.get(pLabel)));
+        for (String pLabel : pLabels) {
+            AdvParam<?> copy = copyOf((AdvParam<?>) pdb.get(pLabel));
+            //  The input field shows the description as the tool tip of its label.
+            copy.setDescription(toolTip(pLabel));
+            editParams.put(pLabel, copy);
+        }
         JPanel paramPanel = layoutOrderedParams(editParams, 2, pLabels);
         inputs.add(paramPanel, BorderLayout.CENTER);
 
@@ -149,8 +155,15 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
             copy.set(param.get());
         copy.setAvailUnits(param.getAvailUnits());
         copy.setNumberFormat(param.getNumberFormat());
-        copy.setDescription(param.getDescription());
         return copy;
+    }
+
+    /**
+     * Return the tool tip text for the input with the given label.
+     */
+    private static String toolTip(String label) {
+        String key = label.replace(" ", "") + "ToolTip";
+        return ResourceBundle.getBundle("appStrings").getString(key);
     }
 
     /**

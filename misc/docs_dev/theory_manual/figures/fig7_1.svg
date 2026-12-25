@@ -28,8 +28,6 @@
   <path d="M 289.14,403.14 L 295.14,405.14" fill="none" stroke="#000" stroke-width="0.6"/>
   <path d="M 306,409 L 315,409 L 315,411 L 314,413 L 306,409" fill="#000000" stroke="none"/>
   <path d="M 315.14,411.14 L 322.14,413.14" fill="none" stroke="#000" stroke-width="0.6"/>
-  <path d="M 288.28,391.28 L 290.28,393.28" fill="none" stroke="#000" stroke-width="0.6"/>
-  <path d="M 288.28,391.28 L 286.28,393.28" fill="none" stroke="#000" stroke-width="0.6"/>
   <path d="M 263.03,506.87 C 257.03,498.61 258.86,487.04 267.13,481.03 C 268.87,479.76 270.83,478.81 272.9,478.22" fill="none" stroke="#000" stroke-width="0.6"/>
   <path d="M 275,478 L 268,483 L 267,480 L 266,478 L 275,478" fill="#000000" stroke="none"/>
   <path d="M 267.14,480 L 267.14,480.28" fill="none" stroke="#000" stroke-width="0.6"/>
@@ -47,9 +45,8 @@
   <text x="259" y="476" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">Q</tspan></text>
   <text x="298" y="455" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan></text>
   <g><text x="285" y="399" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">q</tspan></text><path d="M 285.96,391.8 L 288.12,389.88 L 290.28,391.8" fill="none" stroke="#000" stroke-width="0.66"/></g>
-  <text x="271" y="528" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">c</tspan></text>
-  <path d="M 268,518 L 274,518" fill="none" stroke="#000" stroke-width="0.6"/>
-  <path d="M 264,531.5 L 277,531.5" fill="none" stroke="#000" stroke-width="0.7"/>
+  <text x="271" y="528" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">c</tspan><tspan font-size="8.4" dy="2.64">Ref</tspan></text>
+  <path d="M 261,531.5 L 281,531.5" fill="none" stroke="#000" stroke-width="0.7"/>
   <text x="271" y="542" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>2</tspan></text>
 </g>
 </svg>

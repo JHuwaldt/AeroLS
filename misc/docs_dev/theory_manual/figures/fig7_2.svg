@@ -83,8 +83,6 @@
   <path d="M 184.28,451.28 L 184.28,452.28" fill="none" stroke="#000" stroke-width="0.6"/>
   <path d="M 191.23,426.84 C 192.52,423.49 194.61,421.17 195.9,421.67 C 197.18,422.16 197.19,425.28 195.9,428.63 C 195.9,428.63 195.9,428.63 195.9,428.63" fill="none" stroke="#000" stroke-width="0.6"/>
   <path d="M 153,426.28 L 165.56,426.28" fill="none" stroke="#000" stroke-width="0.6"/>
-  <path d="M 291.28,452.28 L 293.28,453.28" fill="none" stroke="#000" stroke-width="0.6"/>
-  <path d="M 291.28,452.28 L 289.28,453.28" fill="none" stroke="#000" stroke-width="0.6"/>
   <path d="M 202,653.5 L 325,653.5" fill="none" stroke="#000" stroke-width="1"/>
 </g>
 <g id="labels" inkscape:label="labels">
@@ -92,8 +90,8 @@
   <text x="214" y="432" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">R</tspan></text>
   <text x="243" y="447" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan></text>
   <g><text x="289" y="460" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="start" xml:space="preserve"><tspan font-style="italic">r</tspan></text><path d="M 289.96,452.8 L 292.12,450.88 L 294.28,452.8" fill="none" stroke="#000" stroke-width="0.66"/></g>
-  <text x="162" y="422.5" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">b</tspan></text>
-  <path d="M 155.5,427 L 168.5,427" fill="none" stroke="#000" stroke-width="0.7"/>
+  <text x="162" y="422.5" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan font-style="italic">b</tspan><tspan font-size="8.4" dy="2.64">Ref</tspan></text>
+  <path d="M 152,427 L 172,427" fill="none" stroke="#000" stroke-width="0.7"/>
   <text x="162" y="438" font-family="Palatino, 'TeX Gyre Pagella', 'Palatino Linotype', serif" font-size="12" text-anchor="middle" xml:space="preserve"><tspan>2</tspan></text>
 </g>
 <g id="equations" inkscape:label="equations">

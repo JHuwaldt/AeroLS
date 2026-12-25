@@ -83,45 +83,31 @@ source code) visit the following world wide web address:\\
 \hypersetup{pageanchor=true}
 
 \section{Introduction}
-AeroLS is an aerodynamic lifting surface analysis program.  This means that it computes the
-effects of air flowing around thin (planform and camber only, no thickness) wings which are
-operating at a small angle of attack and sideslip in flow that is subsonic, steady, inviscid,
-and irrotational.  AeroLS can be used to analyze any number of different lifting surfaces at a
-time, but can not analyze the effects of bodies such as fuselages in combination with wings.
-There are no limits (other than your computer's memory and solution run time) on the number of
-panels used to define your problem's geometry.
+AeroLS computes the air loads on thin wings (planform and camber, no thickness) at small angles
+of attack and sideslip in subsonic, steady, inviscid, irrotational flow.  It can analyze any
+number of lifting surfaces together, limited only by memory and run time, but not bodies such
+as fuselages.
 
-AeroLS is part of a large family of analysis codes that are referred to as ``linear aero
-codes'' because it assumes that the effects of planform, camber, thickness and friction are
-linearly separable.  This means that these effects can be analyzed separately and then added
-together to give the total forces acting on the vehicle.  AeroLS, at this time, only computes
-the effects of planform and camber.  In reality, all these effects are not linearly separable,
-but for some cases (subsonic, high Reynolds number flow, on well designed wings at low lift
-coefficients), this assumption is not such a bad one and can give good 1\textsuperscript{st}
-order values for educational or quick evaluation purposes.
-
-AeroLS, at this time, makes no attempt to model or make corrections for the effects of leading
-edge suction, tip vortex roll up, wake distortion, or viscous fluid properties.
+AeroLS is a ``linear aero code'': it assumes that the effects of planform, camber, thickness
+and friction can be computed separately and added.  It computes only planform and camber.  The
+assumption is reasonable for well designed wings at low lift coefficients in subsonic, high
+Reynolds number flow, and good for first order estimates.  Leading edge suction, tip vortex
+roll up, wake distortion and viscous effects are not modeled.
 
 \textbf{Results from version 1.3.0 differ from those of earlier versions.}  Several errors in
 the solution were corrected; the AeroLS Theory Manual describes the equations now used.
 
 \section{User Interface}
-AeroLS has a graphical user interface that allows the user to view the geometry to be
-analyzed, enter reference quantities, conduct the analysis, and view the results of the
-analysis.  There is also a feature where you can create new trapezoidal, uncambered, paneled
-wing segments interactively.  Unfortunately, there is no geometry editing capability in AeroLS.
+AeroLS has a graphical interface for viewing the geometry, entering reference quantities,
+running the analysis and viewing the results.  It can create trapezoidal, uncambered wing
+segments, but cannot edit geometry.
 
-When the program first starts up, the user is presented with a blank application window much
-like that shown in Figure~\ref{fig:main} (but without any geometry showing).  Appearance will
-vary depending on your operating system and graphical environment.  The menus are
-\menu{File}, \menu{Edit}, \menu{Analysis} and \menu{Windows} (plus \menu{Help} on systems
-other than macOS).  In macOS the menus appear at the top of the screen; in other operating
-systems, and in the figures here, they appear just below the window's title bar.
+The program starts with an empty document window (Figure~\ref{fig:main} shows one with
+geometry).  The menus are \menu{File}, \menu{Edit}, \menu{Analysis} and \menu{Windows} (plus
+\menu{Help} except on macOS).
 
 \subsection{View Regions}
-The application window has four regions: geometry views, reference quantities, components and
-segments, and tool bar.  Each region is discussed below.
+The window has geometry views, reference quantities, components and segments, and a tool bar.
 
 \begin{figure}[H]
 \centering\shot[0.3]{main_window}
@@ -129,20 +115,15 @@ segments, and tool bar.  Each region is discussed below.
 \end{figure}
 
 \subsubsection{Geometry Views}
-There are three areas where the geometry is shown in top view, front view, and side view.
-The number showing in each view is the view scale (1/100\textsuperscript{th} scale in
-Figure~\ref{fig:main}).  The example geometry shown in Figure~\ref{fig:main} is that used to
-discuss input file formats in Section~\ref{sec:formats}.  The user can zoom in and out with
-the \btn{+Zoom} and \btn{--Zoom} buttons in the tool bar, but otherwise the geometry views can
-not be modified (sorry).
+The geometry is shown in top, front and side views, each labeled with its scale
+(1/100\textsuperscript{th} in Figure~\ref{fig:main}, which shows the example of
+Section~\ref{sec:formats}).  Zoom with the \btn{+Zoom} and \btn{--Zoom} buttons.
 
 \subsubsection{Reference Quantities}
-The reference quantities region shows the name of the currently loaded model and the values of
-the reference quantities used to non-dimensionalize the analysis results: the reference area
-(Sref), chord (cref) and span (bref), and the location of the moment reference center (Xmrc,
-Ymrc, Zmrc).  The units used to display them can be changed here.  The values and the model
-name are entered or changed by clicking on the \btn{Set Refs} button in the tool bar, which
-brings up the dialog shown in Figure~\ref{fig:refs}.
+This region shows the model name and the quantities used to non-dimensionalize the results:
+reference area (Sref), chord (cref), span (bref) and the moment reference center (Xmrc, Ymrc,
+Zmrc).  Their display units can be changed here.  The \btn{Set Refs} button changes the values
+and the name (Figure~\ref{fig:refs}).
 
 \begin{figure}[H]
 \centering\shot[0.44]{references}
@@ -150,109 +131,70 @@ brings up the dialog shown in Figure~\ref{fig:refs}.
 \end{figure}
 
 \subsubsection{Components and Segments}
-The components and segments region shows how the segments (networks or arrays of panels) are
-organized in the model.  In the example shown in Figure~\ref{fig:main}, there is one component
-that contains three segments.  This one component is a single wing made up of three
-trapezoidal regions named ``Network \#1'' through ``Network \#3''.  Double-click on a
-component or segment to rename it.
+A model has one or more components (wing, tail, canard and so on), each holding one or more
+segments: networks of quadrilateral panels (see Section~\ref{sec:geometry}).  Components only
+group segments; AeroLS analyzes them all together.  Segment boundaries are drawn with thicker
+lines.  Figure~\ref{fig:main} shows one component with segments ``Network \#1'' to
+``Network \#3''.  Double-click a component or segment to rename it.
 
-A model must contain at least one component and may contain any number of different
-components.  Components may be used to logically group together different parts of the model.
-For instance, you might have a wing component, a horizontal tail component, a vertical tail
-component and a canard component all in the same model.  Each of these components can be made
-up of any number of segments.  Or, you can choose to put all the segments that make up your
-model into a single component.  AeroLS just lumps them all together to run the analysis.
-
-A model must contain at least one segment and may contain any number of different segments.  A
-segment is a network or array of quadrilateral panels that are to be analyzed.  Segments may
-be organized and arranged in basically any way that is convenient to you.  The boundaries
-between the segments are identified by the slightly thicker lines used to draw them in the
-geometry views.  See the Geometry section of this document for more information on segments
-and how they are arranged.
-
-The \btn{Add Comp} button asks you for a name for a new component.  The \btn{Add Wing Seg}
-button brings up a dialog that constructs a simple trapezoidal wing segment (see
-Section~\ref{sec:wingseg}).  If a component does not already exist, you are first asked to
-create one in which to place the segment; if more than one component exists, you are asked
-which one to add it to.  The \btn{Del Comp} and \btn{Del Segment} buttons remove a component
-or segment.
+\btn{Add Comp} adds a component.  \btn{Add Wing Seg} creates a trapezoidal segment
+(Section~\ref{sec:wingseg}), first asking for a component if necessary.  \btn{Del Comp} and
+\btn{Del Segment} remove them.
 
 \subsection{Menus}
-The \menu{File} menu contains \menu{New}, \menu{Open}, \menu{Close}, \menu{Save} and
-\menu{Save As}, and possibly \menu{Quit} depending on your operating system.  \menu{New} opens
-another, empty, document window.  \menu{Open} reads geometry and input parameters from one of
-the supported file formats (Section~\ref{sec:formats}) into the current window, replacing
-what it held.  \menu{Save} and \menu{Save As} write an AeroLS XML file (\texttt{.alsx}).
-AeroLS never writes over a VL0 or GGP file: after opening one of these, \menu{Save} asks you
-to choose a new file.
+The \menu{File} menu has \menu{New} (another empty window), \menu{Open} (which replaces the
+window's contents, see Section~\ref{sec:formats}), \menu{Close}, \menu{Save}, \menu{Save As}
+and, on some systems, \menu{Quit}.  Files are saved as AeroLS XML (\texttt{.alsx}); a VL0 or
+GGP file is never overwritten.  AeroLS asks to save unsaved changes before closing, quitting or
+opening another file.  Analysis results are saved separately, from the results window.
 
-If there are unsaved changes when you close a window, quit, or open a file into the
-window, AeroLS asks whether to save them.  Analysis results are not included: save
-them from the results window.
-
-The \menu{Edit} menu has no enabled items in this window.  There is no printing of the
-geometry.
-
-The \menu{Analysis} menu has two items: \menu{Test Conditions} and \menu{Analyze}.
+The \menu{Analysis} menu has \menu{Test Conditions} and \menu{Analyze}.  The \menu{Edit} menu
+is not used in this window, and the geometry cannot be printed.
 
 \subsection{Test Conditions Dialog}
-Choosing \menu{Test Conditions} brings up the dialog shown in Figure~\ref{fig:tc}, which
-allows you to enter the conditions at which the analysis will be done.  Angle of attack (AOA)
-sweeps may be entered for a range of Mach numbers at a specific sideslip angle (beta).  No
-other sweep type is currently allowed.
+\menu{Test Conditions} (Figure~\ref{fig:tc}) sets the analysis conditions: angle of attack
+(AOA) sweeps at a list of Mach numbers, all at one sideslip angle (beta).
 
 \begin{figure}[H]
 \centering\shot{test_conditions}
 \caption{Test Conditions Dialog}\label{fig:tc}
 \end{figure}
 
-Values are entered in the Mach and AOA columns by double-clicking on a cell and entering a
-value.  You may insert additional cells by selecting a cell and clicking on the \btn{Insert}
-button, and you may delete a cell by selecting it and clicking on the \btn{Delete} button.
-Click \btn{Done} to keep your changes; the values are then sorted and duplicates removed.  At
-least one Mach number and one angle of attack are required.  Angle of attack is entered in
-degrees and sideslip in degrees or radians.  Mach number is non-dimensional.  You may enter
-any value for AOA or sideslip, but remember that AeroLS is only valid in the ``linear lift
-range''.  Positive sideslip means the wind comes from the right.  Mach numbers may have any
-value from 0.0 to, but not including, 1.0.  Remember that AeroLS can not predict transonic
-effects.
+Double-click a cell to enter a value; \btn{Insert} and \btn{Delete} add and remove cells.
+\btn{Done} keeps the changes, sorting the values and removing duplicates.  At least one Mach
+number and one angle of attack are required.
 
-A Mach number of 0.0 implies an incompressible solution.  A Prandtl-Glauert transformation is
-used to partially account for compressibility effects in the subsonic range.
+AOA is in degrees and sideslip in degrees or radians (positive with the wind from the right).
+Keep both within the linear lift range.  Mach number must be at least 0 (incompressible) and
+less than 1; a Prandtl-Glauert transformation partially accounts for compressibility, but
+transonic effects are not predicted.
 
 \subsection{Running an Analysis}
-Choosing \menu{Analyze} runs a solution at all the Mach and AOA breakpoints specified in the
-Test Conditions dialog.  The run time depends on the number of panels in the geometry and the
-number of Mach breakpoints (and to a much lesser extent on the number of AOA breakpoints).
-For typical problems the run time is measured in seconds.  A progress bar is shown for jobs
-that take more than a few seconds.  AeroLS reports an error instead of results if there is no
-geometry, if a reference quantity is not positive, if the control point location is not behind
-the quarter chord and on the panel, or if the equations are singular (see the limitations in
+\menu{Analyze} solves every combination of Mach number and AOA, typically in seconds.  Run time
+grows with the number of panels and Mach numbers, and little with the number of AOAs.  AeroLS
+reports an error if there is no geometry, a reference quantity is not positive, the control
+point is not behind the quarter chord and on the panel, or the equations are singular (see
 Section~\ref{sec:geometry}).
 
 \subsection{Viewing Analysis Results}
-When an analysis run has completed, a results window like that shown in
-Figure~\ref{fig:results} is displayed.  It lists all the tables that have been calculated by
-the program.  Definitions of the data in this list can be found in Section~\ref{sec:output}.
+A completed analysis opens the results window (Figure~\ref{fig:results}), which lists the
+calculated tables (defined in Section~\ref{sec:output}).
 
 \begin{figure}[H]
 \centering\shot{results_window}
 \caption{Results Window}\label{fig:results}
 \end{figure}
 
-You may select one or more of the tables in the list and then click on one of the buttons on
-the right hand side of the window:
+Select one or more tables and click a button:
 \begin{description}[leftmargin=2em]
-\item[View] shows the table in tabular (spreadsheet like) form.  The numbers can be copied to
-the clipboard and pasted directly into a spreadsheet program.
-\item[Lookup] brings up a window for interactive table lookups.  You specify an angle of attack
-and Mach number (for instance) and it finds the corresponding value, with linear
-interpolation if necessary.
-\item[Plot] creates a line plot of each selected table (Figure~\ref{fig:plot}).
-\item[Remove] deletes the selected tables from the list.
+\item[View] shows the table as a spreadsheet; its values can be copied and pasted elsewhere.
+\item[Lookup] looks up a value at a given angle of attack and Mach number, interpolating
+linearly.
+\item[Plot] plots each table (Figure~\ref{fig:plot}).
+\item[Remove] deletes the tables from the list.
 \end{description}
 
-The results window's \menu{File} menu saves the \emph{selected} tables with \menu{Save To CSV},
+The window's \menu{File} menu saves the \emph{selected} tables with \menu{Save To CSV},
 \menu{Save To FDA} or \menu{Save To OTIS}.
 
 \begin{figure}[H]
@@ -260,87 +202,57 @@ The results window's \menu{File} menu saves the \emph{selected} tables with \men
 \caption{Example Plot Window}\label{fig:plot}
 \end{figure}
 
-In a plot window you can zoom by dragging the mouse, and the pop-up menu (right click) and the
-\menu{File} menu let you print the plot or save it as a PNG or SVG image.  \menu{Edit} $>$
-\menu{Copy} copies it to the clipboard.  \btn{X-Plot} exchanges the independent variables.
-For tables with more than two independent variables the arrow buttons step through the others.
-A table with a single independent variable can be shown with a cubic spline through its
-points.  Table entries equal to the ``Undefined Value'' are not plotted.
+In a plot window, drag to zoom.  The \menu{File} and right-click menus print or save the plot
+(PNG or SVG), and \menu{Edit} $>$ \menu{Copy} copies it.  \btn{X-Plot} exchanges the
+independent variables, and arrow buttons step through any beyond two.  A table with one
+independent variable can be shown with a cubic spline.  ``Undefined Value'' entries are not
+plotted.
 
 \section{Geometry}\label{sec:geometry}
-The coordinate system used by AeroLS is shown in Figure~\ref{fig:axes}.  This is a body fixed
-coordinate system where the origin is typically located forward of the configuration being
-analyzed.  The X-coordinate axis runs along the longitudinal length of the vehicle and is
-positive aft.  The Z-coordinate axis runs vertically and is positive up.  The Y-coordinate is
-then found by the right-hand rule and is positive starboard or to the right of the vehicle (as
-viewed from behind looking forward).
+AeroLS uses a body fixed coordinate system (Figure~\ref{fig:axes}), with the origin typically
+ahead of the configuration: X positive aft, Y positive to starboard and Z positive up.
 
 \begin{figure}[H]
 \centering\includegraphics{figures/fig3_1.pdf}
 \caption{Coordinate System used by AeroLS}\label{fig:axes}
 \end{figure}
 
-Geometry in AeroLS is organized into a series of components each of which contains a series of
-networks or segments that define the wings to be analyzed.  Figure~\ref{fig:order} shows a
-wing component that contains two segments (networks).
-
-The geometry analyzed by AeroLS is defined by a series of quadrilateral panels (panels on the
-wing tip can have the outboard edge collapsed and so appear to be triangles).  The corner
-points for the panels are defined by a series of networks, or arrays, of points.  The networks
-can be in any order and can be organized in any way that is convenient for defining the wing
-planform.  However, slightly improved accuracy is gained if a single network stretches from
-the leading edge to the trailing edge, especially for highly cambered surfaces such as those
-with flaps deflected (see the AeroLS Theory Manual for more information).  Each network is
-made up of a series of columns or strings of points.  Each column is made up of a series of 3D
-points.  The points in a single column are ordered from leading edge to trailing edge.  The
-columns are ordered from inboard to outboard.
+Geometry is a set of components, each holding networks (segments) of quadrilateral panels; tip
+panels may have the outboard edge collapsed into triangles.  A network is a series of columns
+of 3D points, ordered inboard to outboard, with the points in each column ordered from leading
+to trailing edge (Figure~\ref{fig:order}).  Networks may be in any order and arrangement, but
+accuracy is slightly better if one network runs from leading to trailing edge, especially for
+highly cambered surfaces such as deflected flaps (see the AeroLS Theory Manual).
 
 \begin{figure}[H]
 \centering\includegraphics{figures/fig3_2.pdf}
 \caption{Definition of Point Ordering in AeroLS}\label{fig:order}
 \end{figure}
 
-Using this ordering system, the 1\textsuperscript{st} point in the 1\textsuperscript{st}
-column of the 1\textsuperscript{st} network is the apex of the wing as shown in
-Figure~\ref{fig:order}.  The next point is aft of the apex along the root chord line, and so
-on until the trailing edge of the 1\textsuperscript{st} network is reached.  Then the next
-point is the 1\textsuperscript{st} point of the 2\textsuperscript{nd} column.  The last point
-in the 1\textsuperscript{st} network is the most trailing edge point of the most outboard
-column of the network.
-
-It is not necessary for the inboard and outboard edges of the panels to be strictly
-streamwise.  For best accuracy, the inboard and outboard panel edges should be oriented to
-follow the local flow direction.
+The first point of the first column of the first network is therefore the wing apex, and the
+last point of a network is the trailing edge of its most outboard column.  Panel side edges
+need not be streamwise; for best accuracy they should follow the local flow direction.
 
 \subsubsection{Limitations}
-The geometry must be provided as a half model of a configuration that is symmetric about the
-XZ plane; AeroLS adds the mirror image.  Because of this, a surface lying in the plane of
-symmetry, such as a single fin on the centerline, can not be analyzed.
+Geometry must be a half model of a configuration symmetric about the XZ plane; AeroLS adds the
+mirror image.  A surface in the plane of symmetry, such as a single centerline fin, therefore
+cannot be analyzed.
 
-The control points of one segment must never coincide with the vortex lines trailing off of
-another segment.  This most often happens when a horizontal tail follows directly behind a
-wing.  The best way to avoid this problem is to mount the aft surface a small distance above
-or below the trailing edge of the forward one.  If two surfaces must be in the same XY plane,
-then care must be taken to make sure that the panels of each surface have the same spanwise
-spacing.
+No segment's control points may lie on the vortex lines trailing from another, as often happens
+with a tail directly behind a wing.  Mount the aft surface slightly above or below the trailing
+edge of the forward one, or give both the same spanwise panel spacing.
 
 \subsection{Creating Wing Segments}\label{sec:wingseg}
-AeroLS provides a minimal ability to create paneled wing segments (networks) using
-information about the planform.  A main drawback to this approach is that you can only create
-twisted but uncambered wings.  To create a cambered wing, you will need to create the geometry
-some other way and import it through one of the supported file formats (probably with the GGP
-format since the VL0 format doesn't support camber and the XML format is complex).
+The wing segment dialog (Figure~\ref{fig:seg}) creates twisted but uncambered segments from
+planform parameters.  For camber, import the geometry from a file (GGP is the easiest).
 
-The dialog (Figure~\ref{fig:seg}) accepts any combination of the parameters that are commonly
-used to define wing geometry.  Once enough information has been entered to calculate some
-other parameter it is filled in automatically.  A value that you type is marked
-\btn{Manually Input}; clear that box to have it calculated again.  Once all the parameters have
-been filled in, either manually or automatically, click \btn{Create}.  \btn{Clear All} empties
-the geometry fields.
+Enter any combination of parameters; the others are filled in as soon as they can be
+calculated.  A typed value is marked \btn{Manually Input}; clear the box to have it calculated
+again.  When the needed values are filled in, click \btn{Create}.  \btn{Clear All} empties the
+geometry fields.
 
-The span is measured along the segment, so it includes the effect of dihedral.  To calculate it
-from the leading edge points, enter the Y and Z coordinates of both, or the Y coordinates and
-the dihedral angle.
+Span is measured along the segment, including dihedral.  To calculate it from the leading edge
+points, enter their Y coordinates and either their Z coordinates or the dihedral.
 
 \begin{figure}[H]
 \centering\shot[0.25]{wing_segment}
@@ -364,9 +276,8 @@ twist & The root incidence angle minus the tip incidence angle (positive for was
 ir, it & The incidence of the root and tip chord lines\\
 \end{longtable}
 
-The dialog also specifies the number of panels in the chordwise and spanwise directions and
-how they are distributed.  The distribution options are shown in Figure~\ref{fig:dist} for
-the chordwise direction; the same ones can be used spanwise, from root to tip.
+The dialog also sets the number of chordwise and spanwise panels and their distribution
+(Figure~\ref{fig:dist} shows the chordwise options; spanwise ones run root to tip).
 
 \begin{figure}[H]
 \centering\includegraphics{figures/fig3_3.pdf}
@@ -374,23 +285,16 @@ the chordwise direction; the same ones can be used spanwise, from root to tip.
 \end{figure}
 
 \section{Input File Formats}\label{sec:formats}
-AeroLS can read three file formats: its own XML format (\texttt{.alsx}), VL0 geometry
-(\texttt{.vl0}), and GGP (\texttt{.ggp}).  AeroLS saves geometry and other input data only in
-the XML format.  A VL0 file is a simple ASCII format that allows you to easily specify
-uncambered trapezoid geometry, and GGP is a more general ASCII format for storing paneled
-geometry.  The name of the file becomes the name of the model when it is opened.  Numbers in
-all the files use a period as the decimal separator.
+AeroLS reads its own XML format (\texttt{.alsx}), VL0 (\texttt{.vl0}, uncambered trapezoids)
+and GGP (\texttt{.ggp}, general paneled geometry), but writes only XML.  The file name becomes
+the model name.  Numbers use a period as the decimal separator.
 
 \subsection{XML Format}
-This is the most complex, but most flexible, format that AeroLS supports.  XML files are text
-files that contain data stored with tags that are organized in a hierarchical manner.  Tags
-that are absent are given default values; a file with an invalid value is reported as an
-error.  It can be difficult to create one from scratch, so use an existing file as a template.
+XML is the most complex and most flexible format: a text file of hierarchical tags.  Absent
+tags get default values, and an invalid value is an error.  Start from an existing file.
 
-This format specifies the location of the corner points of each panel arranged into sets of
-networks.  This allows the user to specify camber and effects like continuous dihedral
-change.  An example is given in Table~\ref{tab:xml}.  The
-\texttt{<document>...</document>} tag pair is required.  All other tags are optional.
+It gives the corner points of every panel, which allows camber and continuous dihedral change
+(Table~\ref{tab:xml}).  Only the \texttt{<document>...</document>} tags are required.
 
 \begin{description}[style=nextline,leftmargin=2em]
 \item[\texttt{<modelName>}] The name of the configuration being analyzed.
@@ -428,19 +332,16 @@ meters.}
 \listing{Example AeroLS XML Input File}{VL0_Example_3/VL0 Example3.alsx}\label{tab:xml}
 
 \subsection{VL0 Format}
-AeroLS can read ``VL0 GMETRY.DAT'' formatted files, which must have the extension
-\texttt{.vl0}.  VL0 is a set of vortex lattice codes written by engineers at The Boeing
-Company in the early 1990's and is rarely used any more.  This geometry input format has the
-advantage of being very simple and compact.  It has the drawback that it is not possible to
-specify camber.
+AeroLS reads ``VL0 GMETRY.DAT'' files with the extension \texttt{.vl0}.  VL0 is a rarely used
+set of vortex lattice codes written at The Boeing Company in the early 1990's.  The format is
+simple and compact, but cannot specify camber.
 
-The VL0 format specifies a series of trapezoids that define the planform geometry.  An example
-is given in Table~\ref{tab:vl0} and a key to the parameters in Table~\ref{tab:vl0key}.  The
-geometry is the same as that in Table~\ref{tab:xml}.  Numbers may be separated by spaces or
-commas.  The format holds no moment reference center, so it is set to zero.
+It defines the planform as a series of trapezoids.  Table~\ref{tab:vl0} is an example, with the
+same geometry as Table~\ref{tab:xml}, and Table~\ref{tab:vl0key} the key.  Numbers are separated
+by spaces or commas.  The moment reference center is not stored and is set to zero.
 
-AeroLS asks for the length units when a VL0 file is read: feet, inches, meters or
-centimeters.  Area units must be consistent with the length units.
+AeroLS asks for the length units (feet, inches, meters or centimeters) when reading the file;
+area units must match.
 
 \listing{Example of the VL0 GMETRY.DAT Geometry Format}{VL0_Example_3/VL0 Example3.vl0}\label{tab:vl0}
 
@@ -475,39 +376,27 @@ The first values of x and y are always 0 and the last are always 100.
 \end{table}
 
 \subsection{GGP Format}
-GGP is an ASCII format that, like VL0, was developed at The Boeing Company.  It specifies
-strings of points grouped into networks.  Like the XML format it gives the location of every
-corner point of every panel, which allows camber and continuous dihedral change.  It only
-holds geometry, not other input parameters, which also makes it much easier to create by
-hand.  AeroLS asks for the length units when a GGP file is read.
+GGP, also from Boeing, is an ASCII format of point strings grouped into networks.  Like XML it
+gives every panel corner, but it holds only geometry, so it is much easier to write by hand.
+AeroLS asks for the length units when reading it.
 
-An example, the same geometry as Tables~\ref{tab:xml} and~\ref{tab:vl0}, is given in
-Table~\ref{tab:ggp}.  The 1\textsuperscript{st} line has a Fortran style format statement.
-In the example ``(3G15.7)'' means that there are three fixed width columns of general
-(floating point) format numbers that are 15 characters wide.  All that AeroLS cares about is
-the number of columns and the number of characters in each; it can read almost any number
-format placed in those columns.
+Table~\ref{tab:ggp} is the same geometry again.  The first line is a Fortran style format:
+``(3G15.7)'' means three columns of floating point numbers, 15 characters wide.  AeroLS uses
+only the number and width of the columns.
 
-Lines that start with an asterisk (except ``*EOF'' and ``*EOD'') are comments and are ignored.
-This includes the ``*COM'', ``*DUP'' and ``*DUPT'' lines; AeroLS assumes that the format on
-the 1\textsuperscript{st} line applies to the whole file.
+Lines starting with an asterisk, other than ``*EOF'' and ``*EOD'', are ignored, including
+``*COM'', ``*DUP'' and ``*DUPT''; the first line's format applies to the whole file.
 
-The rest of the file is a series of ``runs''.  Each run is a string of points that makes up a
-column in a network.  A run starts with its name, a combination of the network and string
-names: ``A1x1'' is network 1, string 1.  A new network starts when the network part of the
-name changes.  Network names can be anything as long as they end in a number.  The end of a
-run is marked by a ``*EOD'' or ``*EOF'' line.  The example contains 3 networks named ``A1'',
-``A2'' and ``A3''.
-
-The parameters in each run are labeled on the line following the 1\textsuperscript{st} run
-name, in this case ``X Y Z''.  Those three must be present; other parameters are ignored.
+The rest is a series of ``runs'', each one column of points, ending with ``*EOD'' or ``*EOF''.
+A run's name combines the network and string names (``A1x1'' is network A1, string 1); a change
+in the network part starts a new network.  Network names must end in a number.  The line after
+the first run name labels the parameters; X, Y and Z are required and others are ignored.
 
 \listing{Example of the GGP Geometry Format}{VL0_Example_3/VL0 Example3.ggp}\label{tab:ggp}
 
 \section{Analysis Output and File Formats}\label{sec:output}
-AeroLS calculates the aerodynamic properties listed in Table~\ref{tab:props}.  The
-coefficients are tables of Mach number and angle of attack; the derivatives are tables of Mach
-number, evaluated at zero angle of attack and sideslip.
+Table~\ref{tab:props} lists the results.  Coefficients are tables of Mach number and angle of
+attack; derivatives are tables of Mach number, at zero angle of attack and sideslip.
 
 {\small
 \begin{longtable}{@{}l p{0.72\textwidth}@{}}
@@ -535,43 +424,30 @@ CYr, Cnr, Clr & Side force, yawing and rolling moment due to yaw rate, $\hat r =
 CYp, Cnp, Clp & Side force, yawing and rolling moment due to roll rate, $\hat p = p\,b_{\mathrm{Ref}}/2V$\\
 \end{longtable}}
 
-The selected tables can be written to CSV, FDA or OTIS files.  CSV can easily be read into a
-spreadsheet program.  FDA (Functional Data Handling System ASCII, or FDHS) is a more general
-but more complex format.  CSV and FDA are briefly described below.
+Selected tables can be saved as CSV (for spreadsheets), FDA (Functional Data Handling System
+ASCII, more general and more complex) or OTIS files.
 
 \subsection{CSV Format}
-The specially organized CSV format used by AeroLS is convenient for moving data to and from
-spreadsheet programs and it is easy to read and create by hand (Table~\ref{tab:csv}).
+The CSV layout is easy to use in a spreadsheet or write by hand (Table~\ref{tab:csv}).  All
+tables in a file must have the same breakpoints, so the coefficients and the derivatives must
+be saved to separate files.
 
-It has one major limitation: all the tables in a file must have exactly the same set of
-breakpoints.  The force and moment tables are functions of Mach number and angle of attack
-while the derivatives are only functions of Mach number, so the two must be saved to separate
-CSV files.
-
-The first four lines of the file are comments and can contain anything.  AeroLS writes the
-reference quantities into the first.  The fifth line contains the number of breakpoints in
-each independent variable; in the example there are 3 Mach numbers and 9 angles of attack.
-The sixth line names the independent variables (``Mach'', ``Alpha'') and then each dependent
-table (here CN, CA, CMb, CL, CD and CM).  The data begin on the seventh line, with the
-independent values in the leftmost columns, ordered from the most negative to the most
-positive.  All combinations of the independent variables must occur in order: all the angles
-of attack for one Mach number, then all of them for the next.
+Lines 1--4 are comments (AeroLS puts the reference quantities in the first).  Line 5 gives the
+number of breakpoints of each independent variable (here 3 Mach numbers and 9 angles of
+attack), and line 6 names the variables (``Mach'', ``Alpha'') and the tables.  The data follow,
+independent values in the leftmost columns, in ascending order and in every combination: all
+angles of attack for one Mach number, then the next.
 
 \listing{Example of a CSV Formatted Table Output File}{VL0_Example_3/Forces & Moments.csv}\label{tab:csv}
 
 \subsection{FDA Format}
-The FDA format was developed and is used by The Boeing Company.  FDA files can hold any number
-of tables, each with different independent variables and breakpoints, so a single file can
-hold all the tables output by AeroLS.  Table~\ref{tab:fda} holds the same data as
-Table~\ref{tab:csv}.
+FDA, also from Boeing, holds any number of tables with different breakpoints, so one file can
+hold all the results.  Table~\ref{tab:fda} has the same data as Table~\ref{tab:csv}.
 
-The first line of the file is ``*FDHS''.  Lines starting with a semicolon are comments; AeroLS
-uses them to list the reference quantities.  Each table follows in turn.  A table starts with
-a line giving its name, the names of its independent variables, and the number of breakpoints
-in each.  The next line should read ``all all''.  Then come the breakpoints of the last
-independent variable named, followed by those of the others, ending with the
-1\textsuperscript{st}.  Finally the table values are listed, cycling through the breakpoints.
-There are at most 6 numbers on a line.
+The first line is ``*FDHS'' and lines starting with a semicolon are comments.  Each table has a
+line with its name, independent variable names and breakpoint counts; a line reading
+``all all''; the breakpoints of the last variable named, then of the others, ending with the
+first; and the values, cycling through the breakpoints, at most 6 per line.
 
 \listing{Example of an FDA Formatted Table Output File}{VL0_Example_3/Forces & Moments.fda}\label{tab:fda}
 

@@ -28,6 +28,7 @@ import java.awt.event.*;
 import java.net.MalformedURLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ResourceBundle;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
 import javax.swing.*;
@@ -236,6 +237,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
         //  1st add the row parameter.
 		Param theParam = pdb.get(pLabels[0]);
 		ParamInput thePI = new ParamInput( theParam );
+        setLabelToolTips(thePI, toolTip(ROWS));
         panel.add(thePI);
 
         //  Create a distrubtion menu for the rows.
@@ -255,6 +257,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
         //  2nd add the column parameter.
 		theParam = pdb.get(pLabels[1]);
 		thePI = new ParamInput( theParam );
+        setLabelToolTips(thePI, toolTip(COLUMNS));
         panel.add(thePI);
 
         //  Create a distrubtion menu for the rows.
@@ -272,6 +275,26 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
         return panel;
 	}
 	
+
+    /**
+     * Return the tool tip text for the parameter with the given label.
+     */
+    private static String toolTip(String label) {
+        String key = label.replace(" ", "").replace("/", "") + "ToolTip";
+        return ResourceBundle.getBundle("appStrings").getString(key);
+    }
+
+    /**
+     * Set the tool tip of every text label found in the container.
+     */
+    private static void setLabelToolTips(Container container, String text) {
+        for (Component child : container.getComponents()) {
+            if (child instanceof JLabel)
+                ((JLabel)child).setToolTipText(text);
+            else if (child instanceof Container)
+                setLabelToolTips((Container)child, text);
+        }
+    }
 
     /**
      * Make all of the geometry parameters undefined and automatically calculated again,
@@ -325,6 +348,9 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
 
             if (theParam == null)
                 throw new NullPointerException("Parameter " + pLabels[i] + " not found in database.");
+
+            //	The input field shows the description as the tool tip of its label.
+            theParam.setDescription(toolTip(pLabels[i]));
 
             //	Create text field for inputing this parameter's value.
             AutoParamInput thePI = new AutoParamInput(theParam);

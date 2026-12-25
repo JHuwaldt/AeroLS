@@ -62,7 +62,11 @@ public class dihedfn_b_zrle_ztle extends AbstractParamMethod<Angle> {
         double b = inputs[0].doubleValue(SI.METER);
         double zrle = inputs[1].doubleValue(SI.METER);
         double ztle = inputs[2].doubleValue(SI.METER);
-        double dihed = Math.asin((ztle - zrle) / b);
+        double sin = (ztle - zrle) / b;
+        //  Unit conversions can leave a vertical segment a hair outside the domain of asin.
+        if (Math.abs(sin) > 1 && Math.abs(sin) < 1 + 1e-9)
+            sin = Math.signum(sin);
+        double dihed = Math.asin(sin);
         return Parameter.valueOf(dihed, SI.RADIAN);
     }
 

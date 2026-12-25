@@ -33,7 +33,8 @@ def point_ordering():
     # (spanwise station, leading edge, trailing edge)
     nets = [((50, 50, 160), (185, 110, 175)), ((185, 110, 175), (260, 170, 210))]
     ncols = [6, 3]
-    body = []
+    # A typical panel, shaded first so that the grid lines are drawn over it
+    body = ["<polygon points='140,110 162.5,118.125 162.5,136.25 140,130' fill='#d9d9d9'/>"]
     for ((y0, le0, te0), (y1, le1, te1)), n in zip(nets, ncols):
         def pt(s, c):
             le = le0 + (le1 - le0) * s
@@ -47,16 +48,18 @@ def point_ordering():
     body += [line(50, 30, 290, 30, arrow=True), line(50, 30, 50, 220, arrow=True),
              text(294, 34, "Y"), text(46, 232, "X"), text(36, 28, "Z"),
              "<circle cx='50' cy='30' r='2.5'/>"]
-    # Points 1, 2 and the first point of the second column
-    for x, y in ((50, 50), (50, 77.5), (72.5, 60)):
+    # The first point, and the points that start row 3 and column 3
+    for x, y in ((50, 50), (50, 105), (95, 70)):
         body.append(f"<circle cx='{x}' cy='{y}' r='3'/>")
     body += [line(96, 14, 53, 47, arrow=True), text(98, 14, "Column #1"),
              line(150, 24, 98, 67, arrow=True), text(152, 24, "Column #3"),
              line(16, 50, 46, 50, arrow=True), text(2, 44, "Row #1"),
              line(16, 100, 47, 105, arrow=True), text(2, 96, "Row #3"),
-             "<rect x='97' y='106' width='62' height='13' fill='white'/>",
+             "<rect x='80' y='114' width='60' height='13' fill='white'/>",
              "<rect x='193' y='166' width='62' height='13' fill='white'/>",
-             text(100, 116, "Network #1"), text(196, 176, "Network #2")]
+             text(83, 124, "Network #1"), text(196, 176, "Network #2"),
+             line(198, 84, 154, 121, arrow=True),
+             text(200, 76, "Typical"), text(200, 88, "Panel")]
     svg("fig3_2.svg", 310, 240, body)
 
 

@@ -59,4 +59,39 @@ class ParamMethodTest implements ParamNames {
         set(pdb, ZTLE, 2, SI.METER);
         assertEquals(30, get(pdb, GAMSEG, NonSI.DEGREE_ANGLE), 1e-9);
     }
+
+    @Test
+    void spanFromLeadingEdgePointsIncludesDihedral() throws Exception {
+        ParamDatabase pdb = new ProjectData().pdb;
+        set(pdb, YRLE, 1, SI.METER);
+        set(pdb, YTLE, 4, SI.METER);
+        set(pdb, ZRLE, 0, SI.METER);
+        set(pdb, ZTLE, 4, SI.METER);
+        assertEquals(5, get(pdb, BSEG, SI.METER), 1e-9);
+    }
+
+    @Test
+    void spanFromYLocationsAndDihedralGivesTipHeight() throws Exception {
+        ParamDatabase pdb = new ProjectData().pdb;
+        set(pdb, YRLE, 0, SI.METER);
+        set(pdb, YTLE, 10, SI.METER);
+        set(pdb, GAMSEG, 60, NonSI.DEGREE_ANGLE);
+        set(pdb, ZRLE, 1, SI.METER);
+        assertEquals(20, get(pdb, BSEG, SI.METER), 1e-9);
+        assertEquals(1 + 20 * Math.sin(Math.PI / 3), get(pdb, ZTLE, SI.METER), 1e-9);
+    }
+
+    /** A vertical fin, entered in feet so that the span is converted back and forth. */
+    @Test
+    void verticalSegmentHasNinetyDegreesOfDihedral() throws Exception {
+        for (double height : new double[] {3, 0.1, 7.3, 123.456}) {
+            ParamDatabase pdb = new ProjectData().pdb;
+            set(pdb, YRLE, 2, NonSI.FOOT);
+            set(pdb, YTLE, 2, NonSI.FOOT);
+            set(pdb, ZRLE, 0, NonSI.FOOT);
+            set(pdb, ZTLE, height, NonSI.FOOT);
+            assertEquals(height, get(pdb, BSEG, NonSI.FOOT), 1e-9);
+            assertEquals(90, get(pdb, GAMSEG, NonSI.DEGREE_ANGLE), 1e-6);
+        }
+    }
 }

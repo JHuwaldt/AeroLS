@@ -57,6 +57,8 @@ Results differ from those of earlier versions because errors in the solution wer
 * The wake length no longer depends only on the largest Y coordinate, and singular equations are reported.
 Other changes:
 * Saving after opening a VL0 or GGP file no longer overwrites it, and other file and dialog errors were fixed.
+* AeroLS asks to save unsaved changes before closing, quitting or opening another file.
+* The New Wing Segment dialog calculates parameters again, and the span it calculates includes dihedral.
 * Plots now use JFreeChart, with zoom, printing, copy, and PNG and SVG export.
 * XML files are read and written with JScience. The file format is unchanged.
 * Updated theory manual and user's guide sources.

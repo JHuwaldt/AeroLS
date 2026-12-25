@@ -26,15 +26,17 @@
 - Exceptions: empty selections, zoom in at 1/1, zero panel counts, test condition rows.
 - Zero reference values not reported; results windows created off the event thread.
 - Table edits rounded to single precision.
+- No unsaved changes prompt on close, quit or open (added after the review).
+- New Wing Segment dialog calculated no parameters (also true of 1.2.2c), and opened too
+  small to show the panel counts (both found after the review).
+- Span from the root and tip leading edges ignored dihedral (now uses Y and Z, or Y and
+  dihedral).
 
 ## Open: for the author to decide
 
-- **No unsaved changes prompt** on close, quit or open.
 - **A surface in the plane of symmetry** (a single fin on the centerline) of a half
   model can't be analyzed: its mirror image coincides with it. It gave NaN before and
   is now reported as singular geometry.
-- **Span from the root and tip Y locations** (`bfn_yrle_ytle`) ignores dihedral, unlike
-  the other span relations.
 - Geometry and references can be edited while an analysis is running.
 - References are changed as they are typed; the dialog has no Cancel.
 - Table views show at most 4 decimals, so small derivatives appear as zero.

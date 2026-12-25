@@ -31,6 +31,8 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 import java.net.MalformedURLException;
+import java.util.Arrays;
+import java.util.function.IntSupplier;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -111,6 +113,20 @@ public class AppWindow extends JFrame implements ParamNames {
 	*/
 	private File sourceRef;
 
+	/**
+	*  What Save would have written when the model was created, opened or last saved.
+	*/
+	private byte[] savedState;
+
+	/** The answers to the unsaved changes question, in the order of its buttons. */
+	static final int SAVE = 0, DONT_SAVE = 1, CANCEL = 2;
+
+	/** Asks what to do with unsaved changes.  Tests replace it. */
+	IntSupplier savePrompt = this::askToSave;
+
+	/** True while the unsaved changes question is showing in any window. */
+	private static boolean asking;
+
 
     /**
     *  Construct a new AeroLS application document window with the given title.
@@ -126,8 +142,23 @@ public class AppWindow extends JFrame implements ParamNames {
 		this.setSize(FRM_WIDTH, FRM_HEIGHT);
 		this.setResizable( true );
 
-		//  Have the window dispose of itself when it closes.
-		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+		//  Closing and quitting first offer to save any changes.
+		this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+		final QuitListener quitListener = () -> !mayDiscard();
+		MDIApplication.addQuitListener(quitListener);
+		this.addWindowListener(new WindowAdapter() {
+		    @Override
+		    public void windowClosing(WindowEvent e) {
+		        if (mayDiscard())
+		            dispose();
+		    }
+
+		    @Override
+		    public void windowClosed(WindowEvent e) {
+		        //  Or else the closed window is never freed.
+		        MDIApplication.removeQuitListener(quitListener);
+		    }
+		});
 
         //  Lay out this window's contents.
 		Container cp = this.getContentPane();
@@ -237,6 +268,8 @@ public class AppWindow extends JFrame implements ParamNames {
 
 		//  Increment the window count.
 		++windowCount;
+
+		savedState = currentState();
     }
 
 
@@ -384,7 +417,7 @@ public class AppWindow extends JFrame implements ParamNames {
         File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, "Choose an input file", dir,
                 "", MDIApplication.getFilenameFilter());
 
-        if (theFile != null)
+        if (theFile != null && mayDiscard())
             // Go open the file and add its data to this window.
             openFile(theFile);
 
@@ -432,6 +465,8 @@ public class AppWindow extends JFrame implements ParamNames {
             //  Update the main window display.
             this.update();
 
+            savedState = currentState();
+
         } catch (InterruptedException e) {
             //  If user cancels, just continue.
         } catch (IOException e) {
@@ -459,13 +494,7 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  to the last saved or opened file.
 	*/
 	public void handleSave( ActionEvent event ) {
-
-	    //  If there is no current file, ask the user for one.
-        if (fileRef == null)
-            handleSaveAs(null);
-
-        else
-            writeOutData(fileRef);
+	    save();
 	}
 
 
@@ -474,7 +503,25 @@ public class AppWindow extends JFrame implements ParamNames {
 	*  the currently loaded geometry as well as any analysis parameters.
 	*/
 	public void handleSaveAs( ActionEvent event ) {
+	    saveAs();
+	}
 
+
+	/**
+	*  Save to the current file, asking for one if there is none.
+	*
+	*  @return true if the file was written.
+	*/
+	private boolean save() {
+        return fileRef == null ? saveAs() : writeOutData(fileRef);
+	}
+
+	/**
+	*  Save to a file chosen by the user.
+	*
+	*  @return true if the file was written.
+	*/
+	private boolean saveAs() {
 		// Does this data already have a file name/path associated with it?
         String dir = null;
         if (sourceRef != null)
@@ -493,13 +540,16 @@ public class AppWindow extends JFrame implements ParamNames {
                 String canNotWrite2File = "<html>Can not write to the selected file.<br>Make sure it is not locked or in use by another program.</html>";
                 JOptionPane.showMessageDialog(AppWindow.this,
                         canNotWrite2File, "I/O Error", JOptionPane.ERROR_MESSAGE);
-                return;
+                return false;
             }
 
-		    if (writeOutData(chosenFile))
+		    if (writeOutData(chosenFile)) {
                 fileRef = sourceRef = chosenFile;
+                return true;
+            }
 		}
 
+		return false;
 	}
 
 
@@ -533,6 +583,7 @@ public class AppWindow extends JFrame implements ParamNames {
 
 			// Change the name of this guiApp's windows to match the new file name.
 			this.setTitle(FileUtils.getFileNameWithoutExtension(theFile));
+			savedState = currentState();
 			return true;
 
 		} catch( IOException e ) {
@@ -540,6 +591,62 @@ public class AppWindow extends JFrame implements ParamNames {
 			return false;
 		}
 
+	}
+
+
+	/**
+	*  Return what Save would write now, or null if the model can't be written.
+	*/
+	private byte[] currentState() {
+	    try {
+	        ByteArrayOutputStream out = new ByteArrayOutputStream();
+	        XMLInterface.outputToXML(out, data);
+	        return out.toByteArray();
+
+	    } catch (IOException e) {
+	        e.printStackTrace();
+	        return null;
+	    }
+	}
+
+	/**
+	*  Return true if the model has changed since it was created, opened or saved.
+	*/
+	boolean isModified() {
+	    byte[] state = currentState();
+	    return state == null || !Arrays.equals(state, savedState);
+	}
+
+	/**
+	*  Return true if the model in this window may be thrown away: it has no unsaved
+	*  changes, or the user saved them or chose not to.
+	*/
+	boolean mayDiscard() {
+	    if (!isModified())
+	        return true;
+	    if (asking)
+	        return false;    //  For example, Quit chosen while the question is showing.
+
+	    asking = true;
+	    try {
+	        int answer = savePrompt.getAsInt();
+	        if (answer == SAVE)
+	            return save();
+	        return answer == DONT_SAVE;
+
+	    } finally {
+	        asking = false;
+	    }
+	}
+
+	private int askToSave() {
+	    setVisible(true);
+	    toFront();
+	    Object[] options = {"Save", "Don't Save", "Cancel"};
+	    return JOptionPane.showOptionDialog(this,
+	            "Do you want to save the changes to \"" + getTitle() + "\"?", "Unsaved Changes",
+	            JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE, null,
+	            options, options[SAVE]);
 	}
 
 
@@ -674,7 +781,7 @@ public class AppWindow extends JFrame implements ParamNames {
                 //  Show the set/change references dialog window.
     	        JDialog dialog = new NewWingSegDialog(this, "New Wing Segment", comp, data.pdb);
     	        dialog.pack();
-    	        dialog.setSize(new Dimension(700,540));
+    	        dialog.setSize(new Dimension(820, dialog.getHeight()));
 
                 //  Position the dialog.
                 dialog.setLocation(AppUtilities.dialogPosition(dialog));

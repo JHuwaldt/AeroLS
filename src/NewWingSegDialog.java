@@ -26,6 +26,8 @@ import jahuwaldt.swing.EscapeJDialog;
 import java.awt.*;
 import java.awt.event.*;
 import java.net.MalformedURLException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
 import javax.swing.*;
@@ -40,6 +42,9 @@ import javax.swing.*;
  * @version January 21, 2024
  */
 public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
+
+    //  The geometry input fields and the parameters they display.
+    private final Map<AutoParamInput<?>, AutoParam<?>> geomInputs = new LinkedHashMap<>();
 
     //  A reference to the main application window.
     private final AppWindow mainWindow;
@@ -163,7 +168,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
 		clearAllButton.addActionListener(new ActionListener() {
             @Override
             public  void actionPerformed( ActionEvent evt ) {
-			    AutoParam.clearAllParams(pdb);
+			    clearGeometry();
             }
 		});
 
@@ -269,6 +274,27 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
 	
 
     /**
+     * Make all of the geometry parameters undefined and automatically calculated again,
+     * including any that have been blanked (made manual). The panel counts are kept.
+     */
+    private void clearGeometry() {
+        for (AutoParam<?> param : geomInputs.values()) {
+            param.makeUndefined();
+            param.makeAutoAndUpdate();
+        }
+    }
+
+    /**
+     * The parameters belong to the whole program, so stop them from notifying the input
+     * fields of this dialog once it is gone.
+     */
+    @Override
+    public void dispose() {
+        geomInputs.forEach((input, param) -> param.deleteObserver(input));
+        super.dispose();
+    }
+
+    /**
      * Layout the selected parameters in the parameter database by adding them
      * as components in a grid bag layout to a new panel and returning that panel.
      *
@@ -277,7 +303,7 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
      * @param pLabels An list of string labels for the parameters that are to be displayed.
      * @return A panel containing all the parameter input boxes.
      */
-    private static JPanel layoutOrderedParams(ParamDatabase pdb, int columns, String[] pLabels)
+    private JPanel layoutOrderedParams(ParamDatabase pdb, int columns, String[] pLabels)
             throws MalformedURLException {
         int i = 0;
         int xPos = 0, yPos = 0;
@@ -295,13 +321,14 @@ public class NewWingSegDialog extends EscapeJDialog implements ParamNames {
             constraints.anchor = GridBagConstraints.CENTER;	//	Justification in cell
 
             //	Get the next element from database.
-            AdvParam theParam = (AdvParam) pdb.get(pLabels[i]);
+            AutoParam theParam = (AutoParam) pdb.get(pLabels[i]);
 
             if (theParam == null)
                 throw new NullPointerException("Parameter " + pLabels[i] + " not found in database.");
 
             //	Create text field for inputing this parameter's value.
-            AdvParamInput thePI = new AdvParamInput(theParam);
+            AutoParamInput thePI = new AutoParamInput(theParam);
+            geomInputs.put(thePI, theParam);
             gridbag.setConstraints(thePI, constraints);
             panel.add(thePI);
 

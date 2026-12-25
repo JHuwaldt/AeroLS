@@ -186,7 +186,9 @@ what it held.  \menu{Save} and \menu{Save As} write an AeroLS XML file (\texttt{
 AeroLS never writes over a VL0 or GGP file: after opening one of these, \menu{Save} asks you
 to choose a new file.
 
-AeroLS does not currently warn you about unsaved changes when a window is closed.
+If there are unsaved changes when you close a window, quit, or open a file into the
+window, AeroLS asks whether to save them.  Analysis results are not included: save
+them from the results window.
 
 The \menu{Edit} menu has no enabled items in this window.  There is no printing of the
 geometry.
@@ -331,11 +333,17 @@ format since the VL0 format doesn't support camber and the XML format is complex
 
 The dialog (Figure~\ref{fig:seg}) accepts any combination of the parameters that are commonly
 used to define wing geometry.  Once enough information has been entered to calculate some
-other parameter it is filled in automatically.  Once all the parameters have been filled in,
-either manually or automatically, click \btn{Create}.  \btn{Clear All} empties the fields.
+other parameter it is filled in automatically.  A value that you type is marked
+\btn{Manually Input}; clear that box to have it calculated again.  Once all the parameters have
+been filled in, either manually or automatically, click \btn{Create}.  \btn{Clear All} empties
+the geometry fields.
+
+The span is measured along the segment, so it includes the effect of dihedral.  To calculate it
+from the leading edge points, enter the Y and Z coordinates of both, or the Y coordinates and
+the dihedral angle.
 
 \begin{figure}[H]
-\centering\includegraphics[width=\textwidth]{figures/wing_segment.png}
+\centering\shot[0.25]{wing_segment}
 \caption{New Wing Segment Dialog}\label{fig:seg}
 \end{figure}
 
@@ -352,7 +360,7 @@ Sweep 1/4c & The sweep angle of the 1/4 chord line\\
 Sweep TE & The trailing edge sweep angle\\
 MAC & The mean aerodynamic (geometric) chord length\\
 dihedral & The angle the segment makes with the Y axis (0 = horizontal, 90\textdegree\ = vertical)\\
-twist & The difference in incidence angles between the tip and root chords\\
+twist & The root incidence angle minus the tip incidence angle (positive for washout)\\
 ir, it & The incidence of the root and tip chord lines\\
 \end{longtable}
 

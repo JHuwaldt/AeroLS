@@ -181,7 +181,9 @@ public class ProjectData implements ParamNames {
             aParam.addMethod(method);
             method = new bfn_AR_Cr_Ct(ARSEG, CRSEG, CTSEG);
             aParam.addMethod(method);
-            method = new bfn_yrle_ytle(YRLE, YTLE);
+            method = new bfn_yrle_ytle_zrle_ztle(YRLE, YTLE, ZRLE, ZTLE);
+            aParam.addMethod(method);
+            method = new bfn_yrle_ytle_dihed(YRLE, YTLE, GAMSEG);
             aParam.addMethod(method);
             aParam.setAvailUnits(LENGTH_UNITS);
 

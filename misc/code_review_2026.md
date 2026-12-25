@@ -31,6 +31,9 @@
   small to show the panel counts (both found after the review).
 - Span from the root and tip leading edges ignored dihedral (now uses Y and Z, or Y and
   dihedral).
+- Taper from the leading edge and quarter chord sweeps used the full wing formula with a
+  segment aspect ratio (0.71 instead of 0.5). Added AR and taper from the trailing edge sweep.
+- Added the tip chord from the span, root chord and any two sweep angles.
 
 ## Open: for the author to decide
 

@@ -1,7 +1,8 @@
 /*
- *  bfn_yrle_ytle - Method for calculating wing span as a function of yrle & ytle.
+ *  bfn_yrle_ytle_zrle_ztle - Method for calculating wing span as a function of yrle, ytle,
+ *                            zrle & ztle.
  *
- *  Copyright (C) 1998 - 2015 by Joseph A. Huwaldt 
+ *  Copyright (C) 1998 - 2026 by Joseph A. Huwaldt 
  *  All rights reserved.
  *
  *   This library is free software; you can redistribute it and/or

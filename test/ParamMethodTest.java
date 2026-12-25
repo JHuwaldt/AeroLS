@@ -1,5 +1,6 @@
 import static org.junit.jupiter.api.Assertions.*;
 
+import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
@@ -93,5 +94,64 @@ class ParamMethodTest implements ParamNames {
             assertEquals(height, get(pdb, BSEG, NonSI.FOOT), 1e-9);
             assertEquals(90, get(pdb, GAMSEG, NonSI.DEGREE_ANGLE), 1e-6);
         }
+    }
+
+    //  A segment with a span of 10, a root chord of 3 and a tip chord of 1.5.
+    private static final double TAN_LE = Math.tan(Math.PI / 6);
+    private static final double SWEEP_C4 = Math.toDegrees(Math.atan(TAN_LE - 0.25 * 1.5 / 10));
+    private static final double SWEEP_TE = Math.toDegrees(Math.atan(TAN_LE - 1.5 / 10));
+    private static final double ASPECT_RATIO = 100 / 22.5;
+
+    private static ParamDatabase sweeps(String aftSweep, double value) throws Exception {
+        ParamDatabase pdb = new ProjectData().pdb;
+        set(pdb, SWEEPLE_SEG, 30, NonSI.DEGREE_ANGLE);
+        set(pdb, aftSweep, value, NonSI.DEGREE_ANGLE);
+        return pdb;
+    }
+
+    @Test
+    void taperFollowsFromSweepsAndAspectRatio() throws Exception {
+        for (ParamDatabase pdb : new ParamDatabase[] {
+            sweeps(SWEEPC4_SEG, SWEEP_C4), sweeps(SWEEPTE_SEG, SWEEP_TE)}) {
+            set(pdb, ARSEG, ASPECT_RATIO, Dimensionless.UNIT);
+            assertEquals(0.5, get(pdb, TAPER_SEG, Dimensionless.UNIT), 1e-9);
+        }
+    }
+
+    @Test
+    void aspectRatioFollowsFromSweepsAndTaper() throws Exception {
+        for (ParamDatabase pdb : new ParamDatabase[] {
+            sweeps(SWEEPC4_SEG, SWEEP_C4), sweeps(SWEEPTE_SEG, SWEEP_TE)}) {
+            set(pdb, TAPER_SEG, 0.5, Dimensionless.UNIT);
+            assertEquals(ASPECT_RATIO, get(pdb, ARSEG, Dimensionless.UNIT), 1e-9);
+        }
+    }
+
+    @Test
+    void tipChordFollowsFromSpanRootChordAndTwoSweeps() throws Exception {
+        String[][] pairs = {{SWEEPLE_SEG, SWEEPC4_SEG}, {SWEEPLE_SEG, SWEEPTE_SEG},
+            {SWEEPC4_SEG, SWEEPTE_SEG}};
+        for (String[] pair : pairs) {
+            ParamDatabase pdb = new ProjectData().pdb;
+            set(pdb, BSEG, 10, SI.METER);
+            set(pdb, CRSEG, 3, SI.METER);
+            for (String sweep : pair) {
+                double value = sweep.equals(SWEEPLE_SEG) ? 30
+                        : sweep.equals(SWEEPC4_SEG) ? SWEEP_C4 : SWEEP_TE;
+                set(pdb, sweep, value, NonSI.DEGREE_ANGLE);
+            }
+            assertEquals(1.5, get(pdb, CTSEG, SI.METER), 1e-9);
+            assertEquals(0.5, get(pdb, TAPER_SEG, Dimensionless.UNIT), 1e-9);
+            assertEquals(ASPECT_RATIO, get(pdb, ARSEG, Dimensionless.UNIT), 1e-9);
+            assertEquals(30, get(pdb, SWEEPLE_SEG, NonSI.DEGREE_ANGLE), 1e-9);
+        }
+    }
+
+    @Test
+    void sweepsThatCrossBeforeTheTipGiveNoTipChord() throws Exception {
+        ParamDatabase pdb = sweeps(SWEEPTE_SEG, 0);
+        set(pdb, BSEG, 10, SI.METER);
+        set(pdb, CRSEG, 3, SI.METER);
+        assertFalse(pdb.get(CTSEG).isDefined());
     }
 }

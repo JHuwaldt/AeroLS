@@ -196,6 +196,10 @@ public class ProjectData implements ParamNames {
             aParam.addMethod(method);
             method = new ARvfn_sweepLE_sweep4_taper(SWEEPLE_SEG, SWEEPC4_SEG, TAPER_SEG);
             aParam.addMethod(method);
+            //  Half of the full wing aspect ratio is that of one segment.
+            method = new ScaledMethod<>(
+                    new ARfn_sweepLE_sweepTE_taper(SWEEPLE_SEG, SWEEPTE_SEG, TAPER_SEG), 0.5);
+            aParam.addMethod(method);
 
             //	Sseg parameter
             method = new Sfn_b_AR(BSEG, ARSEG);
@@ -226,6 +230,12 @@ public class ProjectData implements ParamNames {
             aParam.setParamVerifier(new ChordVerifier());
             method = new Ctfn_taper_Cr(TAPER_SEG, CRSEG);
             aParam.addMethod(method);
+            method = new Ctfn_b_Cr_sweeps(BSEG, CRSEG, SWEEPLE_SEG, SWEEPTE_SEG, 1);
+            aParam.addMethod(method);
+            method = new Ctfn_b_Cr_sweeps(BSEG, CRSEG, SWEEPLE_SEG, SWEEPC4_SEG, 0.25);
+            aParam.addMethod(method);
+            method = new Ctfn_b_Cr_sweeps(BSEG, CRSEG, SWEEPC4_SEG, SWEEPTE_SEG, 0.75);
+            aParam.addMethod(method);
             aParam.setAvailUnits(LENGTH_UNITS);
 
             //	Taper ratio parameter
@@ -235,7 +245,13 @@ public class ProjectData implements ParamNames {
             aParam.setParamVerifier(new taperVerifier());
             method = new taperfn_Cr_Cbar(CRSEG, MAC_SEG);
             aParam.addMethod(method);
-            method = new taperfn_swpLE_swp4_AR(SWEEPLE_SEG, SWEEPC4_SEG, ARSEG);
+            //  The sweep formulas are written for a full wing, which has twice the aspect
+            //  ratio of one segment (half of a wing).
+            method = new ScaledMethod<>(
+                    new taperfn_swpLE_swp4_AR(SWEEPLE_SEG, SWEEPC4_SEG, ARSEG), 1, 1, 1, 2);
+            aParam.addMethod(method);
+            method = new ScaledMethod<>(
+                    new taperfn_swpLE_swpTE_AR(SWEEPLE_SEG, SWEEPTE_SEG, ARSEG), 1, 1, 1, 2);
             aParam.addMethod(method);
 
             //	MACseg parameter

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="misc/art/Icon1024x1024.png" alt="AeroLS icon" width="200" height="200">
+</p>
+
 # AeroLS
 
 AeroLS is a Java desktop application that analyzes aerodynamic lifting surfaces with a vortex lattice method. It computes the forces, moments and stability derivatives of thin wings (planform and camber, no thickness) at small angles of attack and sideslip in subsonic, inviscid flow.

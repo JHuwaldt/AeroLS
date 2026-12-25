@@ -190,7 +190,7 @@ public class AeroLS extends MDIApplication {
 				//  Load in the application's icon image.
 				Icon appIcon = null;
 				try {
-					URL imgURL = ClassLoader.getSystemResource("images/Icon64x64.gif");
+					URL imgURL = ClassLoader.getSystemResource("images/Icon64x64.png");
 					appIcon = new ImageIcon(imgURL);
 				} catch (Exception ex) {
                     ex.printStackTrace();

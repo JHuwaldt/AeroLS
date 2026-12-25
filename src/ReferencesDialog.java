@@ -29,6 +29,9 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.*;
 import java.net.MalformedURLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.measure.quantity.Quantity;
 import javax.swing.*;
 
 /**
@@ -48,6 +51,16 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
     //  A text field to contain the model name.
     private final JTextField nameTField;
 
+    //  The program's reference parameters, and the copies of them that are edited here.
+    //  The program's parameters only change when the user clicks "Done".
+    private final ParamDatabase programParams;
+    private final ParamDatabase editParams = new ParamDatabase();
+
+    //  The input fields of the reference parameters.
+    private final List<AdvParamInput<?>> paramInputs = new ArrayList<>();
+
+    private final JButton cancelBtn = new JButton("Cancel");
+
     /**
      * Construct a dialog that allows the user to enter/change the values of
      * various reference quantities.
@@ -64,6 +77,7 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
         super(parent, title);
 
         mainWindow = parent;
+        programParams = pdb;
 
         //  Layout the dialog window.
         Container cp = this.getContentPane();
@@ -92,7 +106,9 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
         pLabels[i] = XMRC; ++i;
         pLabels[i] = YMRC; ++i;
         pLabels[i] = ZMRC; ++i;
-        JPanel paramPanel = layoutOrderedParams(pdb, 2, pLabels);
+        for (String pLabel : pLabels)
+            editParams.put(pLabel, copyOf((AdvParam<?>) pdb.get(pLabel)));
+        JPanel paramPanel = layoutOrderedParams(editParams, 2, pLabels);
         inputs.add(paramPanel, BorderLayout.CENTER);
 
         JLabel instructions = new JLabel("Enter the units and values for references:");
@@ -103,8 +119,12 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
         okayBtn.addActionListener(this);
         this.getRootPane().setDefaultButton(okayBtn);
 
+        cancelBtn.addActionListener(e -> performEscapeAction(null));
+
         Box box = Box.createHorizontalBox();
         box.add(Box.createGlue());
+        box.add(cancelBtn);
+        box.add(Box.createHorizontalStrut(40));
         box.add(okayBtn);
         box.add(Box.createHorizontalStrut(10));
         cp.add(box, BorderLayout.SOUTH);
@@ -121,6 +141,30 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
     }
 
     /**
+     * Return a copy of the input parameter that can be edited without changing it.
+     */
+    private static <Q extends Quantity> AdvParam<Q> copyOf(AdvParam<Q> param) {
+        AdvParam<Q> copy = new AdvParam<>(param.getLabel(), param.getUnit());
+        if (param.isDefined())
+            copy.set(param.get());
+        copy.setAvailUnits(param.getAvailUnits());
+        copy.setNumberFormat(param.getNumberFormat());
+        copy.setDescription(param.getDescription());
+        return copy;
+    }
+
+    /**
+     * Set the unit and value of the target parameter from the source parameter.
+     */
+    private static <Q extends Quantity> void apply(AdvParam<Q> source, AdvParam<Q> target) {
+        target.setUnit(source.getUnit());
+        if (source.isDefined())
+            target.set(source.get());
+        else
+            target.makeUndefined();
+    }
+
+    /**
      * Layout the selected parameters in the parameter database by adding them
      * as components in a grid bag layout to a new panel and returning that panel.
      *
@@ -129,7 +173,7 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
      * @param pLabels An list of string labels for the parameters that are to be displayed.
      * @return A panel containing all the parameter input boxes.
      */
-    private static JPanel layoutOrderedParams(ParamDatabase pdb, int columns, String[] pLabels)
+    private JPanel layoutOrderedParams(ParamDatabase pdb, int columns, String[] pLabels)
             throws MalformedURLException {
         int i = 0;
         int xPos = 0, yPos = 0;
@@ -154,6 +198,7 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
 
             //	Create text field for inputing this parameter's value.
             AdvParamInput thePI = new AdvParamInput(theParam);
+            paramInputs.add(thePI);
             gridbag.setConstraints(thePI, constraints);
             panel.add(thePI);
 
@@ -173,7 +218,13 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
      * This method is called when the user clicks on the "okayBtn".
      */
     @Override
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public void actionPerformed(ActionEvent evt) {
+        //  Read the fields, since the one being typed in may not have been read yet.
+        paramInputs.forEach(AdvParamInput::getInput);
+        for (String label : new String[] {SREF, BREF, CREF, XMRC, YMRC, ZMRC})
+            apply((AdvParam) editParams.get(label), (AdvParam) programParams.get(label));
+
         //  Update the display of the main window.
         mainWindow.setModelName(nameTField.getText());
         mainWindow.update();
@@ -185,24 +236,31 @@ public class ReferencesDialog extends EscapeJDialog implements ParamNames, Actio
 
     /**
      * Response to ENTER key pressed goes here. This has the same result as
-     * clicking on the OK or Done button.
+     * clicking on the OK or Done button, unless the Cancel button has the focus.
      */
     @Override
     protected void performEnterAction(KeyEvent e) {
-        actionPerformed(null);
+        if (cancelBtn.isFocusOwner())
+            performEscapeAction(e);
+        else
+            actionPerformed(null);
     }
 
     /**
-     * Response to ESCAPE key pressed goes here. This method does nothing.
+     * Response to ESCAPE key pressed goes here. Close the window without
+     * changing anything.
      */
     @Override
-    protected void performEscapeAction(KeyEvent e) { }
+    protected void performEscapeAction(KeyEvent e) {
+        setVisible(false);
+        dispose();
+    }
 
     /**
-     * Handles the user clicking on the "close" box.
+     * Handles the user clicking on the "close" box. This is the same as Cancel.
      */
     public synchronized void handleWindowClosing(WindowEvent e) {
-        actionPerformed(null);
+        performEscapeAction(null);
     }
 
 }

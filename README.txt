@@ -58,6 +58,7 @@ Results differ from those of earlier versions because errors in the solution wer
 Other changes:
 * Saving after opening a VL0 or GGP file no longer overwrites it, and other file and dialog errors were fixed.
 * AeroLS asks to save unsaved changes before closing, quitting or opening another file.
+* The references dialog has a Cancel button, and table views no longer show small values as zero.
 * The New Wing Segment dialog calculates parameters again, and the span it calculates includes dihedral.
 * Plots now use JFreeChart, with zoom, printing, copy, and PNG and SVG export.
 * XML files are read and written with JScience. The file format is unchanged.

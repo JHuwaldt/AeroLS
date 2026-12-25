@@ -34,6 +34,9 @@
 - Taper from the leading edge and quarter chord sweeps used the full wing formula with a
   segment aspect ratio (0.71 instead of 0.5). Added AR and taper from the trailing edge sweep.
 - Added the tip chord from the span, root chord and any two sweep angles.
+- The references dialog changed values as they were typed; it now has a Cancel button.
+- Table views showed small values as zero; they now show significant digits.
+- Removed 32 classes of the bundled library that nothing referenced.
 
 ## Open: for the author to decide
 
@@ -41,9 +44,6 @@
   model can't be analyzed: its mirror image coincides with it. It gave NaN before and
   is now reported as singular geometry.
 - Geometry and references can be edited while an analysis is running.
-- References are changed as they are typed; the dialog has no Cancel.
-- Table views show at most 4 decimals, so small derivatives appear as zero.
-- Unused classes in the bundled library could be removed.
 
 ## Fixed: in the bundled library
 

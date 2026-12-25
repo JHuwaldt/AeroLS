@@ -18,6 +18,7 @@
 *   along with this library.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import jahuwaldt.util.GeneralFormat;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.tables.CSVReader;
 import jahuwaldt.js.tables.FTableList;
@@ -88,8 +89,16 @@ public class TableViewWindow extends JFrame {
 	TableClipboardAdapter clipboard;
 	
 	//	Number formats used to parse/format text strings.
-	NumberFormat nfd = (DecimalFormat)NumberFormat.getInstance();
+	NumberFormat nfd = valueFormat();
 	NumberFormat nfi = (DecimalFormat)NumberFormat.getInstance();
+
+    /**
+     * The format of the table values: significant digits, so that small values are not
+     * shown as zero.
+     */
+    static NumberFormat valueFormat() {
+        return new GeneralFormat();
+    }
 
 	//	The table to be displayed in this window.
 	Float64Table table;
@@ -112,7 +121,6 @@ public class TableViewWindow extends JFrame {
 		this.setResizable( true );
 
         nfi.setMinimumFractionDigits(2);
-		nfd.setMinimumFractionDigits(4);
         
 		//	Save off the table.
 		this.table = tbl;

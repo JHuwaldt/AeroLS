@@ -1,6 +1,6 @@
 # Corrections to the Classical VLM Derivation
 
-Changes from `../Classic VLM Derivation.pdf`. The derivation is of the classical, linearized
+Changes from the original `Classic VLM Derivation.pdf` (removed; see the git history). The derivation is of the classical, linearized
 method, so most of these have no counterpart in the Java sources.
 
 ## Same corrections as the Theory Manual
@@ -49,6 +49,6 @@ is now 57, and the original 54 to 64 of the rotary section are now 58 to 68.
   They are numbered 1 and 2.
 - Typos: "piece if data", "VML", "15 time", "anit-symmetry", "diagonal vector".
 - Figures 2, 3 and 6 are the Theory Manual's figures 3.1, 4.1 and 7.1, used from its folder.
-- Figures 1 and 4 are redrawn from `Normal Vector Def.cwk.pdf` and `Horseshoe Vortex.cwk.pdf`.
+- Figures 1 and 4 are redrawn from `Normal Vector Def.cwk.pdf` and `Horseshoe Vortex.cwk.pdf` (also removed).
 - Figure 5 is clipped in the original PDF. It is **reconstructed** from the visible parts and
   the text as three views; the labels `E (X4n, Y4n, Z4n)` are new.

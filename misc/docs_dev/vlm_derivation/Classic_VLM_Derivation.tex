@@ -1,0 +1,721 @@
+% Derivation of the classical vortex lattice method.  Build with ./build.sh.
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{newpxtext,newpxmath}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Derivation of the Classical Vortex Lattice Method},pdfauthor={Joseph A. Huwaldt}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8ex plus 0.3ex}
+\captionsetup{font={sf,small},labelsep=colon}
+\titleformat{\section}{\sffamily\bfseries\large}{\thesection.}{0.8em}{}
+\titleformat{\subsection}{\sffamily\bfseries\normalsize}{\thesubsection}{1em}{}
+\allowdisplaybreaks[1]
+
+% "Reference 3" rather than "[3]"
+\makeatletter
+\renewcommand\@biblabel[1]{#1.}
+\renewcommand\@cite[2]{#1}
+\makeatother
+
+% Notation
+\newcommand{\vect}[1]{\vec{#1}}
+\newcommand{\Vinf}{V_\infty}
+\newcommand{\Sref}{S_{\mathrm{Ref}}}
+\newcommand{\cref}{c_{\mathrm{Ref}}}
+\newcommand{\bref}{b_{\mathrm{Ref}}}
+\newcommand{\CG}{\mathrm{C.G.}}
+\newcommand{\aN}{\alpha_{N_0}}
+\newcommand{\CLN}{C_{L_N}}
+\newcommand{\col}[1]{\left\{#1\right\}}
+\newcommand{\mat}[1]{\left[#1\right]}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\dXa}{\left[X - X_{\CG}\right]}
+\newcommand{\dYa}{\left[Y - Y_{\CG}\right]}
+\newcommand{\dZa}{\left[Z - Z_{\CG}\right]}
+\newcommand{\dXp}{\left[X_p - X_{\CG}\right]}
+\newcommand{\dYp}{\left[Y_p - Y_{\CG}\right]}
+\newcommand{\dZp}{\left[Z_p - Z_{\CG}\right]}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+% Figures shared with the Theory Manual are taken from there.
+\newcommand{\fig}[2][]{\includegraphics[#1]{#2.pdf}}
+\graphicspath{{figures/}{../theory_manual/figures/}}
+
+\begin{document}
+
+\begin{center}
+\sffamily\bfseries
+{\Large Derivation of the Classical Vortex Lattice Method\par}
+\vspace{1em}
+{\normalsize Joseph A. Huwaldt\par}
+\vspace{0.5em}
+{\normalsize\mdseries Revised December 2026\par}
+\end{center}
+
+This derivation is of the \emph{classical} vortex lattice method (VLM), in which the
+geometry is linearized onto the wing chord plane.  The method that AeroLS implements
+differs in several ways and is described in the \emph{Theory Manual for AeroLS}.
+
+% ------------------------------------------------------------------ 1
+\section{Definition of the Panel Normal Vector}
+
+A key piece of data required for the vortex lattice method is the normal vector of each
+panel of each lifting surface.  This normal vector must take into consideration the local
+wing incidence, camber, dihedral and possibly flap deflection (if the panel falls on a flap
+or control surface).  The only real complication is that the camber slope and usually the
+control deflection angle are defined perpendicular to the wing chord plane.  First,
+consider a panel that has no dihedral ($\gamma$), but has slope due to camber and/or flap
+deflection ($\theta$) as is shown in Figure~\ref{fig:angles}a.
+
+\begin{figure}[ht]
+\centering\fig[width=0.92\linewidth]{fig1}
+\caption{Panel Orientation Angle Definitions}\label{fig:angles}
+\end{figure}
+
+Considering only unit lengths (we only care about directions here) it is evident that the
+vector $\vect a'$ has the following components:
+\begin{equation}\label{eq:aprime}
+\vect a' = \cos\theta\,\hat\imath + 0\,\hat\jmath + \sin\theta\,\hat k
+\end{equation}
+
+Our goal is to transform the $\vect a'$ vector into the $\vect a$ vector shown in
+Figure~\ref{fig:angles}b.  This can be done by rotating about the $X$ axis.
+\begin{equation}\label{eq:rotate}
+\vect a = [R_x]\,\vect a' =
+\begin{bmatrix} 1 & 0 & 0\\ 0 & \cos\gamma & -\sin\gamma\\ 0 & \sin\gamma & \cos\gamma \end{bmatrix}
+\begin{Bmatrix} \cos\theta\\ 0\\ \sin\theta \end{Bmatrix}
+\end{equation}
+
+The resulting expressions for the edge vectors $\vect a$ and $\vect b$ are:
+\begin{equation}\label{eq:ab}
+\begin{aligned}
+\vect a &= \cos\theta\,\hat\imath - \sin\theta\sin\gamma\,\hat\jmath + \sin\theta\cos\gamma\,\hat k\\
+\vect b &= 0\,\hat\imath + \cos\gamma\,\hat\jmath + \sin\gamma\,\hat k
+\end{aligned}
+\end{equation}
+
+Finally, the normal vector can be determined from the cross product of $\vect a$ and $\vect b$:
+\begin{align*}
+\hat n &= \vect a\times\vect b\\
+\hat n &= \left(-\sin\theta\sin^2\gamma - \sin\theta\cos^2\gamma\right)\hat\imath
+ - (\cos\theta\sin\gamma - 0)\,\hat\jmath + (\cos\theta\cos\gamma - 0)\,\hat k
+\end{align*}
+Simplifying:
+\begin{equation}\label{eq:normal}
+\hat n = -\sin\theta\,\hat\imath - \cos\theta\sin\gamma\,\hat\jmath + \cos\theta\cos\gamma\,\hat k
+\end{equation}
+where:
+
+\quad $\gamma =$ The local dihedral angle of the panel.
+
+\quad $\theta = \tan^{-1}(dz/dx) - \delta =$ The local camber angle minus any flap deflection.
+
+% ------------------------------------------------------------------ 2
+\clearpage
+\section{Definition of Boundary Conditions}\label{sec:boundary}
+
+\begin{figure}[ht]
+\centering\fig[width=0.7\linewidth]{fig3_1}
+\caption{Geometry for the Tangency Boundary Condition}\label{fig:tangency}
+\end{figure}
+
+The boundary condition used in the VLM is that the flow is tangent to the wing surface
+(Figure~\ref{fig:tangency}).  This means that the normal component of induced velocity due
+to the network of vortices at the control point of each panel must exactly balance the
+normal component of free stream velocity.  In equation form, for each panel $m$, this is
+stated as:
+\begin{equation}\label{eq:tangent}
+\vect V_{TOT}\cdot\hat n_m = 0
+\end{equation}
+where:
+\[
+\vect V_{TOT} = \vect V_\infty + \vect V_{Im}
+\]
+where:
+
+\quad $\vect V_{Im} =$ \parbox[t]{0.8\linewidth}{The induced velocity at the control point of
+panel $m$ due to the circulation of all the vortices in the system.}
+
+Rearranging:
+\begin{equation}\label{eq:rearranged}
+-\vect V_{Im}\cdot\hat n_m = \vect V_\infty\cdot\hat n_m
+\end{equation}
+or
+\begin{equation}\label{eq:wvn}
+w_m = V_{Nm}
+\end{equation}
+where:
+
+\quad $V_{Nm} = \vect V_\infty\cdot\hat n_m =$ Free stream velocity component normal to the panel at the control point.
+
+\quad $w_m = -\vect V_{Im}\cdot\hat n_m =$ Downwash at the control point of panel $m$.
+
+The free stream velocity can be written in component form as:
+\begin{equation}\label{eq:vinf}
+\vect V_\infty = \Vinf\left(\cos\alpha\cos\beta\,\hat\imath - \sin\beta\,\hat\jmath + \sin\alpha\cos\beta\,\hat k\right)
+\end{equation}
+
+Dotting this with the normal vector given by Equation~\ref{eq:normal} gives:
+\begin{equation}\label{eq:vnfull}
+V_{Nm} = \Vinf\left(\sin\beta\cos\theta\sin\gamma - \cos\alpha\cos\beta\sin\theta + \sin\alpha\cos\beta\cos\theta\cos\gamma\right)
+\end{equation}
+
+Dotting the negative of the induced velocity with the normal vector given in
+Equation~\ref{eq:normal} gives:
+\begin{equation}\label{eq:wfull}
+w_m = u_{Im}\sin\theta + v_{Im}\cos\theta\sin\gamma - w_{Im}\cos\theta\cos\gamma
+\end{equation}
+
+Noting that $u_{Im}$ is much smaller than $v_{Im}$ and $w_{Im}$, and for wings where the
+slope of the mean camber line is small, and which are at small angles of attack and
+sideslip, Equations \ref{eq:vnfull} and~\ref{eq:wfull} can be reduced to the following:
+\begin{align}
+V_{Nm} &= \Vinf\left(\alpha\cos\gamma + \beta\sin\gamma - \theta\right) \label{eq:vnlin}\\
+w_m &= v_{Im}\sin\gamma - w_{Im}\cos\gamma \label{eq:wlin}
+\end{align}
+
+All angles in Equations \ref{eq:vnlin} and~\ref{eq:wlin} are in radians.  Substituting them
+into Equation~\ref{eq:wvn} we get:
+\begin{equation}\label{eq:bc}
+v_{Im}\sin\gamma - w_{Im}\cos\gamma = \Vinf\left(\alpha\cos\gamma + \beta\sin\gamma - \theta\right)
+\end{equation}
+
+This equation only applies to the $m$\textsuperscript{th} panel.  If we use matrix notation,
+we can write a similar equation that accounts for all panels.
+\begin{equation}\label{eq:wmatrix}
+\col{w} = \Vinf\col{\aN}
+\end{equation}
+where:
+
+\quad $\aN =$ ``Angle of attack'' normal to the plane of the panel.
+\begin{equation}\label{eq:alphaN}
+\col{\aN} = \alpha\col{\cos\gamma} + \beta\col{\sin\gamma} - \col{\theta}
+\end{equation}
+
+Equation~\ref{eq:wmatrix} is the basic boundary condition equation used in the traditional
+VLM.  This equation can be extended to account for flap deflection by modifying the normal
+vector.  The end result of doing this is a change to $\alpha_N$:
+\begin{equation}\label{eq:flap}
+\col{\alpha_N} = \col{\aN} + \mat{J}\col{\delta}
+\end{equation}
+where:
+
+\quad $J_{ij} = 1$ if panel $i$ is on flap $j$.
+
+\quad $J_{ij} = 0$ if panel $i$ is not on flap $j$.
+
+\quad $\delta_j =$ The flap deflection angle (positive trailing edge down) of flap $j$.
+
+In Equation~\ref{eq:flap}, $\aN$ is evaluated with $\theta$ equal to the camber angle alone.
+
+% ------------------------------------------------------------------ 3
+\clearpage
+\section{Velocity Induced by a Horseshoe Vortex}\label{sec:induced}
+
+The velocity induced by a vortex filament of strength $\Gamma_n$ and length $dl$ (see
+Figure~\ref{fig:segment}) is given by the law of Biot and Savart:
+\begin{equation}\label{eq:biot}
+d\vect V = \frac{\Gamma_n\left(d\vect l\times\vect r\right)}{4\pi r^3}
+\end{equation}
+The magnitude is:
+\begin{equation}\label{eq:biotmag}
+dV = \frac{\Gamma_n\sin\theta\,dl}{4\pi r^2}
+\end{equation}
+(In this section $\theta$ is the angle shown in Figure~\ref{fig:segment}, not the camber angle.)
+
+\begin{figure}[ht]
+\centering\fig[width=0.62\linewidth]{fig4_1}
+\caption{Vortex Segment Geometry}\label{fig:segment}
+\end{figure}
+
+We can integrate between $A$ and $B$ in Figure~\ref{fig:segment} to get the magnitude of the
+induced velocity due to a vortex segment:
+\begin{equation}\label{eq:integral}
+V = \frac{\Gamma_n}{4\pi r_p}\int_{\theta_1}^{\theta_2}\sin\theta\,d\theta = \frac{\Gamma_n}{4\pi r_p}\left(\cos\theta_1 - \cos\theta_2\right)
+\end{equation}
+
+Let $\vect r_0$, $\vect r_1$ and $\vect r_2$ designate the vectors $\overline{AB}$,
+$\overline{AC}$ and $\overline{BC}$ respectively as shown in Figure~\ref{fig:segment}.  Then:
+\[
+r_p = \frac{\abs{\vect r_1\times\vect r_2}}{r_0}\qquad
+\cos\theta_1 = \frac{\vect r_0\cdot\vect r_1}{r_0 r_1}\qquad
+\cos\theta_2 = \frac{\vect r_0\cdot\vect r_2}{r_0 r_2}
+\]
+\[
+\textit{direction of induced velocity} = \frac{\vect r_1\times\vect r_2}{\abs{\vect r_1\times\vect r_2}}
+\]
+
+Substituting these into Equation~\ref{eq:integral} yields:
+\begin{equation}\label{eq:segment}
+\vect V = \frac{\Gamma_n}{4\pi}\,\frac{\vect r_1\times\vect r_2}{\abs{\vect r_1\times\vect r_2}^2}
+\left[\vect r_0\cdot\left(\frac{\vect r_1}{r_1}-\frac{\vect r_2}{r_2}\right)\right] = \vect C\,\Gamma_n
+\end{equation}
+
+This is the basic equation giving the induced velocity at a point in space due to a single
+vortex segment of finite length.  It can be used regardless of the orientation of the
+vortex.
+
+We will now use Equation~\ref{eq:segment} to calculate the velocity that is induced at a
+point in space due to a horseshoe vortex as shown in Figure~\ref{fig:horseshoe}.  This
+horseshoe vortex can be assumed to represent the vorticity of a single wing panel (e.g.:
+the $n$\textsuperscript{th} panel).  The segment $AB$ represents the bound vortex and
+coincides with the 1/4 chord line of the panel.  The trailing vortices start at the inboard
+and outboard edges of the 1/4 chord line of the panel and extend infinitely far aft in a
+straight line.  Remember that in the classical VLM, the real geometry, including twist and
+camber, has been mapped to the wing chord plane so that all the trailing vortices of all the
+panels also lie in the wing chord plane.
+
+\begin{figure}[ht]
+\centering\fig[width=0.8\linewidth]{fig4}
+\caption{A Horseshoe Vortex as Used in the VLM}\label{fig:horseshoe}
+\end{figure}
+
+The induced velocity at a point in space due to the horseshoe vortex will be calculated by
+adding together the influence of each straight line segment of the horseshoe calculated
+using Equation~\ref{eq:segment} (see Figure~\ref{fig:elements}).
+
+\begin{figure}[ht]
+\centering\fig[width=\linewidth]{fig5}
+\caption{Vector Elements for Calculation of Induced Velocity}\label{fig:elements}
+\end{figure}
+
+For the bound vortex segment $\overline{AB}$, the vectors used in Equation~\ref{eq:segment}
+are defined as:
+\begin{align}
+\vect r_0 = \overline{AB} &= (x2_n-x1_n)\,\hat\imath + (y2_n-y1_n)\,\hat\jmath + (z2_n-z1_n)\,\hat k\\
+\vect r_1 &= (x-x1_n)\,\hat\imath + (y-y1_n)\,\hat\jmath + (z-z1_n)\,\hat k\\
+\vect r_2 &= (x-x2_n)\,\hat\imath + (y-y2_n)\,\hat\jmath + (z-z2_n)\,\hat k
+\end{align}
+
+For the filament that extends from $A$ to $\infty$, Reference~\cite{melin} shows that it is
+sufficiently accurate to approximate the infinite length vortex filament using a finite
+length segment that extends from $A$ to $D$ and then use Equation~\ref{eq:segment} directly.
+In this case, point $D$ is placed an arbitrary, but large distance (at least 15 times the
+distance between the point $C$ and the vortex in question) aft.  Because the circulation
+runs from infinity into $A$, the segment is $\overline{DA}$.  The filament from $B$ is
+treated the same way, as segment $\overline{BE}$.
+
+However, Reference~\cite{bertin} derives an exact formula for the induced velocity due to a
+semi-infinite vortex filament.  For filaments parallel to the $X$ axis, extending from $A$
+and from $B$ to infinity, these are given as:
+\begin{equation}\label{eq:infA}
+\vect V_{A\infty} = \frac{\Gamma_n}{4\pi}
+\left\{\frac{(z-z1_n)\,\hat\jmath + (y1_n-y)\,\hat k}{(z-z1_n)^2 + (y1_n-y)^2}\right\}
+\left[1 + \frac{x-x1_n}{\sqrt{(x-x1_n)^2 + (y-y1_n)^2 + (z-z1_n)^2}}\right]
+\end{equation}
+and
+\begin{equation}\label{eq:infB}
+\vect V_{B\infty} = -\frac{\Gamma_n}{4\pi}
+\left\{\frac{(z-z2_n)\,\hat\jmath + (y2_n-y)\,\hat k}{(z-z2_n)^2 + (y2_n-y)^2}\right\}
+\left[1 + \frac{x-x2_n}{\sqrt{(x-x2_n)^2 + (y-y2_n)^2 + (z-z2_n)^2}}\right]
+\end{equation}
+
+The total velocity induced at some point $(x, y, z)$ by the horseshoe vortex representing a
+surface element (e.g.: for the $n$\textsuperscript{th} panel) is the sum of the components:
+bound plus each trailing edge to $\infty$.  Let the point $(x, y, z)$ be the control point
+of the $m$\textsuperscript{th} panel with coordinates $(x_m, y_m, z_m)$.  The velocity
+induced at the $m$\textsuperscript{th} control point by the vortex representing the
+$n$\textsuperscript{th} panel will be:
+\begin{equation}\label{eq:vmn}
+\vect V_{Im,n} = \vect C_{m,n}\Gamma_n
+\end{equation}
+
+The component of Equation~\ref{eq:vmn} that is normal to the panel containing the control
+point is:
+\begin{equation}\label{eq:vmnn}
+\vect V_{Im,n}\cdot\hat n_m = \left(\vect C_{m,n}\cdot\hat n_m\right)\Gamma_n
+\end{equation}
+
+If we introduce the downwash parameter, $w_m$, as we did in Section~\ref{sec:boundary}:
+\[
+w_m = -\vect V_{Im}\cdot\hat n_m = -\sum_{n=1}^{2N}\vect V_{Im,n}\cdot\hat n_m
+\]
+and:
+\begin{equation}\label{eq:Wmn}
+W_{m,n} = -\vect C_{m,n}\cdot\hat n_m
+\end{equation}
+
+\quad $W_{m,n}$ is the downwash on panel $m$ due to a unit circulation on panel $n$.
+
+We can put this all together into matrix notation for all panels as follows:
+\begin{equation}\label{eq:wW}
+\col{w} = \mat{W}\col{\Gamma}
+\end{equation}
+
+The above equation reads: the downwash, $\col{w}$, on each panel is equal to the downwash
+matrix, $\mat{W}$, times the vortex circulation strengths of each panel, $\col{\Gamma}$.
+
+The downwash matrix can be calculated from Equation~\ref{eq:Wmn} by setting the circulation
+strengths ($\Gamma$) to 1.0.  For every panel, $m$, sum up the induced velocity of unit
+circulation strengths associated with another panel, $n$.  The component (dot product) of
+that induced velocity normal to the panel is the downwash on panel $m$ due to a unit
+circulation strength associated with panel $n$.
+
+$\col{w}$ is calculated from Equation~\ref{eq:wmatrix} and is a function of the flight
+condition (angle of attack, angle of sideslip) and possibly flap deflection.
+
+With the downwash vector and the downwash matrix known, it is now possible to solve for the
+vortex circulation strengths that make Equation~\ref{eq:wW} true.  This could be done using
+any standard linear algebra library and involves calculating the inverse of the downwash
+matrix.  However, it is more computationally efficient to hold off solving the system of
+equations until you are ready to find the loads on the panels in the next section.
+
+% ------------------------------------------------------------------ 4
+\clearpage
+\section{Calculation of Loads and Aerodynamic Coefficients}\label{sec:loads}
+
+The component of load normal to each panel can be written as:
+\begin{equation}\label{eq:load}
+\col{L_N} = \rho\Vinf\mat{b}\col{\Gamma}
+\end{equation}
+where:
+
+\quad $\col{L_N} =$ The component of load normal to the panel surface.
+
+\quad $\rho =$ The air mass density.
+
+\quad $\Vinf =$ The free stream velocity magnitude.
+
+\quad $\mat{b} =$ A diagonal matrix containing the true (not projected) span of each panel.
+
+\quad $\col{\Gamma} =$ Vortex circulation strength associated with each panel.
+
+By combining Equations \ref{eq:wW} and~\ref{eq:wmatrix} and rearranging, we can see that
+\begin{equation}\label{eq:gamma}
+\col{\Gamma} = \Vinf\mat{W}^{-1}\col{\aN} = \Vinf\col{\gamma},
+\qquad\text{where}\qquad
+\mat{W}\col{\gamma} = \col{\aN}
+\end{equation}
+($\col{\gamma}$, the circulation per unit free stream velocity, is not the dihedral angle,
+$\gamma$.)  If we substitute Equation~\ref{eq:gamma} into Equation~\ref{eq:load} we get:
+\begin{equation}\label{eq:loadq}
+\col{L_N} = 2\bar q\mat{b}\col{\gamma} = 2\bar q\mat{b}\mat{W}^{-1}\col{\aN}
+\end{equation}
+where:
+
+\quad $\bar q = \tfrac12\rho\Vinf^2 =$ Dynamic pressure.
+
+If we cast Equation~\ref{eq:loadq} in terms of a ``panel normal load coefficient'', by
+dividing through by the reference area and the dynamic pressure, we get:
+\begin{equation}\label{eq:cln}
+\mat{W}\col{\gamma} = \col{\aN},
+\qquad
+\col{\CLN} = \frac{2}{\Sref}\mat{b}\col{\gamma}
+\end{equation}
+where:
+
+\quad $\col{\CLN} =$ The load coefficient normal to each panel's surface.
+
+\quad $\Sref =$ The reference wing area.
+
+The first of Equations~\ref{eq:cln} is a system of linear equations, one for each panel,
+which is efficiently solved using a linear algebra system of equations solver.  The load
+coefficients then follow by multiplying each element of $\col{\gamma}$ by the span of its
+panel.  The span must be applied \emph{after} the system is solved, because $\mat{b}$ does
+not commute with $\mat{W}^{-1}$ unless all the panels have the same span.
+
+Once the normal load coefficient at each panel has been computed, the aerodynamic
+coefficients can be computed as follows:
+
+The force normal to the aircraft body $X$ axis ($F_z$) is the sum of the forces normal to
+the surface of each panel times the $Z$ component of the normal vector of each panel.
+\begin{equation}\label{eq:Fz}
+F_z = \sum_{2N}\col{L_N}\col{n_z}
+\end{equation}
+In terms of normal force coefficient ($C_N$ or $C_z$ --- force coefficient in the positive
+$Z$ direction):
+\begin{equation}\label{eq:CN}
+C_N = C_z = \sum_{n=1}^{2N}\col{\CLN}\col{n_z} = \frac{2}{\Sref}\sum_{n=1}^{2N} b_n\left(\mat{W}^{-1}\col{\alpha_N}\right)_{\!n} n_{z,n}
+\end{equation}
+Where:
+
+\quad $\col{n_z} =$ $Z$ component of the normal vector of each panel.  According to
+Equation~\ref{eq:normal}, and assuming small camber, $\col{n_z} = \col{\cos\gamma}$.
+
+If symmetry is assumed, and a symmetric downwash matrix is computed, then:
+\begin{equation}\label{eq:CNsym}
+C_N = 2\sum_{n=1}^{N}\col{\CLN}\col{\cos\gamma}
+\end{equation}
+
+Since this method is inviscid, and angles of camber/slope and angle of attack have been
+assumed to be small, axial force, $F_x$, or in coefficient form, $C_A$, is always zero.
+\begin{equation}\label{eq:CA}
+C_A = 0
+\end{equation}
+
+The body axis side force, $F_y$, is the sum of the forces normal to the surface of each
+panel times the $Y$ component of the normal vector of each panel:
+\begin{equation}\label{eq:Fy}
+F_y = \sum_{2N}\col{L_N}\col{n_y}
+\end{equation}
+In terms of body side force coefficient ($C_{Yb}$ or $C_y$ --- force coefficient in the
+positive $Y$ or starboard direction):
+\begin{equation}\label{eq:CYb}
+C_{Yb} = C_y = \sum_{n=1}^{2N}\col{\CLN}\col{n_y}
+\end{equation}
+Where:
+
+\quad $\col{n_y} =$ $Y$ component of the normal vector of each panel.  According to
+Equation~\ref{eq:normal}, and assuming small camber, $\col{n_y} = \col{-\sin\gamma}$ on the
+right-hand wing.
+
+If anti-symmetry is assumed, and an anti-symmetric downwash matrix is used to calculate the
+normal load coefficient on each panel, then:
+\begin{equation}\label{eq:CYbanti}
+C_{Yb} = -2\sum_{n=1}^{N}\col{\CLN}\col{\sin\gamma}
+\end{equation}
+
+With the body axis forces ($F_x$, $F_y$, \& $F_z$, or $C_N$, $C_A$, and $C_{Yb}$) known, it
+is possible to resolve them into the wind axis force coefficients as follows:
+\begin{align}
+C_L &= C_N\cos\alpha - C_A\sin\alpha \label{eq:CL}\\
+C_D &= C_N\sin\alpha\cos\beta + C_A\cos\alpha\cos\beta - C_{Yb}\sin\beta \label{eq:CD}\\
+C_Y &= C_N\sin\alpha\sin\beta + C_A\cos\alpha\sin\beta + C_{Yb}\cos\beta \label{eq:CY}
+\end{align}
+
+The body-axis pitching moment is the sum of the normal forces (in the $Z$ direction) on each
+panel times the moment arm of each panel in the $X$ direction.  (The axial forces, which act
+on the moment arms in the $Z$ direction, are zero by Equation~\ref{eq:CA}.)
+\begin{equation}\label{eq:M}
+M = -\sum_{2N}\dXa\col{F_z}
+\end{equation}
+Where:
+
+\quad $M =$ Pitching moment about the $Y$ axis (positive nose up).
+
+\quad $X =$ The $X$ location of the 1/4 mean geometric chord of each panel.
+
+\quad $X_{\CG} =$ The $X$ location of the reference point or center of gravity.
+
+or, in coefficient form, assuming symmetry:
+\begin{equation}\label{eq:CM}
+C_M = -\frac{2}{\cref}\sum_{n=1}^{N}\bigl[\cos\gamma\left(X-X_{\CG}\right)\bigr]\col{\CLN}
+\end{equation}
+
+The body-axis rolling moment (positive starboard wing down) is the sum of the panel forces
+in the body $Y$ direction times the $Z$ moment arm minus the sum of the panel forces in the
+$Z$ direction times the $Y$ moment arm:
+\begin{equation}\label{eq:roll}
+\mathcal{L} = \dZa\col{F_y} - \dYa\col{F_z} = \bigl(\dZa\col{n_y} - \dYa\col{n_z}\bigr)\col{L_N}
+\end{equation}
+Where:
+
+\quad $\mathcal{L} =$ Rolling moment about the $X$ axis (positive right wing down).
+
+\quad $Y, Z =$ The $Y$ and $Z$ locations of the 1/4 mean geometric chord of each panel.
+
+\quad $Y_{\CG}, Z_{\CG} =$ The $Y$ and $Z$ locations of the reference point or center of gravity.
+
+or, in coefficient form, assuming anti-symmetry:
+\begin{equation}\label{eq:Cl}
+C_l = -\frac{2}{\bref}\sum_{n=1}^{N}\bigl[\sin\gamma\left(Z-Z_{\CG}\right) + \cos\gamma\left(Y-Y_{\CG}\right)\bigr]\col{\CLN}
+\end{equation}
+
+Finally, the body-axis yawing moment (positive starboard wing aft) is the sum of the panel
+forces in the body $Y$ axis direction times the $X$ moment arm.  (Again, the axial forces
+are zero.)
+\begin{equation}\label{eq:N}
+N = -\sum_{2N}\dXa\col{F_y}
+\end{equation}
+Where:
+
+\quad $N =$ Yawing moment about the $Z$ axis (positive right wing aft).
+
+or, in coefficient form, assuming anti-symmetry:
+\begin{equation}\label{eq:Cn}
+C_n = \frac{2}{\bref}\sum_{n=1}^{N}\bigl[\sin\gamma\left(X-X_{\CG}\right)\bigr]\col{\CLN}
+\end{equation}
+
+The half-model forms (Equations \ref{eq:CM}, \ref{eq:Cl} and~\ref{eq:Cn}) assume that the
+reference point lies on the plane of symmetry, $Y_{\CG} = 0$.
+
+% ------------------------------------------------------------------ 5
+\clearpage
+\section{Calculation of \texorpdfstring{$\alpha$}{alpha}, \texorpdfstring{$\beta$}{beta}, and Control Stability Derivatives}
+
+Many stability derivatives can be found analytically from the underlying equations that make
+up the vortex lattice method, and so do not have to be found by differencing as is done in
+other types of analysis.
+
+It is of interest to find the lift curve slope, $C_{L_\alpha} = C_{N_\alpha}\big|_{\alpha=0}$,
+and the pitching moment curve slope, $C_{M_\alpha}$.  Let's derive the calculation of normal
+force slope as an example:
+\begin{equation}\label{eq:CNa}
+C_{N_\alpha} = \pd{C_N}{\alpha}
+\end{equation}
+From Equation~\ref{eq:CNsym}, it can be seen that:
+\begin{equation}\label{eq:dCNda}
+\pd{C_N}{\alpha} = 2\sum_{n=1}^{N}\col{\pd{\CLN}{\alpha}}\col{\cos\gamma}
+\end{equation}
+From Equation~\ref{eq:cln}, it can be seen that:
+\begin{equation}\label{eq:dclnda}
+\mat{W}\col{\pd{\gamma}{\alpha}} = \col{\pd{\aN}{\alpha}},
+\qquad
+\col{\pd{\CLN}{\alpha}} = \frac{2}{\Sref}\mat{b}\col{\pd{\gamma}{\alpha}}
+\end{equation}
+And finally, from Equation~\ref{eq:alphaN} it can be seen that:
+\begin{equation}\label{eq:daNda}
+\col{\pd{\aN}{\alpha}} = \col{\cos\gamma}
+\end{equation}
+
+Notice that Equations \ref{eq:daNda}, \ref{eq:dclnda}, and~\ref{eq:dCNda} are identical in
+form to the original equations used to calculate the normal force coefficient.  The
+solution process is identical.  In fact, the exact same algorithms and subroutines can be
+used to calculate normal force coefficient and normal force coefficient slope by simply
+substituting Equation~\ref{eq:daNda} for Equation~\ref{eq:alphaN} in the original
+formulation.
+
+Just as in the original formulation, once you have solved for the value of
+$\partial\CLN/\partial\alpha$ at every panel, all the alpha stability derivatives can be
+calculated just as the forces and moments were originally.
+
+The same process can be repeated to calculate $C_{M_\alpha}$.
+
+Likewise, for the sideslip derivatives, using side force as an example:
+\begin{equation}\label{eq:CYbb}
+C_{Y_\beta} = \pd{C_{Yb}}{\beta}
+\end{equation}
+From Equation~\ref{eq:CYbanti}, it can be seen that:
+\begin{equation}\label{eq:dCYdb}
+\pd{C_{Yb}}{\beta} = -2\sum_{n=1}^{N}\col{\pd{\CLN}{\beta}}\col{\sin\gamma}
+\end{equation}
+From Equation~\ref{eq:cln}, it can be seen that:
+\begin{equation}\label{eq:dclndb}
+\mat{W}\col{\pd{\gamma}{\beta}} = \col{\pd{\aN}{\beta}},
+\qquad
+\col{\pd{\CLN}{\beta}} = \frac{2}{\Sref}\mat{b}\col{\pd{\gamma}{\beta}}
+\end{equation}
+And finally, from Equation~\ref{eq:alphaN} it can be seen that:
+\begin{equation}\label{eq:daNdb}
+\col{\pd{\aN}{\beta}} = \col{\sin\gamma}
+\end{equation}
+
+Just as with the alpha derivatives, the exact same process is used to calculate the sideslip
+derivatives as for the lateral-directional forces and moments.  The only change is
+substituting Equation~\ref{eq:daNdb} for Equation~\ref{eq:alphaN}.
+
+This same process can be repeated for $C_{n_\beta}$ and $C_{l_\beta}$.
+
+This same technique can be used to find the control derivatives associated with a flap or
+control surface deflection by taking the derivative of Equation~\ref{eq:flap} with respect to
+the control surface of interest and then solving for all the panel load slopes and control
+derivatives in exactly the same manner as outlined above.
+
+% ------------------------------------------------------------------ 6
+\clearpage
+\section{Calculation of Rotary Stability Derivatives}
+
+\subsection*{Pitch Damping}
+
+Pitch damping derivatives are based on the pitch rate angle, $\hat q$:
+\begin{equation}\label{eq:qhat}
+\hat q = \frac{Q\cdot\cref}{2\Vinf}
+\end{equation}
+Where:
+
+\quad $Q =$ Aircraft pitch rate in radians/second.
+
+\quad $\Vinf =$ Free stream true air speed.
+
+Consider an airplane at constant speed, angle of attack, and pitch rate.  It must be flying
+at constant radius, $r$, about a point and:
+\begin{equation}\label{eq:Qr}
+Q = \frac{\Vinf}{r}
+\end{equation}
+Lay out a length $\cref/2$ along the $X$ axis, then the pitch rate angle is defined as shown
+in Figure~\ref{fig:pitch}.
+\[
+r = \frac{\Vinf}{Q}\qquad\qquad \frac{\cref}{2r} = \frac{Q\cref}{2\Vinf} = \hat q
+\]
+
+\begin{figure}[ht]
+\centering\fig[width=0.6\linewidth]{fig7_1}
+\caption{Definition of Pitch Rate Angle}\label{fig:pitch}
+\end{figure}
+
+The airplane ``sees'' an apparent curvature of the airflow.  The local flow angle varies
+along the length of the airplane.  The flow tangency condition is applied at the control
+points, so the flow angle due to pitch rate is evaluated at the control point of each panel,
+$(X_p, Y_p, Z_p)$.  (The moment arms used to sum the resulting loads remain those of
+Section~\ref{sec:loads}.)  It is then:
+\begin{equation}\label{eq:alphaQ}
+\col{\alpha_Q} = \col{X_p-X_{\CG}}\frac{Q}{\Vinf}
+\end{equation}
+Where:
+
+\quad $\col{\alpha_Q} =$ The component of angle of attack at each panel due to pitch rate.
+
+and
+\begin{equation}\label{eq:alphaQN}
+\col{\alpha_{Q_N}} = \dXp\col{n_z}\frac{Q}{\Vinf} = \dXp\col{\cos\gamma}\frac{Q}{\Vinf}
+\end{equation}
+Where:
+
+\quad $\col{\alpha_{Q_N}} =$ The component of angle of attack, normal to each panel, due to pitch rate.
+
+or
+\begin{equation}\label{eq:alphaQN2}
+\col{\alpha_{Q_N}} = \frac{2}{\cref}\dXp\col{\cos\gamma}\frac{Q\cref}{2\Vinf}
+\end{equation}
+or
+\begin{equation}\label{eq:alphaQN3}
+\col{\alpha_{Q_N}} = \frac{2}{\cref}\dXp\col{\cos\gamma}\,\hat q
+\end{equation}
+
+This can be treated just like a camber vector.  Think of it as curving the airplane rather
+than the airflow.  Equation~\ref{eq:alphaQN3} can be added to Equation~\ref{eq:flap} to get:
+\begin{equation}\label{eq:aNq}
+\col{\alpha_N} = \col{\aN} + \mat{J}\col{\delta} + \col{\alpha_{Q_N}}
+\end{equation}
+
+By substituting this equation for $\col{\alpha_N}$ in place of $\col{\aN}$ in
+Equation~\ref{eq:cln}, the effect of a constant pitch rate can be taken into account in
+computing forces and moments.
+
+It is of interest to compute the change in lift with a change in pitch rate angle,
+$C_{L_{\hat q}}$:
+\begin{equation}\label{eq:CLq}
+C_{L_{\hat q}} = C_{N_{\hat q}}\big|_{\alpha=0} = \pd{C_N}{\hat q}
+\end{equation}
+From Equation~\ref{eq:CNsym}, it can be seen that:
+\begin{equation}\label{eq:dCNdq}
+\pd{C_N}{\hat q} = 2\sum_{n=1}^{N}\col{\pd{\CLN}{\hat q}}\col{\cos\gamma}
+\end{equation}
+From Equation~\ref{eq:cln}, it can be seen that:
+\begin{equation}\label{eq:dclndq}
+\mat{W}\col{\pd{\gamma}{\hat q}} = \col{\pd{\alpha_N}{\hat q}},
+\qquad
+\col{\pd{\CLN}{\hat q}} = \frac{2}{\Sref}\mat{b}\col{\pd{\gamma}{\hat q}}
+\end{equation}
+Finally, from Equations \ref{eq:alphaQN3} and~\ref{eq:aNq}, it can be seen that:
+\begin{equation}\label{eq:daNdq}
+\col{\pd{\alpha_N}{\hat q}} = \col{\pd{\alpha_{Q_N}}{\hat q}} = \frac{2}{\cref}\dXp\col{\cos\gamma}
+\end{equation}
+
+Again, as with the angle of attack stability derivatives, the pitch damping derivatives can
+be calculated using exactly the same process as the longitudinal forces and moments, but with
+the substitution of Equation~\ref{eq:daNdq} for Equation~\ref{eq:alphaN}.
+
+The same process is used to compute $C_{M_{\hat q}}$.
+
+\renewcommand{\refname}{\sffamily References}
+\begin{thebibliography}{9}
+\bibitem{bertin} Bertin, J.J., Smith, M.L., \emph{Aerodynamics for Engineers}, 3rd Edition,
+TL570-B544-1998.
+\bibitem{melin} Melin, T., ``A Vortex Lattice MATLAB Implementation for Linear
+Aerodynamic Wing Applications'', Master's Thesis, Royal Institute of Technology
+(KTH), December 2000.
+\end{thebibliography}
+
+\end{document}

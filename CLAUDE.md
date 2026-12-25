@@ -22,7 +22,7 @@ env -u LD -u CC -u CXX ant install   # also build dist/AeroLS.jar and the macOS 
 - `src/*.java` (default package): the application. `AeroLS` is the entry point, `AppWindow` the document window, `AnalysisThread` sets up a run. The solver is `VLGeometry`, `VLDownwash` and `VLAnalysis`. The `*fn_*` classes are the parameter relations of the wing segment dialog.
 - `src/jahuwaldt/`: a subset of the shared library in `../jahuwaldt-java-lib`. Sync it with the `synch-java-lib` skill; ask before committing in the library.
 - `test/`: JUnit 5 tests. `test/baseline/` holds solver results, `test/loaded/` what each example `.alsx` file loads to.
-- `misc/docs_dev/theory_manual/` and `users_guide/`: LaTeX sources; `./build.sh` needs Inkscape and latexmk. `docs/` holds the released PDFs.
+- `misc/docs_dev/theory_manual/`, `users_guide/` and `vlm_derivation/` (which shares figures with the Theory Manual): LaTeX sources; `./build.sh` needs Inkscape and latexmk. `docs/` holds the released PDFs.
 
 ## Rules
 

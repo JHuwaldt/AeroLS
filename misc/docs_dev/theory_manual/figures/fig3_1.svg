@@ -15,15 +15,19 @@
 <g id="a-wing-outline" inkscape:label="a-wing-outline">
   <path d="M 332.5,122.5 L 205.5,218.5" fill="none" stroke="#000" stroke-width="3"/>
   <path d="M 387.5,122.5 L 327.5,218.5" fill="none" stroke="#000" stroke-width="3"/>
-  <path d="M 205.5,219.5 L 209.5,220.5 L 211.5,220.5 L 214.5,219.5 L 215.5,218.5 L 218.5,218.5 L 220.5,218.5 L 223.5,217.5 L 225.5,217.5 L 231.5,216.5 L 235.5,216.5 L 241.5,215.5 L 244.5,214.5 L 248.5,214.5 L 250.5,214.5 L 254.5,214.5 L 255.5,214.5 L 259.5,214.5 L 261.5,214.5 L 264.5,214.5 L 266.5,214.5 L 271.5,215.5 L 274.5,215.5 L 279.5,215.5 L 281.5,215.5 L 286.5,215.5 L 289.5,216.5 L 293.5,216.5 L 295.5,216.5 L 300.5,217.5 L 303.5,217.5 L 308.5,218.5 L 310.5,218.5 L 315.5,218.5 L 318.5,219.5 L 323.5,220.5 L 326.5,220.5 L 329.5,221.5" fill="#ffffff" stroke="#000" stroke-width="3"/>
-  <path d="M 332.5,123.5 L 335.5,124.5 L 336.5,124.5 L 338.5,124.5 L 338.5,123.5 L 340.5,123.5 L 341.5,123.5 L 342.5,123.5 L 343.5,123.5 L 345.5,122.5 L 347.5,122.5 L 350.5,122.5 L 351.5,121.5 L 353.5,121.5 L 354.5,121.5 L 356.5,121.5 L 358.5,121.5 L 359.5,121.5 L 360.5,121.5 L 361.5,121.5 L 364.5,122.5 L 367.5,122.5 L 372.5,122.5 L 374.5,122.5 L 377.5,122.5 L 378.5,122.5 L 380.5,123.5 L 381.5,123.5 L 383.5,123.5 L 385.5,124.5 L 387.5,124.5 L 388.5,124.5 L 390.5,125.5" fill="#ffffff" stroke="#000" stroke-width="3"/>
+  <path d="M 205.5,218.5 L 327.5,218.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 205.5,218.5 C 223.8,210.7 272.6,209.07 327.5,218.5" fill="#ffffff" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 332.5,122.5 L 387.5,122.5" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 332.5,122.5 C 340.75,118.3 362.75,117.42 387.5,122.5" fill="#ffffff" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M 369.5,177.5 L 328.5,218.5" fill="none" stroke="#000" stroke-width="1"/>
 </g>
 <g id="a-panel-and-sections" inkscape:label="a-panel-and-sections">
-  <path d="M 261,187 L 263,188 L 264,188 L 266,188 L 267,187 L 269,187 L 270,187 L 272,186 L 273,186 L 276,187 L 277,187 L 279,187 L 280,187 L 282,187 L 284,188 L 286,188 L 287,188 L 289,189" fill="#ffffff" stroke="#000" stroke-width="2"/>
-  <path d="M 279,174 L 281,175 L 282,175 L 284,175 L 285,174 L 287,174 L 288,174 L 290,173 L 291,173 L 294,174 L 295,174 L 297,174 L 298,174 L 300,174 L 302,175 L 304,175 L 305,175 L 307,176" fill="#ffffff" stroke="#000" stroke-width="2"/>
-  <path d="M 279,173 L 261,186" fill="none" stroke="#000" stroke-width="2"/>
-  <path d="M 305,173 L 287,187" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M 261,187 L 287,187" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 261,187 C 264.9,183.64 275.3,182.94 287,187" fill="#ffffff" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 279,174 L 305,174" fill="none" stroke="#000" stroke-width="1"/>
+  <path d="M 279,174 C 282.9,170.64 293.3,169.94 305,174" fill="#ffffff" stroke="#000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 279,174 L 261,187" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M 305,174 L 287,187" fill="none" stroke="#000" stroke-width="2"/>
   <path d="M 305.5,162.5 L 269.5,194.5" fill="none" stroke="#000" stroke-width="1"/>
   <path d="M 260,179.5 L 316,179.5" fill="none" stroke="#000" stroke-width="1"/>
   <text x="295" y="161" font-family="Helvetica, Arial, sans-serif" font-size="9" text-anchor="start" xml:space="preserve"><tspan>Section A-A</tspan></text>

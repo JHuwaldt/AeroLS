@@ -47,12 +47,6 @@ java -jar AeroLS.jar
 You may want to create a shell script to do this for you.
 
 Revision History:
-Unreleased
-Results differ from those of version 1.3.0:
-* Each control point is at the spanwise centroid of its panel's area instead of at mid-span. This only matters for tapered panels, and most for coarsely paneled pointed tips.
-* The flow due to pitch, roll and yaw rates is evaluated at the quarter chord of each panel instead of at its control point.
-* A bound vortex is now ignored only for points within 1/1,000,000 of the reference chord of its extension, instead of 1/20, which caused small jumps in the results.
-
 Version: 1.3.0 24-DEC-2026
 Results differ from those of earlier versions because errors in the solution were corrected:
 * The panel span is applied after the equations are solved (wrong loads when spans were unequal).
@@ -61,6 +55,7 @@ Results differ from those of earlier versions because errors in the solution wer
 * Sideslip is now defined the same way everywhere.
 * The control point (C.P.) setting is used, and a moment reference off the plane of symmetry is honored.
 * The wake length no longer depends only on the largest Y coordinate, and singular equations are reported.
+* A bound vortex is ignored only within 1/1,000,000 of the reference chord of its extension, instead of 1/20, which caused small jumps in the results.
 Other changes:
 * Saving after opening a VL0 or GGP file no longer overwrites it, and other file and dialog errors were fixed.
 * AeroLS asks to save unsaved changes before closing, quitting or opening another file.

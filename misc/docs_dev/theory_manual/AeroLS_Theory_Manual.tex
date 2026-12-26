@@ -46,9 +46,9 @@
 \newcommand{\dXa}{\left[X - X_{\CG}\right]}
 \newcommand{\dYa}{\left[Y - Y_{\CG}\right]}
 \newcommand{\dZa}{\left[Z - Z_{\CG}\right]}
-\newcommand{\dXr}{\left[X_r - X_{\CG}\right]}
-\newcommand{\dYr}{\left[Y_r - Y_{\CG}\right]}
-\newcommand{\dZr}{\left[Z_r - Z_{\CG}\right]}
+\newcommand{\dXp}{\left[X_p - X_{\CG}\right]}
+\newcommand{\dYp}{\left[Y_p - Y_{\CG}\right]}
+\newcommand{\dZp}{\left[Z_p - Z_{\CG}\right]}
 \newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
 \newcommand{\fig}[2][]{\includegraphics[#1]{figures/#2.pdf}}
 
@@ -346,15 +346,7 @@ The boundary condition used in AeroLS is that the flow is tangent to the wing su
 (Figure~\ref{fig:tangency}a).  This means that the normal component of induced velocity due to the
 network of vortices at the control point of each panel must exactly balance the normal
 component of free stream velocity.  The control point of a panel is located at the
-three-quarter chord point (or at the fraction of chord chosen by the user) at the spanwise
-station of the centroid of the panel area (Reference~\cite{boeing}).  For a panel with inboard
-chord $c_i$ and outboard chord $c_o$, that station is the fraction
-\begin{equation}\label{eq:eta}
-\eta = \frac{c_i + 2c_o}{3\left(c_i + c_o\right)}
-\end{equation}
-of the way from the inboard edge to the outboard edge.  It is midway between the edges only
-when the two chords are equal, and it is also the station of the mean geometric chord of the
-panel.
+three-quarter chord point, midway between the inboard and outboard edges of the panel.
 In equation form, for each panel $m$, this is stated as:
 \begin{equation}\label{eq:tangent}
 \vect V_{TOT}\cdot\hat n_m = 0
@@ -909,12 +901,10 @@ AeroLS does not yet calculate control surface derivatives.
 \clearpage
 \section{Calculation of Rotary Stability Derivatives}\label{sec:rotary}
 
-The rotation of the airplane changes the flow seen at each panel.  Following
-Reference~\cite{boeing}, the rate terms of this section are evaluated at the quarter chord of the
-mean geometric chord of each panel, $(X_r, Y_r, Z_r)$, which lies on its bound vortex at the
-spanwise station of Equation~\ref{eq:eta}, and not at the control point where the flow tangency
-condition is applied.  These are the same points that give the moment arms of
-Section~\ref{sec:loads}.  Only the change in the flow component
+The rotation of the airplane changes the flow seen at each panel.  The flow tangency
+condition is applied at the control points, so the rate terms of this section are evaluated
+at the control point of each panel, $(X_p, Y_p, Z_p)$.  (The moment arms used to sum the
+resulting loads remain those of Section~\ref{sec:loads}.)  Only the change in the flow component
 normal to each panel is modeled; the change in the local flow speed in
 Equation~\ref{eq:load} due to the rotation is neglected.
 
@@ -950,25 +940,25 @@ r = \frac{\Vinf}{Q}\qquad\qquad \frac{\cref}{2r} = \frac{Q\cref}{2\Vinf} = \hat 
 The airplane ``sees'' an apparent curvature of the airflow.  The local flow angle varies
 along the length of the airplane.  Flow angle due to pitch rate is then:
 \begin{equation}\label{eq:alphaQ}
-\col{\alpha_Q} = \col{X_r-X_{\CG}}\frac{Q}{\Vinf}
+\col{\alpha_Q} = \col{X_p-X_{\CG}}\frac{Q}{\Vinf}
 \end{equation}
 Where:
 
 \quad $\col{\alpha_Q} =$ The component of angle of attack at each panel due to pitch rate.
 
 A panel above or below the center of gravity also sees a change in the flow component
-along the $X$ axis, $-(Z_r-Z_{\CG})\,Q/\Vinf$.  The component of angle of attack, normal to each
+along the $X$ axis, $-(Z_p-Z_{\CG})\,Q/\Vinf$.  The component of angle of attack, normal to each
 panel, due to pitch rate is then:
 \begin{equation}\label{eq:alphaQN}
-\col{\alpha_{Q_N}} = \bigl(\dXr\col{n_z} - \dZr\col{n_x}\bigr)\frac{Q}{\Vinf}
+\col{\alpha_{Q_N}} = \bigl(\dXp\col{n_z} - \dZp\col{n_x}\bigr)\frac{Q}{\Vinf}
 \end{equation}
 or
 \begin{equation}\label{eq:alphaQN2}
-\col{\alpha_{Q_N}} = \frac{2}{\cref}\bigl(\dXr\col{n_z} - \dZr\col{n_x}\bigr)\frac{Q\cref}{2\Vinf}
+\col{\alpha_{Q_N}} = \frac{2}{\cref}\bigl(\dXp\col{n_z} - \dZp\col{n_x}\bigr)\frac{Q\cref}{2\Vinf}
 \end{equation}
 or
 \begin{equation}\label{eq:alphaQN3}
-\col{\alpha_{Q_N}} = \frac{2}{\cref}\bigl(\dXr\col{n_z} - \dZr\col{n_x}\bigr)\cdot\hat q
+\col{\alpha_{Q_N}} = \frac{2}{\cref}\bigl(\dXp\col{n_z} - \dZp\col{n_x}\bigr)\cdot\hat q
 \end{equation}
 
 This can be treated just like a camber vector.  Think of it as curving the airplane rather
@@ -995,7 +985,7 @@ From Equation~\ref{eq:cln}, it can be seen that:
 \end{equation}
 Finally, from Equations \ref{eq:alphaQN3} and~\ref{eq:aNq}, it can be seen that:
 \begin{equation}\label{eq:daNdq}
-\col{\pd{\alpha_N}{\hat q}} = \col{\pd{\alpha_{Q_N}}{\hat q}} = \frac{2}{\cref}\bigl(\dXr\col{n_z} - \dZr\col{n_x}\bigr)
+\col{\pd{\alpha_N}{\hat q}} = \col{\pd{\alpha_{Q_N}}{\hat q}} = \frac{2}{\cref}\bigl(\dXp\col{n_z} - \dZp\col{n_x}\bigr)
 \end{equation}
 
 Again, as with the angle of attack stability derivatives, the pitch damping derivatives
@@ -1036,25 +1026,25 @@ The airplane ``sees'' an apparent curvature of the airflow.  The local flow angl
 along the length of the airplane.  The magnitude of the flow angle, or sidewash, due to
 yaw rate is then:
 \begin{equation}\label{eq:betaR}
-\col{\beta_R} = \col{\sqrt{\left(X_r-X_{\CG}\right)^2 + \left(Y_r-Y_{\CG}\right)^2}}\,\frac{R}{\Vinf}
+\col{\beta_R} = \col{\sqrt{\left(X_p-X_{\CG}\right)^2 + \left(Y_p-Y_{\CG}\right)^2}}\,\frac{R}{\Vinf}
 \end{equation}
 Where:
 
 \quad $\col{\beta_R} =$ The component of sideslip at each panel due to yaw rate.
 
-Its components along the $X$ and $Y$ axes are $-(Y_r-Y_{\CG})\,R/\Vinf$ and
-$(X_r-X_{\CG})\,R/\Vinf$.  The component of sidewash, normal to each panel, due to yaw rate
+Its components along the $X$ and $Y$ axes are $-(Y_p-Y_{\CG})\,R/\Vinf$ and
+$(X_p-X_{\CG})\,R/\Vinf$.  The component of sidewash, normal to each panel, due to yaw rate
 is then:
 \begin{equation}\label{eq:betaRN}
-\col{\beta_{R_N}} = \bigl(\dXr\col{n_y} - \dYr\col{n_x}\bigr)\frac{R}{\Vinf}
+\col{\beta_{R_N}} = \bigl(\dXp\col{n_y} - \dYp\col{n_x}\bigr)\frac{R}{\Vinf}
 \end{equation}
 or
 \begin{equation}\label{eq:betaRN2}
-\col{\beta_{R_N}} = \frac{2}{\bref}\bigl(\dXr\col{n_y} - \dYr\col{n_x}\bigr)\frac{R\bref}{2\Vinf}
+\col{\beta_{R_N}} = \frac{2}{\bref}\bigl(\dXp\col{n_y} - \dYp\col{n_x}\bigr)\frac{R\bref}{2\Vinf}
 \end{equation}
 or
 \begin{equation}\label{eq:betaRN3}
-\col{\beta_{R_N}} = \frac{2}{\bref}\bigl(\dXr\col{n_y} - \dYr\col{n_x}\bigr)\cdot\hat r
+\col{\beta_{R_N}} = \frac{2}{\bref}\bigl(\dXp\col{n_y} - \dYp\col{n_x}\bigr)\cdot\hat r
 \end{equation}
 
 This can be treated just like a camber vector.  Just as in pitch damping, think of it as
@@ -1082,7 +1072,7 @@ From Equation~\ref{eq:cln}, it can be seen that:
 \end{equation}
 Finally, from Equations \ref{eq:betaRN3} and~\ref{eq:aNr}, it can be seen that:
 \begin{equation}\label{eq:daNdr}
-\col{\pd{\alpha_N}{\hat r}} = \col{\pd{\beta_{R_N}}{\hat r}} = \frac{2}{\bref}\bigl(\dXr\col{n_y} - \dYr\col{n_x}\bigr)
+\col{\pd{\alpha_N}{\hat r}} = \col{\pd{\beta_{R_N}}{\hat r}} = \frac{2}{\bref}\bigl(\dXp\col{n_y} - \dYp\col{n_x}\bigr)
 \end{equation}
 
 Again, as with the pitch damping derivatives, the yaw damping derivatives can be
@@ -1109,7 +1099,7 @@ airplane.  The airplane ``sees'' an apparent curvature of the airflow.  The loca
 varies along the length and height of the airplane.  Flow angle, or alpha, due to roll rate
 is then:
 \begin{equation}\label{eq:alphaP}
-\col{\alpha_P} = \col{\sqrt{\left(Y_r-Y_{\CG}\right)^2 + \left(Z_r-Z_{\CG}\right)^2}}\,\frac{P}{\Vinf}
+\col{\alpha_P} = \col{\sqrt{\left(Y_p-Y_{\CG}\right)^2 + \left(Z_p-Z_{\CG}\right)^2}}\,\frac{P}{\Vinf}
 \end{equation}
 Where:
 
@@ -1117,15 +1107,15 @@ Where:
 
 The component of flow, normal to each panel, due to roll rate is then:
 \begin{equation}\label{eq:alphaPN}
-\col{\alpha_{P_N}} = \bigl(\dYr\col{n_z} - \dZr\col{n_y}\bigr)\frac{P}{\Vinf}
+\col{\alpha_{P_N}} = \bigl(\dYp\col{n_z} - \dZp\col{n_y}\bigr)\frac{P}{\Vinf}
 \end{equation}
 or
 \begin{equation}\label{eq:alphaPN2}
-\col{\alpha_{P_N}} = \frac{2}{\bref}\bigl(\dYr\col{n_z} - \dZr\col{n_y}\bigr)\frac{P\bref}{2\Vinf}
+\col{\alpha_{P_N}} = \frac{2}{\bref}\bigl(\dYp\col{n_z} - \dZp\col{n_y}\bigr)\frac{P\bref}{2\Vinf}
 \end{equation}
 or
 \begin{equation}\label{eq:alphaPN3}
-\col{\alpha_{P_N}} = \frac{2}{\bref}\bigl(\dYr\col{n_z} - \dZr\col{n_y}\bigr)\cdot\hat p
+\col{\alpha_{P_N}} = \frac{2}{\bref}\bigl(\dYp\col{n_z} - \dZp\col{n_y}\bigr)\cdot\hat p
 \end{equation}
 
 This can be treated just like a camber vector (twisting the airplane).  Just as in pitch
@@ -1153,7 +1143,7 @@ From Equation~\ref{eq:cln}, it can be seen that:
 \end{equation}
 Finally, from Equations \ref{eq:alphaPN3} and~\ref{eq:aNp}, it can be seen that:
 \begin{equation}\label{eq:daNdp}
-\col{\pd{\alpha_N}{\hat p}} = \col{\pd{\alpha_{P_N}}{\hat p}} = \frac{2}{\bref}\bigl(\dYr\col{n_z} - \dZr\col{n_y}\bigr)
+\col{\pd{\alpha_N}{\hat p}} = \col{\pd{\alpha_{P_N}}{\hat p}} = \frac{2}{\bref}\bigl(\dYp\col{n_z} - \dZp\col{n_y}\bigr)
 \end{equation}
 
 Again, as with the pitch and yaw damping derivatives, the roll damping derivatives can

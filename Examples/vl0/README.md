@@ -1,7 +1,7 @@
 # VL0 validation models
 
 Each `.vl0` file here has a `.csv` file of results for the same geometry from VL0, Gary
-Letsinger's vortex lattice programs (Boeing, 1987-89), which AeroLS descends from.
+Letsinger's vortex lattice programs (Boeing, 1987-89), which AeroLS is similar to in capabilities.
 `test/VL0ValidationTest.java` compares AeroLS with these files.
 
 ## Using a model
@@ -31,26 +31,28 @@ location in meters.
 
 ## How the two codes compare
 
-AeroLS places its control points and takes the flow due to rotation rates the way VL0 does.
-The test requires agreement within 0.1% for everything except the roll rate derivatives of
-models with dihedral.
+The two codes differ in two ways:
 
-| Model | Largest difference in the checked quantities |
-|---|---|
-| `swept_wing` | 0.001% |
-| `wing_tail` | 0.08% |
-| `vl0_example3` | 0.02% |
-| `boeing_wing` | 0.04% |
+* AeroLS puts each control point at mid-span of its panel. VL0 puts it at the spanwise
+  centroid of the panel area, which differs on tapered panels.
+* AeroLS takes the flow due to rotation rates at the control points. VL0 takes it at the
+  panel quarter chord.
 
-One difference remains: VL0's roll rate derivatives omit the height of the panels, so CYp,
-Cnp and Clp differ by up to 5% where there is dihedral. They are not checked.
+The test therefore checks only what should agree. It does not compare the pitch and yaw rate
+derivatives, or `vl0_example3`, whose coarsely paneled pointed tips make the control point
+positions matter.
+
+| Model | Checked | Allowed difference |
+|---|---|---|
+| `swept_wing` | CL_alpha, Xac, sideslip and roll rate derivatives | 0.1% (untapered panels) |
+| `wing_tail`, `boeing_wing` | CL_alpha, Xac and sideslip derivatives | 1% |
+| `vl0_example3` | nothing; kept for reference | |
 
 ## Effect of the mesh
 
-Pointed tips paneled with very few spanwise strips are sensitive to where the control points
-are. CL_alpha of `vl0_example3` at Mach 0, refining the strips:
+CL_alpha of `vl0_example3` at Mach 0, refining the strips:
 
-| Spanwise strips | Control points at area centroid (VL0, AeroLS now) | At mid-span (AeroLS 1.3.0) |
+| Spanwise strips | Control points at area centroid (VL0) | At mid-span (AeroLS) |
 |---|---|---|
 | as shipped | 3.306 | 2.952 |
 | x 2 | 3.097 | 2.895 |

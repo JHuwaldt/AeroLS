@@ -698,15 +698,15 @@ public class VLAnalysis {
 		int numPanels = daNdq.length;
 		for (int i=0; i < numPanels; ++i) {
 
-		    //  Get the X location of the 1/4 chord point of this panel.
-			double xr = geom.getMGCQuarterChordX(i);
-			double zr = geom.getMGCQuarterChordZ(i);
+		    //  Get the X location of the control point of this panel.
+			double xp = geom.getXp(i);
+			double zp = geom.getZp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dq = (dU/dqi + dV/dqj + dW/dqk)/|Vinf|.
-double dUdqoVinf = -2.0/cref*(zr - zcg);
+double dUdqoVinf = -2.0/cref*(zp - zcg);
 //		    double dVdqoVinf = 0;
-		    double dWdqoVinf = 2.0/cref*(xr - xcg);
+		    double dWdqoVinf = 2.0/cref*(xp - xcg);
 		    
 			//	Get the X and Z components of the normal vector of this panel.
 			double nx = geom.getNormalX(i);
@@ -741,14 +741,14 @@ double dUdqoVinf = -2.0/cref*(zr - zcg);
 		int numPanels = daNdr.length;
 		for (int i=0; i < numPanels; ++i) {
 
-		    //  Get the location of the 1/4 chord point of this panel.
-			double xr = geom.getMGCQuarterChordX(i);
-			double yr = geom.getMGCQuarterChordY(i);
+		    //  Get the location of the control point of this panel.
+			double xp = geom.getXp(i);
+			double yp = geom.getYp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dr = (dU/dri + dV/drj + dW/drk)/|Vinf|.
-		    double dUdroVinf = -2/bref*(yr - ycg);
-		    double dVdroVinf = 2/bref*(xr - xcg);
+		    double dUdroVinf = -2/bref*(yp - ycg);
+		    double dVdroVinf = 2/bref*(xp - xcg);
 //		    double dWdroVinf = 0;
 		    
 			//	Get the normal vector of this panel.
@@ -784,15 +784,15 @@ double dUdqoVinf = -2.0/cref*(zr - zcg);
 		int numPanels = daNdp.length;
 		for (int i=0; i < numPanels; ++i) {
 
-		    //  Get the location of the 1/4 chord point of this panel.
-			double yr = geom.getMGCQuarterChordY(i);
-			double zr = geom.getMGCQuarterChordZ(i);
+		    //  Get the location of the control point of this panel.
+			double yp = geom.getYp(i);
+			double zp = geom.getZp(i);
 			
 		    //	Compute direction cosines of the free stream velocity vector derivative:
 		    //  d(Vinf/|Vinf|)/dp = (dU/dpi + dV/dpj + dW/dpk)/|Vinf|.
 //		    double dUdpoVinf = 0;
-		    double dVdpoVinf = -2/bref*(zr - zcg);
-		    double dWdpoVinf = 2/bref*(yr - ycg);
+		    double dVdpoVinf = -2/bref*(zp - zcg);
+		    double dWdpoVinf = 2/bref*(yp - ycg);
 		    
 			//	Get the the normal vector of this panel.
 			double ny = geom.getNormalY(i);

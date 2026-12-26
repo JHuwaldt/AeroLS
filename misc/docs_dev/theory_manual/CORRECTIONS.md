@@ -115,7 +115,7 @@ The pitch and roll signs follow the same way from `omega = Q j` and `omega = -P 
   (`VLGeometry` negates the library normal) and how mirrored normals are formed.
 - Figure 2.2 caption: the element is seen from the side opposite to n of 2.1 (eta points down the page).
 - Section 3: control point location (3/4 chord, mid-panel).
-- Section 4: handling of points on a vortex line and the `cref/20` bound-vortex tolerance; location
+- Section 4: handling of points on a vortex line and the bound-vortex tolerance (`cref/20`, since reduced to `cref * 1e-6`); location
   of the far wake point F. The original said 100 times the largest Y coordinate (used as an X
   coordinate); the code now uses `Xmax + 100 max(2|Y|max, Xmax - Xmin, cref)`.
 - Section 5: `[b]` is a diagonal *matrix* (the original said "diagonal vector"), how the span is

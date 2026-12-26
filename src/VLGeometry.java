@@ -165,49 +165,40 @@ public class VLGeometry {
 						Ybo[pos] = pointOnLine(y3, y2, 0.25);
 						Zbo[pos] = pointOnLine(z3, z2, 0.25);
 						
+						//	Calculate the chord lengths of the inboard and outboard edges.
+						double xt1 = x1 - x0;
+						double yt1 = y1 - y0;
+						double zt1 = z1 - z0;
+						double cr = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
+						double xt2 = x2 - x3;
+						double yt2 = y2 - y3;
+						double zt2 = z2 - z3;
+						double ct = Math.sqrt(xt2*xt2 + yt2*yt2 + zt2*zt2);
+
+						//  Span station of the panel's area centroid (and of its MGC), as a
+						//  fraction of the distance from the inboard edge to the outboard edge.
+						double eta = (cr + 2*ct)/(cr + ct)/3;
+
+						//  Calculate the location of the 1/4 chord of the MGC of the panel,
+						//  which lies on the bound vortex.
+						Xmgc4[pos] = pointOnLine(Xbi[pos], Xbo[pos], eta);
+						Ymgc4[pos] = pointOnLine(Ybi[pos], Ybo[pos], eta);
+						Zmgc4[pos] = pointOnLine(Zbi[pos], Zbo[pos], eta);
+
 						//	Calculate the control point location.
 						//	First on the inboard and outboard edges.
-						double xt1 = pointOnLine(x0, x1, CP);
-						double yt1 = pointOnLine(y0, y1, CP);
-						double zt1 = pointOnLine(z0, z1, CP);
-						double xt2 = pointOnLine(x3, x2, CP);
-						double yt2 = pointOnLine(y3, y2, CP);
-						double zt2 = pointOnLine(z3, z2, CP);
-						
-						//	Then in the middle.
-						px[pos] = pointOnLine(xt1, xt2, 0.5);
-						py[pos] = pointOnLine(yt1, yt2, 0.5);
-						pz[pos] = pointOnLine(zt1, zt2, 0.5);
+						xt1 = pointOnLine(x0, x1, CP);
+						yt1 = pointOnLine(y0, y1, CP);
+						zt1 = pointOnLine(z0, z1, CP);
+						xt2 = pointOnLine(x3, x2, CP);
+						yt2 = pointOnLine(y3, y2, CP);
+						zt2 = pointOnLine(z3, z2, CP);
 
-						//  Calculate the location of the 1/4 chord of the MGC of the panel.
-						//  Find point along 1/4 chord line (bound vortex line) that corresponds
-						//  with the MGC span location.
-						xt1 = x1 - x0;
-						yt1 = y1 - y0;
-						zt1 = z1 - z0;
-						double cr = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
-						xt1 = x2 - x3;
-						yt1 = y2 - y3;
-						zt1 = z2 - z3;
-						double ct = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
-                        if (cr >= ct) {
-                            double taper = ct/cr;
-                            double eta = (1 + 2*taper)/(1 + taper)/3;
-						    Xmgc4[pos] = pointOnLine(Xbi[pos], Xbo[pos], eta);
-						    Ymgc4[pos] = pointOnLine(Ybi[pos], Ybo[pos], eta);
-						    Zmgc4[pos] = pointOnLine(Zbi[pos], Zbo[pos], eta);
+						//	Then at the span station of the area centroid.
+						px[pos] = pointOnLine(xt1, xt2, eta);
+						py[pos] = pointOnLine(yt1, yt2, eta);
+						pz[pos] = pointOnLine(zt1, zt2, eta);
 
-                        } else {
-                            //  Avoiding divide by zero in ct/cr when cr = 0.
-                            //  This can occure at the tip of a port side
-                            //  delta wing for instance.
-                            double taper = cr/ct;
-                            double eta = (1 + 2*taper)/(1 + taper)/3;
-						    Xmgc4[pos] = pointOnLine(Xbo[pos], Xbi[pos], eta);
-						    Ymgc4[pos] = pointOnLine(Ybo[pos], Ybi[pos], eta);
-						    Zmgc4[pos] = pointOnLine(Zbo[pos], Zbi[pos], eta);
-                        }
-						
 						//	Calculate the average true span of the panel (not projected).
                         if (cr >= ct) {
                             //  Span of outboard leading edge point.

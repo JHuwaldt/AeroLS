@@ -191,7 +191,9 @@ public class AnalysisThread extends Thread implements ParamNames {
 
         //  Inputs required to calculate the downwash matrix.
         double wakeTE = wakeEnd(pdata.geometry, crefRU);
-        double tol = crefRU / 20;
+        //  The tolerance only has to screen out round off: beyond the ends of a bound vortex
+        //  the velocity near its line is small and well behaved.
+        double tol = 1e-6 * crefRU;
 
         //  Create an analysis object.
         VLAnalysis analysis = new VLAnalysis(geom, ref, machBP, alphaBP, beta, tol, wakeTE);

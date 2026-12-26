@@ -101,15 +101,16 @@ class SolverTest {
     }
 
     /**
-     * With one row of panels and the reference at the quarter chord, a unit pitch rate gives
-     * the same flow through the control points (at 3/4 chord) as a unit angle of attack.
+     * The flow due to pitch rate is taken at the quarter chord of the panels. With one row of
+     * panels and the reference half a chord ahead of it, a unit pitch rate therefore gives the
+     * same flow as a unit angle of attack.
      */
     @Test
-    void pitchRateActsAtTheControlPoint() throws Exception {
+    void pitchRateActsAtTheQuarterChord() throws Exception {
         Wings.Panel panel = new Wings.Panel();
         panel.rows = 1;
         ProjectData data = Wings.project(6, 6, 1, panel);
-        Wings.momentReference(data, 0.25, 0, 0);
+        Wings.momentReference(data, -0.25, 0, 0);
         Map<String, double[]> tables = TestSupport.analyze(data);
         assertEquals(value(tables, "CLalpha"), value(tables, "CLq"), 1e-9);
     }
@@ -138,17 +139,17 @@ class SolverTest {
         assertEquals(value(origin, "Clb") - cy * z / 6, value(moved, "Clb"), 1e-9, "Clb");
     }
 
-    /** A point above the reference moves aft under a nose up pitch rate. */
+    /** The height of the quarter chord point above the reference adds to the flow due to pitch. */
     @Test
     void pitchRateIncludesTheHeightAboveTheReference() throws Exception {
         Wings.Panel panel = new Wings.Panel();
         panel.rows = 1;
         panel.rootInc = panel.tipInc = 10;
         ProjectData data = Wings.project(6, 6, 1, panel);
-        Wings.momentReference(data, 0.25, 0, 1);
+        Wings.momentReference(data, -0.25, 0, 1);
         Map<String, double[]> tables = TestSupport.analyze(data);
         double slope = Math.tan(Math.toRadians(10));
-        double dz = -0.75 * slope - 1;
+        double dz = -0.25 * slope - 1;
         assertEquals(2 * (0.5 - dz * slope), value(tables, "CLq") / value(tables, "CLalpha"), 1e-9);
     }
 

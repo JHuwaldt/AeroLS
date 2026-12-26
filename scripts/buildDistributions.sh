@@ -14,6 +14,13 @@
 # Work from the project folder, wherever this script is run from.
 cd "$(dirname "$0")/.." || exit 1
 
+# The version number in the file names comes from build.xml.
+VERSION=$(sed -n 's/.*<property name="version" value="\([^"]*\)".*/\1/p' build.xml)
+if [ -z "$VERSION" ]; then
+    echo "No version property found in build.xml" >&2
+    exit 1
+fi
+
 # Copy the files that every distribution carries into the given folder.
 copy_common() {
     mkdir -p "$1/Licenses" "$1/Examples"
@@ -26,7 +33,7 @@ copy_common() {
 }
 
 # Build the windows distribution.
-DEST_FILE_PFX="AeroLS_Windows"
+DEST_FILE_PFX="AeroLS_${VERSION}_Windows"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR
 copy_common $DEST_DIR
@@ -40,11 +47,11 @@ for f in $DEST_DIR/README.txt $DEST_DIR/Licenses/*.txt; do
 done
 cd dist
 rm -f $DEST_FILE_PFX.zip
-zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX
+zip -9 -r $DEST_FILE_PFX.zip $DEST_FILE_PFX
 cd ..
 
 # Build the Linux distribution.
-DEST_FILE_PFX="AeroLS_Linux_and_Others"
+DEST_FILE_PFX="AeroLS_${VERSION}_Linux_and_Others"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR
 copy_common $DEST_DIR
@@ -52,7 +59,7 @@ cp dist/AeroLS.jar $DEST_DIR/.
 tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 
 # Build the source code distribution.
-DEST_FILE_PFX="AeroLS_Source"
+DEST_FILE_PFX="AeroLS_${VERSION}_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR
 mkdir -p $DEST_DIR
@@ -66,13 +73,16 @@ rm -rf $DEST_DIR/Third_Party/jscience-4.3/api
 cp -r ../MyJavaLib/JARs/JSR-275_0.9.4_mod $DEST_DIR/Third_Party/.
 cp -r ../MyJavaLib/NativeJavaApplicationStub $DEST_DIR/Third_Party/.
 cp -r ../MyJavaLib/JarBundler-master $DEST_DIR/Third_Party/.
+# Leave out the git data and Finder files of the third party folders.
+find $DEST_DIR -name .git -prune -exec rm -rf {} +
+find $DEST_DIR -name .DS_Store -delete
 cd dist
 rm -f $DEST_FILE_PFX.zip
-zip -9 -r $DEST_FILE_PFX $DEST_FILE_PFX
+zip -9 -r $DEST_FILE_PFX.zip $DEST_FILE_PFX
 cd ..
 
 # Build the MacOS distribution.
-DEST_FILE_PFX="AeroLS_MacOS"
+DEST_FILE_PFX="AeroLS_${VERSION}_MacOS"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR dist/$DEST_FILE_PFX.dmg
 copy_common $DEST_DIR

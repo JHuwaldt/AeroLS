@@ -31,7 +31,9 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
 import java.net.MalformedURLException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.IntSupplier;
 import javax.swing.*;
 import javax.swing.event.ListSelectionEvent;
@@ -75,6 +77,10 @@ public class AppWindow extends JFrame implements ParamNames {
 										{ "Analyze", null, "handleAnalyze" } };
 
 
+	//  Menu items that are disabled while an analysis runs.
+	private static final List<String> LOCKED_ITEMS =
+	        Arrays.asList("Open...", "Test Conditions", "Analyze");
+
 	//	The extension used for data files.
 	private static final String EXTENSION = ".alsx";
 
@@ -95,6 +101,16 @@ public class AppWindow extends JFrame implements ParamNames {
 
 	//  The list model for our list of segments in each component.
 	private SegmentListModel segListModel;
+
+	//  The toolbar buttons and menu items that are disabled while an analysis runs,
+	//  because they change what is being analyzed.
+	private final List<AbstractButton> lockedControls = new ArrayList<>();
+
+	/** The most recently started analysis. */
+	Thread analysisThread;
+
+	//  True while an analysis of this window's model is running.
+	private boolean analyzing;
 
 	//  A list of view panels.
 	private final ViewPanel[] views = new ViewPanel[3];
@@ -217,6 +233,13 @@ public class AppWindow extends JFrame implements ParamNames {
 		button.setToolTipText( "Decreases the 3-view scale." );
 		toolbar.add(button);
 
+		//  All but the zoom buttons change the model.
+		for (Component c : toolbar.getComponents()) {
+		    AbstractButton b = (AbstractButton)c;
+		    if (!b.getActionCommand().startsWith("Zoom"))
+		        lockedControls.add(b);
+		}
+
 		//  Add the toolbar to the window's content pane.
 		cp.add(toolbar, BorderLayout.NORTH);
 
@@ -262,6 +285,14 @@ public class AppWindow extends JFrame implements ParamNames {
 		//  Create a menu bar for this window.
 		JMenuBar menuBar = createMenuBar();
 		this.setJMenuBar(menuBar);
+		for (int i = 0; i < menuBar.getMenuCount(); ++i) {
+		    JMenu menu = menuBar.getMenu(i);
+		    for (int j = 0; j < menu.getItemCount(); ++j) {
+		        JMenuItem item = menu.getItem(j);
+		        if (item != null && LOCKED_ITEMS.contains(item.getText()))
+		            lockedControls.add(item);
+		    }
+		}
 
 		//  Position the window so that each new window can be seen.
 		AppUtilities.positionWindow(this, FRM_WIDTH, FRM_HEIGHT );
@@ -672,10 +703,20 @@ public class AppWindow extends JFrame implements ParamNames {
 	*/
 	public void handleAnalyze( ActionEvent event ) {
 
-		//	Create and launch our analysis thread.
-	    Thread analysisThread = new AnalysisThread(data, this);
+		//	Create and launch our analysis thread.  The model may not be changed until it ends.
+	    analysisThread = new AnalysisThread(data, this, () -> setAnalyzing(false));
+		setAnalyzing(true);
 		analysisThread.start();
 
+	}
+
+	/**
+	*  Disable, or enable again, everything that changes the model being analyzed.
+	*/
+	private void setAnalyzing(boolean flag) {
+	    analyzing = flag;
+	    for (AbstractButton control : lockedControls)
+	        control.setEnabled(!flag);
 	}
 
 
@@ -986,7 +1027,7 @@ public class AppWindow extends JFrame implements ParamNames {
         MouseListener mouseListener = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
+                if (e.getClickCount() == 2 && !analyzing) {
                     int index = compList.locationToIndex(e.getPoint());
                     if (index < 0)
                         return;
@@ -1046,7 +1087,7 @@ public class AppWindow extends JFrame implements ParamNames {
         MouseListener mouseListener = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 2) {
+                if (e.getClickCount() == 2 && !analyzing) {
                     int index = segList.locationToIndex(e.getPoint());
 
                     //  Ask the user for a new segment name.

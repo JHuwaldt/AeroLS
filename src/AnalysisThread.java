@@ -40,7 +40,7 @@ import javax.swing.SwingUtilities;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: June 13, 2002
- * @version January 21, 2024
+ * @version December 26, 2026
  */
 public class AnalysisThread extends Thread implements ParamNames {
 
@@ -53,16 +53,22 @@ public class AnalysisThread extends Thread implements ParamNames {
     //	The parent component of this layer array.
     private final Component parentComp;
 
+    //  Run on the event thread when the analysis ends, however it ends.
+    private final Runnable whenDone;
+
     /**
      * Construct this analysis thread.
      *
      * @param data A reference to the data structure for this model.
      * @param parent This is the parent component used for displaying error
      * dialogs.
+     * @param whenDone Run on the event thread after the analysis has finished,
+     * failed or been canceled.
      */
-    public AnalysisThread(ProjectData data, Component parent) {
+    public AnalysisThread(ProjectData data, Component parent, Runnable whenDone) {
         pdata = data;
         parentComp = parent;
+        this.whenDone = whenDone;
     }
 
     /**
@@ -72,6 +78,14 @@ public class AnalysisThread extends Thread implements ParamNames {
      */
     @Override
     public void run() {
+        try {
+            runAnalysis();
+        } finally {
+            SwingUtilities.invokeLater(whenDone);
+        }
+    }
+
+    private void runAnalysis() {
         
         if (DEBUG)
             System.out.println("Starting analysis...");

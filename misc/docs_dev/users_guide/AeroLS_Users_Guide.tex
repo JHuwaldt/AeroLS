@@ -237,12 +237,25 @@ need not be streamwise; for best accuracy they should follow the local flow dire
 
 \subsubsection{Limitations}
 Geometry must be a half model of a configuration symmetric about the XZ plane; AeroLS adds the
-mirror image.  A surface in the plane of symmetry, such as a single centerline fin, therefore
-cannot be analyzed.
+mirror image.  The one exception is a segment in the plane of symmetry (see below).
 
 No segment's control points may lie on the vortex lines trailing from another, as often happens
 with a tail directly behind a wing.  Mount the aft surface slightly above or below the trailing
 edge of the forward one, or give both the same spanwise panel spacing.
+
+\subsubsection{Center-line Vertical Tails}
+A segment whose points all have a Y coordinate of zero, such as a single vertical tail, is
+analyzed as one surface and is not mirrored.  The example ``Wing and Tail'' has one.  To create
+one in the wing segment dialog, enter zero for Yrle and Ytle and different values for Zrle and Ztle.
+
+\begin{itemize}
+\item Where a wing or horizontal tail meets the vertical tail between its root and tip, split
+the vertical tail into two segments at that height.
+\item Leave the incidence at zero.  It does not turn a vertical segment to the side.
+\item A vertical tail that is cambered or turned to the side is not in the plane of
+symmetry, so AeroLS mirrors it and the results are wrong.
+\item A center-line vertical tail carries load only in sideslip, yaw or roll.
+\end{itemize}
 
 \subsection{Creating Wing Segments}\label{sec:wingseg}
 The wing segment dialog (Figure~\ref{fig:seg}) creates twisted but uncambered segments from

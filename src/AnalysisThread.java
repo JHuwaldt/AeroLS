@@ -209,7 +209,8 @@ public class AnalysisThread extends Thread implements ParamNames {
     private static double wakeEnd(GeomVehicle geometry, double cref) {
         double halfSpan = Math.max(Math.abs(geometry.getMinY()), Math.abs(geometry.getMaxY()));
         double length = geometry.getMaxX() - geometry.getMinX();
-        double size = Math.max(Math.max(2 * halfSpan, length), cref);
+        double height = geometry.getMaxZ() - geometry.getMinZ();
+        double size = Math.max(Math.max(2 * halfSpan, length), Math.max(height, cref));
         return geometry.getMaxX() + 100 * size;
     }
     

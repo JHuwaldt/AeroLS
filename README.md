@@ -55,7 +55,7 @@ See the [Users Guide](docs/AeroLS%20Users%20Guide.pdf), the [Theory Manual](docs
 
 ## Limitations
 
-The geometry must be a half model of a configuration that is symmetric about the XZ plane, so a surface in that plane (such as a single centerline fin) can't be analyzed.
+The geometry must be a half model of a configuration that is symmetric about the XZ plane. A surface in that plane, such as a single center-line vertical tail, is counted once; it can't be cambered or turned to the side.
 
 ## Building
 

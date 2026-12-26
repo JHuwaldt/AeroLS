@@ -19,6 +19,8 @@
 */
 
 import jahuwaldt.aero.panelgeom.*;
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -29,6 +31,10 @@ import jahuwaldt.aero.panelgeom.*;
 *  lattice or lifting surface theory analysis.  The input geometry
 *  may be either a half-model (set the mirrored flag to true) or a
 *  full configuration geometry (set the mirrored flag to false).
+*
+*  <p>  A network that lies in the plane of symmetry (Y = 0), such as a single
+*       center-line vertical tail, is its own mirror image.  Its panels are never
+*       mirrored, so they are in the model only once.  </p>
 *
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
@@ -42,6 +48,14 @@ public class VLGeometry {
 
     //  The number of panels stored internally.
     private final int numPanels;
+
+    //  The number of panels that have a mirror image.  They are stored first, followed
+    //  by the panels that lie in the plane of symmetry.
+    private final int numMirrored;
+
+    //  The largest distance from the plane of symmetry, as a fraction of the size of a
+    //  network, at which the network is considered to lie in that plane.
+    private static final double CENTERLINE_TOL = 1e-6;
     
     //  Reference to the network that each panel came from.
     private final GeomNetwork[] nets;
@@ -108,141 +122,160 @@ public class VLGeometry {
 		Zmgc4 = new double[totPanels];
 		
 		
-		//	Loop over all the panels in all the networks in all the components in the specified vehicle.
+		//	Collect all the networks in all the components in the specified vehicle, with those
+		//	that have a mirror image first and those that lie in the plane of symmetry last.
+		List<GeomNetwork> networks = new ArrayList<>();
+		List<GeomNetwork> centerline = new ArrayList<>();
+		int centerlinePanels = 0;
+		for (Object comp : vehicle) {
+			for (Object element : (GeomComponent)comp) {
+				GeomNetwork net = (GeomNetwork)element;
+				if (isInSymmetryPlane(net)) {
+					centerline.add(net);
+					centerlinePanels += net.getNumberOfPanels();
+				} else
+					networks.add(net);
+			}
+		}
+		networks.addAll(centerline);
+		this.numMirrored = totPanels - centerlinePanels;
+		
+		//	Loop over all the panels in all the networks.
 		//	Collect together all the data from these panels into the arrays just created.
 		int pos=0;
-		int numComponents = vehicle.size();
-		for (int c=0; c < numComponents; ++c) {
-			GeomComponent comp = (GeomComponent)vehicle.get(c);
-			int numNetworks = comp.size();
+		for (GeomNetwork net : networks) {
+			int numCols = net.getNumStrings()-1;
+			int numRows = net.getNumPointsPerString()-1;
+			double[][] pntsX = net.getAllX();
+			double[][] pntsY = net.getAllY();
+			double[][] pntsZ = net.getAllZ();
 			
-			for (int n=0; n < numNetworks; ++n) {
-				GeomNetwork net = (GeomNetwork)comp.get(n);
-				int numCols = net.getNumStrings()-1;
-				int numRows = net.getNumPointsPerString()-1;
-				double[][] pntsX = net.getAllX();
-				double[][] pntsY = net.getAllY();
-				double[][] pntsZ = net.getAllZ();
-				
-				//	Loop over all the panels in this network.
-				for (int i=0; i < numCols; ++i) {
-					for (int j=0; j < numRows; ++j) {
+			//	Loop over all the panels in this network.
+			for (int i=0; i < numCols; ++i) {
+				for (int j=0; j < numRows; ++j) {
 
-					    //  Store off reference information.
-					    nets[pos] = net;
-					    string[pos] = i;
-					    point[pos] = j;
+				    //  Store off reference information.
+				    nets[pos] = net;
+				    string[pos] = i;
+				    point[pos] = j;
 
-                        //  Extract the inboard LE location.
-					    double x0 = pntsX[i][j];
-					    double y0 = pntsY[i][j];
-					    double z0 = pntsZ[i][j];
-					    
-						//	Extract the inboard TE location.
-						int jp1 = j + 1;
-						double x1 = pntsX[i][jp1];
-						double y1 = pntsY[i][jp1];
-						double z1 = pntsZ[i][jp1];
-						
-						//	Calculate the location of the inboard end of the bound vortex.
-						Xbi[pos] = pointOnLine(x0, x1, 0.25);
-						Ybi[pos] = pointOnLine(y0, y1, 0.25);
-						Zbi[pos] = pointOnLine(z0, z1, 0.25);
+                    //  Extract the inboard LE location.
+				    double x0 = pntsX[i][j];
+				    double y0 = pntsY[i][j];
+				    double z0 = pntsZ[i][j];
+				    
+					//	Extract the inboard TE location.
+					int jp1 = j + 1;
+					double x1 = pntsX[i][jp1];
+					double y1 = pntsY[i][jp1];
+					double z1 = pntsZ[i][jp1];
+					
+					//	Calculate the location of the inboard end of the bound vortex.
+					Xbi[pos] = pointOnLine(x0, x1, 0.25);
+					Ybi[pos] = pointOnLine(y0, y1, 0.25);
+					Zbi[pos] = pointOnLine(z0, z1, 0.25);
 
-						//	Extract the outboard TE location.
-						int ip1 = i + 1;
-						double x2 = pntsX[ip1][jp1];
-						double y2 = pntsY[ip1][jp1];
-						double z2 = pntsZ[ip1][jp1];
+					//	Extract the outboard TE location.
+					int ip1 = i + 1;
+					double x2 = pntsX[ip1][jp1];
+					double y2 = pntsY[ip1][jp1];
+					double z2 = pntsZ[ip1][jp1];
 
-						//  Extract the outboard LE location.
-						double x3 = pntsX[ip1][j];
-						double y3 = pntsY[ip1][j];
-						double z3 = pntsZ[ip1][j];
-						
-						//	Calculate the location of the outboard edge of the bound vortex.
-						Xbo[pos] = pointOnLine(x3, x2, 0.25);
-						Ybo[pos] = pointOnLine(y3, y2, 0.25);
-						Zbo[pos] = pointOnLine(z3, z2, 0.25);
-						
-						//	Calculate the control point location.
-						//	First on the inboard and outboard edges.
-						double xt1 = pointOnLine(x0, x1, CP);
-						double yt1 = pointOnLine(y0, y1, CP);
-						double zt1 = pointOnLine(z0, z1, CP);
-						double xt2 = pointOnLine(x3, x2, CP);
-						double yt2 = pointOnLine(y3, y2, CP);
-						double zt2 = pointOnLine(z3, z2, CP);
-						
-						//	Then in the middle.
-						px[pos] = pointOnLine(xt1, xt2, 0.5);
-						py[pos] = pointOnLine(yt1, yt2, 0.5);
-						pz[pos] = pointOnLine(zt1, zt2, 0.5);
+					//  Extract the outboard LE location.
+					double x3 = pntsX[ip1][j];
+					double y3 = pntsY[ip1][j];
+					double z3 = pntsZ[ip1][j];
+					
+					//	Calculate the location of the outboard edge of the bound vortex.
+					Xbo[pos] = pointOnLine(x3, x2, 0.25);
+					Ybo[pos] = pointOnLine(y3, y2, 0.25);
+					Zbo[pos] = pointOnLine(z3, z2, 0.25);
+					
+					//	Calculate the control point location.
+					//	First on the inboard and outboard edges.
+					double xt1 = pointOnLine(x0, x1, CP);
+					double yt1 = pointOnLine(y0, y1, CP);
+					double zt1 = pointOnLine(z0, z1, CP);
+					double xt2 = pointOnLine(x3, x2, CP);
+					double yt2 = pointOnLine(y3, y2, CP);
+					double zt2 = pointOnLine(z3, z2, CP);
+					
+					//	Then in the middle.
+					px[pos] = pointOnLine(xt1, xt2, 0.5);
+					py[pos] = pointOnLine(yt1, yt2, 0.5);
+					pz[pos] = pointOnLine(zt1, zt2, 0.5);
 
-						//  Calculate the location of the 1/4 chord of the MGC of the panel.
-						//  Find point along 1/4 chord line (bound vortex line) that corresponds
-						//  with the MGC span location.
-						xt1 = x1 - x0;
-						yt1 = y1 - y0;
-						zt1 = z1 - z0;
-						double cr = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
-						xt1 = x2 - x3;
-						yt1 = y2 - y3;
-						zt1 = z2 - z3;
-						double ct = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
-                        if (cr >= ct) {
-                            double taper = ct/cr;
-                            double eta = (1 + 2*taper)/(1 + taper)/3;
-						    Xmgc4[pos] = pointOnLine(Xbi[pos], Xbo[pos], eta);
-						    Ymgc4[pos] = pointOnLine(Ybi[pos], Ybo[pos], eta);
-						    Zmgc4[pos] = pointOnLine(Zbi[pos], Zbo[pos], eta);
+					//  Calculate the location of the 1/4 chord of the MGC of the panel.
+					//  Find point along 1/4 chord line (bound vortex line) that corresponds
+					//  with the MGC span location.
+					xt1 = x1 - x0;
+					yt1 = y1 - y0;
+					zt1 = z1 - z0;
+					double cr = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
+					xt1 = x2 - x3;
+					yt1 = y2 - y3;
+					zt1 = z2 - z3;
+					double ct = Math.sqrt(xt1*xt1 + yt1*yt1 + zt1*zt1);
+                    if (cr >= ct) {
+                        double taper = ct/cr;
+                        double eta = (1 + 2*taper)/(1 + taper)/3;
+					    Xmgc4[pos] = pointOnLine(Xbi[pos], Xbo[pos], eta);
+					    Ymgc4[pos] = pointOnLine(Ybi[pos], Ybo[pos], eta);
+					    Zmgc4[pos] = pointOnLine(Zbi[pos], Zbo[pos], eta);
 
-                        } else {
-                            //  Avoiding divide by zero in ct/cr when cr = 0.
-                            //  This can occure at the tip of a port side
-                            //  delta wing for instance.
-                            double taper = cr/ct;
-                            double eta = (1 + 2*taper)/(1 + taper)/3;
-						    Xmgc4[pos] = pointOnLine(Xbo[pos], Xbi[pos], eta);
-						    Ymgc4[pos] = pointOnLine(Ybo[pos], Ybi[pos], eta);
-						    Zmgc4[pos] = pointOnLine(Zbo[pos], Zbi[pos], eta);
-                        }
-						
-						//	Calculate the average true span of the panel (not projected).
-                        if (cr >= ct) {
-                            //  Span of outboard leading edge point.
-                            xt1 = distPoint2Line(x0,y0,z0, x1,y1,z1, x3,y3,z3);
+                    } else {
+                        //  Avoiding divide by zero in ct/cr when cr = 0.
+                        //  This can occure at the tip of a port side
+                        //  delta wing for instance.
+                        double taper = cr/ct;
+                        double eta = (1 + 2*taper)/(1 + taper)/3;
+					    Xmgc4[pos] = pointOnLine(Xbo[pos], Xbi[pos], eta);
+					    Ymgc4[pos] = pointOnLine(Ybo[pos], Ybi[pos], eta);
+					    Zmgc4[pos] = pointOnLine(Zbo[pos], Zbi[pos], eta);
+                    }
+					
+					//	Calculate the average true span of the panel (not projected).
+                    if (cr >= ct) {
+                        //  Span of outboard leading edge point.
+                        xt1 = distPoint2Line(x0,y0,z0, x1,y1,z1, x3,y3,z3);
 
-                            //  Span of outboard trailing edge point.
-                            xt2 = distPoint2Line(x0,y0,z0, x1,y1,z1, x2,y2,z2);
+                        //  Span of outboard trailing edge point.
+                        xt2 = distPoint2Line(x0,y0,z0, x1,y1,z1, x2,y2,z2);
 
-                            //  Average span.
-                            b[pos] = (xt1 + xt2)/2;
+                        //  Average span.
+                        b[pos] = (xt1 + xt2)/2;
 
-                        } else {
-                            //  Avoiding divide by zero in distPoint2Line() when cr = 0.
-                            //  This can occure at the tip of a port side
-                            //  delta wing for instance.
-                            xt1 = distPoint2Line(x3,y3,z3, x2,y2,z2, x0,y0,z0);
-                            xt2 = distPoint2Line(x3,y3,z3, x2,y2,z2, x1,y1,z1);
-                            b[pos] = (xt1 + xt2)/2;
-                        }
-						
-						//	Record the index (plus 1) of the next panel aft from the one we are working on.
-						if (j < numRows-1)
-							nextAft[pos] = pos + 1 + 1;
-						
-						//	Increment our overall panel index.
-						++pos;
-					}
+                    } else {
+                        //  Avoiding divide by zero in distPoint2Line() when cr = 0.
+                        //  This can occure at the tip of a port side
+                        //  delta wing for instance.
+                        xt1 = distPoint2Line(x3,y3,z3, x2,y2,z2, x0,y0,z0);
+                        xt2 = distPoint2Line(x3,y3,z3, x2,y2,z2, x1,y1,z1);
+                        b[pos] = (xt1 + xt2)/2;
+                    }
+					
+					//	Record the index (plus 1) of the next panel aft from the one we are working on.
+					if (j < numRows-1)
+						nextAft[pos] = pos + 1 + 1;
+					
+					//	Increment our overall panel index.
+					++pos;
 				}
-				
-				
-			}	//	Next n
-			
-		}	//	Next c
+			}
+		}	//	Next net
 		
     }
+
+
+	/**
+	*  Method that returns true if all of the points of the specified network lie in the
+	*  plane of symmetry (within round off).
+	*/
+	private static boolean isInSymmetryPlane(GeomNetwork net) {
+		double maxY = Math.max(Math.abs(net.getMinY()), Math.abs(net.getMaxY()));
+		double size = Math.max(net.getMaxX() - net.getMinX(), net.getMaxZ() - net.getMinZ());
+		return maxY <= CENTERLINE_TOL*size;
+	}
 
 
 	/**
@@ -312,12 +345,23 @@ public class VLGeometry {
 
 	
 	/**
-	*  Returns the number of panels in this model.
+	*  Returns the number of panels in this model.  If the geometry is being mirrored, this
+	*  includes the mirror images of all the panels except those on the center-line.
 	*/
 	public final int getNumberOfPanels() {
 	    int nP = this.numPanels;
-	    if (mirror) nP *= 2;
+	    if (mirror) nP += numMirrored;
 		return nP;
+	}
+
+	/**
+	*  Returns true if the specified panel lies in the plane of symmetry, which means that
+	*  it has no mirror image.
+	*
+	*  @param idx  Index of the panel.
+	*/
+	public final boolean isCenterline(int idx) {
+		return idx >= numMirrored && idx < numPanels;
 	}
 	
 	

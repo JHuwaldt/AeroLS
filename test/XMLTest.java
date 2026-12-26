@@ -20,7 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 /**
  * The .alsx format. test/loaded holds everything that was loaded from each shipped file
- * by the reader of version 1.2.2c.
+ * by the reader of version 1.2.2c (1.3.0 for wing_and_tail, which is newer).
  */
 class XMLTest {
 
@@ -60,6 +60,7 @@ class XMLTest {
     @ParameterizedTest
     @CsvSource({"Examples/Simple Wing.alsx,simple_wing",
         "Examples/Straight Tapered.alsx,straight_tapered",
+        "Examples/Wing and Tail.alsx,wing_and_tail",
         "Examples/VL0_Example_3/VL0 Example3.alsx,vl0_example3"})
     void shippedFilesLoadAsBefore(String path, String name) throws Exception {
         java.nio.file.Path expected = TestSupport.file("test/loaded/" + name + ".txt").toPath();

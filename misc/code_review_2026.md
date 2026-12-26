@@ -15,6 +15,10 @@
 | Ymrc ignored in symmetric cases | Lateral results forced to zero |
 | Dihedral from tip height used atan instead of asin | 26.6 instead of 30 degrees |
 
+A surface in the plane of symmetry (a single fin on the centerline) could not be analyzed,
+because its mirror image coincides with it. It gave NaN, and later a singular geometry
+error. Such a surface is now counted once. Tests are in `test/CenterlineTest.java`.
+
 ## Fixed: files and GUI
 
 - Save overwrote imported `.vl0` and `.ggp` files with XML.
@@ -40,9 +44,6 @@
 
 ## Open: for the author to decide
 
-- **A surface in the plane of symmetry** (a single fin on the centerline) of a half
-  model can't be analyzed: its mirror image coincides with it. It gave NaN before and
-  is now reported as singular geometry.
 - Geometry and references can be edited while an analysis is running.
 
 ## Fixed: in the bundled library

@@ -57,6 +57,7 @@ Results differ from those of earlier versions because errors in the solution wer
 * The wake length no longer depends only on the largest Y coordinate, and singular equations are reported.
 * A bound vortex is ignored only within 1/1,000,000 of the reference chord of its extension, instead of 1/20, which caused small jumps in the results.
 Other changes:
+* A single vertical tail on the center-line (all Y coordinates zero) can now be analyzed. See the new example "Wing and Tail".
 * Saving after opening a VL0 or GGP file no longer overwrites it, and other file and dialog errors were fixed.
 * AeroLS asks to save unsaved changes before closing, quitting or opening another file.
 * The references dialog has a Cancel button, and table views no longer show small values as zero.

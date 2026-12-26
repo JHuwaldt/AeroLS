@@ -22,6 +22,12 @@ class BaselineTest {
                 return TestSupport.loadXML("Examples/Straight Tapered.alsx");
             case "vl0_example3":
                 return TestSupport.loadXML("Examples/VL0_Example_3/VL0 Example3.alsx");
+            case "wing_and_tail":    //  Has 5 degrees of sideslip.
+                return TestSupport.loadXML("Examples/Wing and Tail.alsx");
+            case "wing_and_tail_beta0":
+                ProjectData tail = TestSupport.loadXML("Examples/Wing and Tail.alsx");
+                tail.beta = 0;
+                return tail;
             default:
                 ProjectData data = TestSupport.loadXML("Examples/VL0_Example_3/VL0 Example3.alsx");
                 data.beta = 5;
@@ -30,7 +36,8 @@ class BaselineTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"simple_wing", "straight_tapered", "vl0_example3", "vl0_example3_beta5"})
+    @ValueSource(strings = {"simple_wing", "straight_tapered", "vl0_example3", "vl0_example3_beta5",
+        "wing_and_tail", "wing_and_tail_beta0"})
     void resultsMatchBaseline(String name) throws Exception {
         Map<String, double[]> actual = TestSupport.analyze(load(name));
         java.nio.file.Path path = TestSupport.file("test/baseline/" + name + ".txt").toPath();

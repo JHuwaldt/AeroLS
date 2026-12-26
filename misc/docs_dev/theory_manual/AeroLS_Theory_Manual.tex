@@ -525,7 +525,7 @@ vortex filament using a finite length segment that extends from $E$ to $F$ and t
 Equation~\ref{eq:segment} directly.  In this case, point $F$ is placed an arbitrary, but large distance aft
 (AeroLS places $F$ at the same $Y$ and $Z$ coordinates as $E$ and at the $X$ coordinate
 \[
-X_F = X_{\max} + 100\,\max\left(2\abs{Y}_{\max},\; X_{\max}-X_{\min},\; \cref\right),
+X_F = X_{\max} + 100\,\max\left(2\abs{Y}_{\max},\; X_{\max}-X_{\min},\; Z_{\max}-Z_{\min},\; \cref\right),
 \]
 where the extremes are those of the input geometry).  For the vortex
 segment trailing from infinity to the lifting surface trailing edge, $\overline{FE}$, the vectors used
@@ -805,6 +805,23 @@ C_{nb} = \frac{2}{\bref}\sum_{n=1}^{N}\bigl[n_x\left(Y-Y_{\CG}\right) - n_y\left
 The half-model forms (Equations \ref{eq:CMb}, \ref{eq:Clb} and~\ref{eq:Cnb}) assume that the reference
 point lies on the plane of symmetry, $Y_{\CG} = 0$.  When it does not, AeroLS analyzes
 the complete mirrored model using the full sums over $2N$ panels.
+
+\paragraph{Panels in the plane of symmetry.}
+A surface that lies in the plane of symmetry ($Y = 0$), such as a single center-line vertical
+tail, is its own mirror image.  Its panels are in the model only once, so if $N_c$ of the $N$
+panels in the half model are on the center-line:
+\begin{itemize}
+\item The full sums are over $2N - N_c$ panels instead of $2N$.
+\item In the symmetric and anti-symmetric downwash matrices, a center-line panel $n$ contributes
+only its own $\vect C_{m,n}$, without that of a mirror image.
+\item In the half-model sums (Equations \ref{eq:CNsym}, \ref{eq:CAsym}, \ref{eq:CYbanti},
+\ref{eq:CMb}, \ref{eq:Clb} and~\ref{eq:Cnb}), the factor of 2 does not apply to the terms of the
+center-line panels.
+\end{itemize}
+In a symmetric case there is no flow through the plane of symmetry, so the center-line panels
+carry no load.  AeroLS treats a network as being on the center-line if none of its points is
+farther from the plane of symmetry than $10^{-6}$ of the length or height of the network,
+whichever is larger.
 
 With the body axis moments ($C_{Mb}$, $C_{lb}$, and $C_{nb}$) known, it is possible to resolve them
 into the wind axis moment coefficients as follows:

@@ -117,10 +117,12 @@ The pitch and roll signs follow the same way from `omega = Q j` and `omega = -P 
 - Section 3: control point location (3/4 chord, mid-panel).
 - Section 4: handling of points on a vortex line and the bound-vortex tolerance (`cref/20`, since reduced to `cref * 1e-6`); location
   of the far wake point F. The original said 100 times the largest Y coordinate (used as an X
-  coordinate); the code now uses `Xmax + 100 max(2|Y|max, Xmax - Xmin, cref)`.
+  coordinate); the code now uses `Xmax + 100 max(2|Y|max, Xmax - Xmin, Zmax - Zmin, cref)`.
 - Section 5: `[b]` is a diagonal *matrix* (the original said "diagonal vector"), how the span is
   measured, the moment reference point and load application point, and that the half-model moment
   forms need `Y_CG = 0` (otherwise the full model is analyzed).
+- Section 5: panels in the plane of symmetry (a single center-line vertical tail) have no mirror
+  image and are counted once. The original program could not analyze them.
 - Section 6: AeroLS reports `CN_alpha` as the lift curve slope, neglecting `-CA` in `dCL/da`.
 - Section 7: rotation changes only the normal-flow boundary condition; the change of local speed in
   the load formula is neglected.

@@ -192,14 +192,14 @@ public class VLAnalysis {
 			daNdx = calcdAlphaNdAlpha(0, 0, geom, daNdx);
 			
 			//	Calculate the load coefficient slope normal to each panel.  This destroys the contents of daNdx.
-			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), dloadNdx);
+			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), symFactor, dloadNdx);
 			
 			//	Calculate the normal force (and lift force: alpha=0) coefficient slope.
-			double CNx = symFactor*calcCN(dloadNdx, geom);
+			double CNx = calcCN(dloadNdx, geom);
 			tableCLa.set(pos, CNx);
 
             //  Calculate the pitching moment coefficient slope.
-			double CMx = symFactor*calcCM(dloadNdx, geom, ref);
+			double CMx = calcCM(dloadNdx, geom, ref);
 			tableCMa.set(pos, CMx);
 
             //  Calculate the aerodynamic center X location.
@@ -220,14 +220,14 @@ public class VLAnalysis {
 			daNdx = calcdAlphaNdqhat(geom, ref, daNdx);
 			
 			//	Calculate the load coefficient slope normal to each panel.  This destroys the contents of daNdx.
-			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), dloadNdx);
+			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), symFactor, dloadNdx);
 			
 			//	Calculate the normal force (and lift force: alpha=0) coefficient slope.
-			CNx = symFactor*calcCN(dloadNdx, geom);
+			CNx = calcCN(dloadNdx, geom);
 			tableCLq.set(pos, CNx);
 
             //  Calculate the pitching moment coefficient slope.
-			CMx = symFactor*calcCM(dloadNdx, geom, ref);
+			CMx = calcCM(dloadNdx, geom, ref);
 			tableCMq.set(pos, CMx);
 
 			if (DEBUG) {
@@ -249,18 +249,18 @@ public class VLAnalysis {
 			daNdx = calcdAlphaNdBeta(0, 0, geom, daNdx);
 			
 			//	Calculate the load coefficient slope normal to each panel.  This destroys the contents of daNdx.
-			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), dloadNdx);
+			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), symFactor, dloadNdx);
 			
 			//	Calculate the side force coefficient slope.
-			double CYx = symFactor*calcCY(dloadNdx, geom);
+			double CYx = calcCY(dloadNdx, geom);
 			tableCYb.set(pos, CYx);
 
 			//	Calculate the yawing moment coefficient slope.
-			double Cnx = symFactor*calcCn(dloadNdx, geom, ref);
+			double Cnx = calcCn(dloadNdx, geom, ref);
 			tableCnb.set(pos, Cnx);
 
 			//	Calculate the rolling moment coefficient slope.
-			double Clx = symFactor*calcCl(dloadNdx, geom, ref);
+			double Clx = calcCl(dloadNdx, geom, ref);
 			tableClb.set(pos, Clx);
 
 			if (DEBUG) {
@@ -277,18 +277,18 @@ public class VLAnalysis {
 			daNdx = calcdAlphaNdrhat(geom, ref, daNdx);
 			
 			//	Calculate the load coefficient slope normal to each panel.  This destroys the contents of daNdx.
-			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), dloadNdx);
+			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), symFactor, dloadNdx);
 			
 			//	Calculate the side force coefficient slope.
-			CYx = symFactor*calcCY(dloadNdx, geom);
+			CYx = calcCY(dloadNdx, geom);
 			tableCYr.set(pos, CYx);
 
 			//	Calculate the yawing moment coefficient slope.
-			Cnx = symFactor*calcCn(dloadNdx, geom, ref);
+			Cnx = calcCn(dloadNdx, geom, ref);
 			tableCnr.set(pos, Cnx);
 
 			//	Calculate the rolling moment coefficient slope.
-			Clx = symFactor*calcCl(dloadNdx, geom, ref);
+			Clx = calcCl(dloadNdx, geom, ref);
 			tableClr.set(pos, Clx);
 
 			if (DEBUG) {
@@ -305,18 +305,18 @@ public class VLAnalysis {
 			daNdx = calcdAlphaNdphat(geom, ref, daNdx);
 			
 			//	Calculate the load coefficient slope normal to each panel.  This destroys the contents of daNdx.
-			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), dloadNdx);
+			dloadNdx = calcLoadNCoef(daNdx, dw, geom, ref.getRefAreaRU(), symFactor, dloadNdx);
 			
 			//	Calculate the side force coefficient slope.
-			CYx = symFactor*calcCY(dloadNdx, geom);
+			CYx = calcCY(dloadNdx, geom);
 			tableCYp.set(pos, CYx);
 
 			//	Calculate the yawing moment coefficient slope.
-			Cnx = symFactor*calcCn(dloadNdx, geom, ref);
+			Cnx = calcCn(dloadNdx, geom, ref);
 			tableCnp.set(pos, Cnx);
 
 			//	Calculate the rolling moment coefficient slope.
-			Clx = symFactor*calcCl(dloadNdx, geom, ref);
+			Clx = calcCl(dloadNdx, geom, ref);
 			tableClp.set(pos, Clx);
 
 			if (DEBUG) {
@@ -447,20 +447,20 @@ public class VLAnalysis {
 				alphaN = calcAlphaN(alphaBP[j], beta, geom, alphaN);
 				
 				//	Calculate the load coefficient normal to each panel.  This destroys the contents of alphaN.
-				loadNCoef = calcLoadNCoef(alphaN, dw, geom, ref.getRefAreaRU(), loadNCoef);
+				loadNCoef = calcLoadNCoef(alphaN, dw, geom, ref.getRefAreaRU(), symFactor, loadNCoef);
 				
 				//	Calculate the normal force coefficient.
-				double CN = symFactor*calcCN(loadNCoef, geom);
+				double CN = calcCN(loadNCoef, geom);
 				tableCN.set(pos, CN);
 
 				//	Calculate the axial force coefficient.
-				double CA = symFactor*calcCA(loadNCoef, geom);
+				double CA = calcCA(loadNCoef, geom);
 				tableCA.set(pos, CA);
 
 				//	Calculate the side force coefficient.
 				double CYb = 0;
 				if (!hasSymmetry)
-				    CYb = symFactor*calcCY(loadNCoef, geom);
+				    CYb = calcCY(loadNCoef, geom);
 				tableCYb.set(pos, CYb);
 
 				//  Convert body axes to wind axes.
@@ -482,20 +482,20 @@ public class VLAnalysis {
 				tableCYSA.set(pos, CY);
 				
                 //  Calculate the pitching moment coefficient.
-			    double CMb = symFactor*calcCM(loadNCoef, geom, ref);
+			    double CMb = calcCM(loadNCoef, geom, ref);
 			    tableCMb.set(pos, CMb);
 			    
 
                 //  Calculate the yawing moment coefficient.
 			    double Cnb = 0;
 				if (!hasSymmetry)
-			        Cnb = symFactor*calcCn(loadNCoef, geom, ref);
+			        Cnb = calcCn(loadNCoef, geom, ref);
 			    tableCnb.set(pos, Cnb);
 			    
                 //  Calculate the rolling moment coefficient.
 			    double Clb = 0;
 				if (!hasSymmetry)
-			        Clb = symFactor*calcCl(loadNCoef, geom, ref);
+			        Clb = calcCl(loadNCoef, geom, ref);
 			    tableClb.set(pos, Clb);
 			    
 				//  Convert body axes to wind axes.
@@ -814,11 +814,16 @@ double dUdqoVinf = -2.0/cref*(zp - zcg);
 	*  @param  dw      A reference to the downwash matrix object.
 	*  @param  geom    A reference to the panel geometry for this model.
 	*  @param  Sref    The reference area used to non-dimensionalize this model in reference units (square Meters).
+	*  @param  symFactor The number of panels that each panel stands for: 2 if only half of a
+	*                  symmetric model is being solved, otherwise 1.  Panels on the center-line
+	*                  have no mirror image and always stand for just themselves.
 	*  @param  loadN   A reference to an existing array of size geom.getNumberOfPanels() that
-	*                  will be filled in with the local normal load coefficient for each panel.
+	*                  will be filled in with the local normal load coefficient for each panel,
+	*                  including that of its mirror image if symFactor is 2.
 	*  @return A reference to the input array loadN is returned.
 	*/
-	private static double[] calcLoadNCoef(double[] alphaN, VLDownwash dw, VLGeometry geom, double Sref, double[] loadN) {
+	private static double[] calcLoadNCoef(double[] alphaN, VLDownwash dw, VLGeometry geom, double Sref,
+	                                      int symFactor, double[] loadN) {
 	
 		//	Extract a copy of the downwash matrix.
 		double[][] W = dw.getMatrix();
@@ -835,7 +840,7 @@ double dUdqoVinf = -2.0/cref*(zp - zcg);
 
 		//	Convert each panel's circulation to its normal load coefficient.
 		for (int i=0; i < numPanels; ++i)
-			B[i] *= 2.0*geom.getSpan(i)/Sref;
+			B[i] *= 2.0*geom.getSpan(i)/Sref*(geom.isCenterline(i) ? 1 : symFactor);
 		
 	//	Copy results into the output array.
 		System.arraycopy(B,0, loadN,0, numPanels);

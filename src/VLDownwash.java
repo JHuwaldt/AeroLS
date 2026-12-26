@@ -79,11 +79,6 @@ public class VLDownwash {
     public VLDownwash(int symmetry, double mach, VLGeometry geometry, double tol, double wakeTE) {
         int k;
 
-		//	Don't compute left hand side if there is no symmetry.
-		int lastk = 1;
-		if (symmetry == NO_SYMM)
-			lastk = 0;
-		
         //  Allocate memory for the downwash matrix.
 		int numPanels = geometry.getNumberOfPanels();
         W = new double[numPanels][numPanels];
@@ -110,6 +105,12 @@ public class VLDownwash {
 
             //  Loop over all the panels that are influencing the C.P. of panel "i".
             for (int j=0; j < numPanels; ++j) {
+		
+				//	Don't compute left hand side if there is no symmetry or if panel "j" lies in
+				//	the plane of symmetry and so has no mirror image.
+				int lastk = 1;
+				if (symmetry == NO_SYMM || geometry.isCenterline(j))
+					lastk = 0;
 		
 				//	One pass for the right hand side and one for the left
                 //  (if symmetry != 0).

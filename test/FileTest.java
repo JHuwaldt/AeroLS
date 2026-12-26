@@ -40,7 +40,7 @@ class FileTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"Examples/Simple Wing.alsx", "Examples/Straight Tapered.alsx",
-        "Examples/VL0_Example_3/VL0 Example3.alsx"})
+        "Examples/Wing and Tail.alsx", "Examples/VL0_Example_3/VL0 Example3.alsx"})
     void savedXMLReadsBackTheSame(String path) throws Exception {
         ProjectData first = TestSupport.loadXML(path);
         ByteArrayOutputStream out = new ByteArrayOutputStream();

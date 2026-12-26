@@ -60,6 +60,8 @@ Other changes:
 * A single vertical tail on the center-line (all Y coordinates zero) can now be analyzed. See the new example "Wing and Tail".
 * Saving after opening a VL0 or GGP file no longer overwrites it, and other file and dialog errors were fixed.
 * AeroLS asks to save unsaved changes before closing, quitting or opening another file.
+* Opening a file fits the model in the three views.
+* The model can't be edited while it is being analyzed.
 * The references dialog has a Cancel button, and table views no longer show small values as zero.
 * The New Wing Segment dialog calculates parameters again, and the span it calculates includes dihedral.
 * Plots now use JFreeChart, with zoom, printing, copy, and PNG and SVG export.

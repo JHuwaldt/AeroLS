@@ -32,7 +32,7 @@ import java.awt.geom.Line2D;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 29, 2002
- * @version June 20, 2015
+ * @version December 26, 2026
  */
 public class FrontViewPanel extends ViewPanel {
 
@@ -83,6 +83,11 @@ public class FrontViewPanel extends ViewPanel {
         transform.concatenate(at);
 
         return transform;
+    }
+
+    @Override
+    protected double[] getViewExtent() {
+        return new double[] {vehicle.getMaxY() - vehicle.getMinY(), vehicle.getMaxZ() - vehicle.getMinZ()};
     }
 
     /**

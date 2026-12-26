@@ -31,12 +31,19 @@ import javax.swing.JPanel;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 29, 2002
- * @version January 21, 2024
+ * @version December 26, 2026
  */
 public abstract class ViewPanel extends JPanel {
 
     //  The number of pixels or dots per meter (if drawn full scale) (dots/in*in/ft*ft/m).
     protected static final float DPM = 72F * 12F / 0.3048F;
+
+    //  The space in pixels left clear on each side of a fitted model, which keeps it
+    //  off of the view name and the scale factor.
+    static final int FIT_MARGIN = 25;
+
+    //  The views to be fitted, at a common scale, the next time one of them is painted.
+    private ViewPanel[] fitGroup;
 
     //  The current drawing scale.
     private int modelScaleDenom = 100;
@@ -91,6 +98,70 @@ public abstract class ViewPanel extends JPanel {
     }
 
     /**
+     * Set the views to the largest common scale at which the model fits in all of them.
+     * This is done when one of them is next painted, since they may not have been laid
+     * out yet.
+     *
+     * @param views The views to be fitted.
+     */
+    static void zoomToFit(ViewPanel... views) {
+        for (ViewPanel view : views) {
+            view.fitGroup = views;
+            view.repaint();
+        }
+    }
+
+    //  Fit the views in this view's group, if all of their sizes are known.
+    private void fitViews() {
+        ViewPanel[] views = fitGroup;
+        int denom = 0;
+        for (ViewPanel view : views) {
+            if (view.getWidth() <= 0 || view.getHeight() <= 0)
+                return;
+            double[] extent = view.getViewExtent();
+            denom = Math.max(denom, fitScale(extent[0], extent[1], view.getSize()));
+        }
+
+        for (ViewPanel view : views) {
+            view.fitGroup = null;
+            if (denom > 0)
+                view.setScale(denom);
+            if (view != this)
+                view.repaint();
+        }
+    }
+
+    /**
+     * Return the denominator of the largest scale in the 1, 2, 5 series at which a model
+     * of the given size fits in a panel of the given size, or 0 if the model has no
+     * size.
+     *
+     * @param width The width of the model as viewed, in meters.
+     * @param height The height of the model as viewed, in meters.
+     * @param panelSize The size of the panel in pixels.
+     */
+    static int fitScale(double width, double height, Dimension panelSize) {
+        if (!(width > 0) && !(height > 0))
+            return 0;
+
+        int availW = Math.max(panelSize.width - 2 * FIT_MARGIN, 1);
+        int availH = Math.max(panelSize.height - 2 * FIT_MARGIN, 1);
+        double denom = DPM * Math.max(width / availW, height / availH);
+
+        return roundToSeries(denom);
+    }
+
+    //  Return the smallest number in the 1, 2, 5 series that is not less than the value.
+    private static int roundToSeries(double value) {
+        for (int decade = 1; ; decade *= 10) {
+            for (int step : new int[] {1, 2, 5}) {
+                if (step * decade >= value)
+                    return step * decade;
+            }
+        }
+    }
+
+    /**
      * Method used to change the geometry viewed by this panel.
      */
     public void setGeometry(GeomVehicle geom) {
@@ -106,6 +177,10 @@ public abstract class ViewPanel extends JPanel {
 
         // Paint the background
         super.paintComponent(gc);
+
+        //  Fit the model, now that the panel sizes are known.
+        if (fitGroup != null)
+            fitViews();
 
         Graphics2D g2 = (Graphics2D) gc;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -142,6 +217,11 @@ public abstract class ViewPanel extends JPanel {
      * Typically, this involves a translation to center the model in the panel.
      */
     protected abstract AffineTransform getTransform(Dimension panelSize);
+
+    /**
+     * Return the width and height, in meters, of the model as seen in this view.
+     */
+    protected abstract double[] getViewExtent();
 
     /**
      * Method that renders a wire frame model of a single network with an

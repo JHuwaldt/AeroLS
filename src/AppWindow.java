@@ -45,7 +45,7 @@ import javax.swing.event.ListSelectionListener;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: May 14, 2002
- * @version January 21, 2024
+ * @version December 26, 2026
  */
 public class AppWindow extends JFrame implements ParamNames {
 
@@ -461,6 +461,7 @@ public class AppWindow extends JFrame implements ParamNames {
             for (int i = 0; i < 3; ++i)
                 if (views[i] != null)
                     views[i].setGeometry(data.geometry);
+            ViewPanel.zoomToFit(views);
 
             //  Update the main window display.
             this.update();

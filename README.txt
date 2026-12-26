@@ -1,7 +1,7 @@
 README for:  AeroLS Lifting Surface Aerodynamics Analysis
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
 Version:  1.3.0
-Date:  December 24, 2026
+Date:  December 26, 2026
 Platforms:  MacOS, Windows, UNIX
 Web site:  https://github.com/JHuwaldt/AeroLS
 
@@ -47,7 +47,7 @@ java -jar AeroLS.jar
 You may want to create a shell script to do this for you.
 
 Revision History:
-Version: 1.3.0 24-DEC-2026
+Version: 1.3.0 26-DEC-2026
 Results differ from those of earlier versions because errors in the solution were corrected:
 * The panel span is applied after the equations are solved (wrong loads when spans were unequal).
 * The sign of the sidewash due to yaw rate (yaw damping of a fin was positive).

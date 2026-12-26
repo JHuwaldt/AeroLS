@@ -16,12 +16,17 @@ hdiutil create "$RW" -srcfolder "$SRC" -fs HFS+ -format UDRW -volname "$VOL" -ov
 MNT=$(hdiutil attach "$RW" -noverify -noautoopen | sed -n 's|.*\(/Volumes/.*\)$|\1|p' | head -1)
 osascript <<OSA
 tell application "Finder"
+  -- A newly attached volume can take a few seconds to appear.
+  repeat 30 times
+    if exists disk "$VOL" then exit repeat
+    delay 1
+  end repeat
   tell disk "$VOL"
     open
     set current view of container window to icon view
     set toolbar visible of container window to false
     set statusbar visible of container window to false
-    set bounds of container window to {200, 120, 840, 520}
+    set bounds of container window to {200, 120, 840, 600}
     set opts to icon view options of container window
     set arrangement of opts to not arranged
     set icon size of opts to 100

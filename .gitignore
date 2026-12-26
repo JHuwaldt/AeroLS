@@ -14,3 +14,7 @@
 
 # macOS
 .DS_Store
+
+# Built manuals; the released copies are in docs/
+/misc/docs_dev/users_guide/AeroLS_Users_Guide.pdf
+/misc/docs_dev/theory_manual/AeroLS_Theory_Manual.pdf

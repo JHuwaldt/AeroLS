@@ -49,7 +49,7 @@ Then open one of the models in [Examples](Examples), choose **Analysis > Test Co
 
 AeroLS is a linear aerodynamics code. It models each surface as a lattice of quadrilateral panels carrying vortices, and solves for the flow that doesn't pass through the surface at each panel's control point. It assumes thin wings at small angles of attack and sideslip in steady, subsonic, inviscid, irrotational flow. It does not model thickness, viscous effects, leading edge suction, tip vortex roll-up, wake distortion or transonic effects, and it can't analyze bodies such as fuselages.
 
-See the [Users Guide](misc/docs_dev/users_guide/AeroLS_Users_Guide.pdf), the [Theory Manual](misc/docs_dev/theory_manual/AeroLS_Theory_Manual.pdf) and [README.txt](README.txt) for installation and the revision history.
+See the [Users Guide](docs/AeroLS%20Users%20Guide.pdf), the [Theory Manual](docs/AeroLS%20Theory%20Manual.pdf) and [README.txt](README.txt) for installation and the revision history.
 
 **Results from version 1.3.0 differ from those of earlier versions**, because errors in the solution were corrected.
 

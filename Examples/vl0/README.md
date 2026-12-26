@@ -16,6 +16,7 @@ dialog, then set the test conditions.
 | `wing_tail` | meters | 1.1977 | 0 | 0, 0.6 | Tapered swept wing with a separate tail 1 m above it |
 | `boeing_wing` | inches | 1528.32 | 199.8 | 0, 0.6 | Letsinger's example wing, 170 panels per side |
 | `vl0_example3` | feet | 7.899 | 1.32 | 0, 0.3, 0.6, 0.8 | The `VL0_Example_3` configuration, coarsely paneled |
+| `vl0_example3_refined` | feet | 7.899 | 1.32 | 0, 0.3, 0.6, 0.8 | The same shape with 280 panels per side instead of 20, mostly at the tip |
 
 ## Reading the `.csv` files
 
@@ -40,12 +41,18 @@ The two codes differ in two ways:
 
 The test therefore checks only what should agree. It does not compare the pitch and yaw rate
 derivatives, or `vl0_example3`, whose coarsely paneled pointed tips make the control point
-positions matter.
+positions matter. Refining the mesh (`vl0_example3_refined`) brings the two codes much
+closer. They still differ most in the sideslip derivatives, because the strip at the pointed
+tip is a triangle however fine the mesh is.
+
+`Examples/VL0_Example_3/VL0 Example3 Refined.alsx` is the same refined model in the AeroLS
+format.
 
 | Model | Checked | Allowed difference |
 |---|---|---|
 | `swept_wing` | CL_alpha, Xac, sideslip and roll rate derivatives | 0.1% (untapered panels) |
 | `wing_tail`, `boeing_wing` | CL_alpha, Xac and sideslip derivatives | 1% |
+| `vl0_example3_refined` | CL_alpha and Xac; sideslip derivatives | 2%; 7% |
 | `vl0_example3` | nothing; kept for reference | |
 
 ## Effect of the mesh

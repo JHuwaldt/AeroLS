@@ -43,26 +43,34 @@ class VL0ValidationTest implements ParamNames {
 
     @Test
     void boeingWing() throws Exception {
-        compare("boeing_wing", NonSI.INCH, TAPERED, false);
+        compare("boeing_wing", NonSI.INCH, TAPERED, TAPERED, false);
+    }
+
+    @Test
+    void vl0Example3Refined() throws Exception {
+        //  The strip at the pointed tip is a triangle however fine the mesh is, so the control
+        //  points still differ there, mostly affecting the sideslip derivatives.
+        compare("vl0_example3_refined", NonSI.FOOT, 0.02, 0.07, false);
     }
 
     @Test
     void sweptWing() throws Exception {
-        compare("swept_wing", SI.METER, SAME_POINTS, true);
+        compare("swept_wing", SI.METER, SAME_POINTS, SAME_POINTS, true);
     }
 
     @Test
     void wingAndTail() throws Exception {
-        compare("wing_tail", SI.METER, TAPERED, false);
+        compare("wing_tail", SI.METER, TAPERED, TAPERED, false);
     }
 
     /**
      * @param tol Allowed relative difference.
+     * @param betaTol Allowed relative difference of the sideslip derivatives.
      * @param flat True if the model has no dihedral, so that the roll rate derivatives
      * of VL0, which omit a height term, can be compared.
      */
-    private static void compare(String name, Unit<Length> unit, double tol, boolean flat)
-            throws Exception {
+    private static void compare(String name, Unit<Length> unit, double tol, double betaTol,
+            boolean flat) throws Exception {
         ProjectData data;
         try (InputStream in = new FileInputStream(TestSupport.file("Examples/vl0/" + name + ".vl0"))) {
             data = VL0Reader.read(in, new ProjectData().pdb, unit);
@@ -115,7 +123,7 @@ class VL0ValidationTest implements ParamNames {
                     System.out.println(String.format(Locale.US,
                             "%-13s M=%.1f %-8s VL0 %12.6f  AeroLS %12.6f  diff %8.3f%%",
                             name, mach, table, expected, actual, 100 * error));
-                if (!(Math.abs(error) <= tol))
+                if (!(Math.abs(error) <= (table.endsWith("beta") ? betaTol : tol)))
                     failures.add(String.format(Locale.US, "%s M=%.1f: VL0 %.6f, AeroLS %.6f (%.3f%%)",
                             table, mach, expected, actual, 100 * error));
             }

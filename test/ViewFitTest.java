@@ -38,6 +38,14 @@ class ViewFitTest {
     }
 
     @Test
+    void rescalingKeepsTheCenterLinePattern() {
+        ViewPanel view = new TopViewPanel(new GeomVehicle());
+        java.awt.Stroke initial = view.centerLine;
+        view.setScale(view.getScale());
+        assertEquals(initial, view.centerLine);
+    }
+
+    @Test
     void examplesFitInEveryView() throws Exception {
         ProjectData[] models = {
             TestSupport.loadXML("Examples/Simple Wing.alsx"),

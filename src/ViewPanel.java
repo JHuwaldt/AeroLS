@@ -52,10 +52,7 @@ public abstract class ViewPanel extends JPanel {
     //  The pens we are using to draw with.
     protected Stroke thinLine = new BasicStroke(0.00035F * modelScaleDenom);
     protected Stroke thickLine = new BasicStroke(0.0007F * modelScaleDenom);
-    private final float[] clDash = {0.038F * modelScaleDenom, 0.0032F * modelScaleDenom,
-                                    0.0068F * modelScaleDenom, 0.0032F * modelScaleDenom};
-    protected Stroke centerLine = new BasicStroke(0.00035F * modelScaleDenom, BasicStroke.CAP_ROUND,
-                                                    BasicStroke.JOIN_BEVEL, 1, clDash, 0);
+    protected Stroke centerLine = centerLineStroke(modelScaleDenom);
 
     //  The geometry we are drawing.
     protected GeomVehicle vehicle;
@@ -81,12 +78,14 @@ public abstract class ViewPanel extends JPanel {
         scale = DPM / modelScaleDenom;
         thinLine = new BasicStroke(0.00035F * denom);
         thickLine = new BasicStroke(0.0007F * denom);
-        clDash[0] = 0.0038F * denom;
-        clDash[1] = 0.0032F * denom;
-        clDash[2] = 0.0068F * denom;
-        clDash[3] = 0.0032F * denom;
-        centerLine = new BasicStroke(0.00035F * denom, BasicStroke.CAP_ROUND,
-                BasicStroke.JOIN_BEVEL, 1, clDash, 0);
+        centerLine = centerLineStroke(denom);
+    }
+
+    //  The long and short dashes of the plane of symmetry line at the given scale.
+    private static Stroke centerLineStroke(int denom) {
+        float[] dash = {0.038F * denom, 0.0032F * denom, 0.0068F * denom, 0.0032F * denom};
+        return new BasicStroke(0.00035F * denom, BasicStroke.CAP_ROUND,
+                BasicStroke.JOIN_BEVEL, 1, dash, 0);
     }
 
     /**

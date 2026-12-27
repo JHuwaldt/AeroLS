@@ -4,9 +4,6 @@
 # Shell scripts need LF on every platform.
 *.sh text eol=lf
 
-# Example files are kept byte for byte.
-Examples/** -text
-
 # Binary files: never convert.
 *.bin  binary
 *.ccad binary
